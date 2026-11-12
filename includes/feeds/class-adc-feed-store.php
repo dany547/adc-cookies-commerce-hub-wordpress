@@ -14,6 +14,7 @@ final class ADC_Feed_Store
     private const FORMATS = array('rss', 'xml', 'atom', 'tsv', 'txt', 'csv', 'json', 'custom');
     private const STATUSES = array('draft', 'active', 'disabled');
     private const CONFIG_VERSION = 3;
+    public const MAP_KEYS_MAX = 2500;
 
     /** Insert a validated feed and return its database ID, or 0 on failure. */
     public static function create(array $data): int
@@ -466,6 +467,13 @@ final class ADC_Feed_Store
                 unset($config['smart_rule']);
             }
         }
+        // Parent-only options are additive (no version bump): absent keys stay absent, invalid ones fall back to the defaults.
+        if (array_key_exists('variants', $config) && !in_array($config['variants'], array('all', 'parent'), true)) {
+            $config['variants'] = 'all';
+        }
+        if (array_key_exists('parent_price', $config) && !in_array($config['parent_price'], array('min', 'max'), true)) {
+            $config['parent_price'] = 'min';
+        }
         unset($config['schema_version']);
         return $config;
     }
@@ -502,7 +510,7 @@ final class ADC_Feed_Store
     }
 
     /** Recursively retain only JSON-safe, bounded config values. */
-    private static function sanitize_config(array $config, int $depth = 0): array
+    private static function sanitize_config(array $config, int $depth = 0, string $parent_key = ''): array
     {
         if ($depth >= 8) {
             return array();
@@ -510,8 +518,9 @@ final class ADC_Feed_Store
 
         $clean = array();
         $count = 0;
+        $max_keys = 'category_map' === $parent_key ? self::MAP_KEYS_MAX : 200;
         foreach ($config as $key => $value) {
-            if (++$count > 200) {
+            if (++$count > $max_keys) {
                 break;
             }
             $safe_key = is_int($key) ? $key : self::key((string) $key);
@@ -520,7 +529,7 @@ final class ADC_Feed_Store
             }
 
             if (is_array($value)) {
-                $clean[$safe_key] = self::sanitize_config($value, $depth + 1);
+                $clean[$safe_key] = self::sanitize_config($value, $depth + 1, (string) $safe_key);
             } elseif (is_bool($value) || is_int($value)) {
                 $clean[$safe_key] = $value;
             } elseif (is_float($value) && is_finite($value)) {

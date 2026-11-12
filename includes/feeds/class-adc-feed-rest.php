@@ -100,7 +100,7 @@ final class ADC_Feed_Rest
     );
 
     /** Category map size and the length of one category path (Google taxonomy limit). */
-    public const CATEGORY_MAP_MAX = 500;
+    public const CATEGORY_MAP_MAX = 2500;
     public const CATEGORY_MAX_LENGTH = 750;
 
     /** Parameter table: source types, transform operations and the native fallback list (platform specs, section 6.2). */
@@ -117,7 +117,7 @@ final class ADC_Feed_Rest
     private const PREVIEW_KEYS = array('channel', 'format', 'config', 'params', 'n');
 
     /** Keys accepted at each level of the config object (strict: unknown keys are rejected). */
-    private const CONFIG_KEYS = array('scope', 'categories', 'in_stock_only', 'csv_excel_safe', 'exclude_invalid', 'refresh', 'smart_rule', 'google', 'meta', 'tiktok');
+    private const CONFIG_KEYS = array('scope', 'categories', 'in_stock_only', 'csv_excel_safe', 'exclude_invalid', 'refresh', 'variants', 'parent_price', 'smart_rule', 'google', 'meta', 'tiktok');
     private const GOOGLE_KEYS = array('shipping_country', 'shipping_price', 'shipping_service', 'condition', 'default_category', 'category_map');
     private const META_KEYS   = array('condition', 'brand', 'internal_labels', 'default_category', 'category_map');
     private const TIKTOK_KEYS = array('condition', 'brand', 'default_category', 'category_map');
@@ -165,11 +165,6 @@ final class ADC_Feed_Rest
             '/feeds/taxonomy',
             array(
                 array(
-                    'methods'             => WP_REST_Server::CREATABLE,
-                    'callback'            => self::localized_callback(array(self::class, 'handle_taxonomy_import')),
-                    'permission_callback' => self::localized_callback(array(self::class, 'can_manage')),
-                ),
-                array(
                     'methods'             => WP_REST_Server::READABLE,
                     'callback'            => self::localized_callback(array(self::class, 'handle_taxonomy_search')),
                     'permission_callback' => self::localized_callback(array(self::class, 'can_manage')),
@@ -177,6 +172,18 @@ final class ADC_Feed_Rest
                         'q' => array('type' => 'string', 'required' => true),
                         'limit' => array('type' => 'integer', 'minimum' => 1, 'maximum' => 50),
                     ),
+                ),
+            )
+        );
+
+        register_rest_route(
+            self::NAMESPACE,
+            '/feeds/categories',
+            array(
+                array(
+                    'methods'             => WP_REST_Server::READABLE,
+                    'callback'            => self::localized_callback(array(self::class, 'handle_categories')),
+                    'permission_callback' => self::localized_callback(array(self::class, 'can_manage')),
                 ),
             )
         );
@@ -365,36 +372,51 @@ final class ADC_Feed_Rest
         return new WP_REST_Response(array('feed' => self::with_last_run(self::format_feed($row), $id)), 200);
     }
 
-    /** Import and store a fully validated Google taxonomy without retaining source text. */
-    public static function handle_taxonomy_import(WP_REST_Request $request): WP_REST_Response|WP_Error
+    /** GET /feeds/categories: bounded WooCommerce product categories for the feed wizard. */
+    public static function handle_categories(WP_REST_Request $request): WP_REST_Response|WP_Error
     {
         if (null !== ($denied = self::guard($request))) {
             return $denied;
         }
-        if (!class_exists('ADC_Feed_Taxonomy')) {
+        if (!function_exists('get_terms')) {
             return self::service_unavailable();
         }
-        $content = $request->get_param('content');
-        if (!is_string($content) || strlen($content) > 2097152) {
-            return self::invalid('adc_feed_taxonomy_input_invalid', __('Fișierul taxonomiei nu este valid.', 'adc-marketing'));
+
+        // Fetch one extra row to distinguish a full result from a truncated one.
+        $terms = get_terms(array(
+            'taxonomy' => 'product_cat',
+            'hide_empty' => false,
+            'number' => 5001,
+            'orderby' => 'name',
+            'update_term_meta_cache' => false,
+        ));
+        if (is_wp_error($terms)) {
+            return self::service_unavailable();
         }
-        $parsed = ADC_Feed_Taxonomy::parse($content);
-        if (empty($parsed['ok']) || !is_string($parsed['version'] ?? null) || !is_array($parsed['items'] ?? null)) {
-            return self::invalid('adc_feed_taxonomy_invalid', __('Taxonomia nu a putut fi validată.', 'adc-marketing'));
+        $terms = is_array($terms) ? $terms : array();
+        $truncated = count($terms) > 5000;
+        $terms = array_slice($terms, 0, 5000);
+        $items = array();
+        foreach ($terms as $term) {
+            if (!is_object($term) || !isset($term->term_id, $term->name)) {
+                continue;
+            }
+            $items[] = array(
+                'id' => (int) $term->term_id,
+                'parent' => (int) ($term->parent ?? 0),
+                'name' => (string) $term->name,
+                'count' => (int) ($term->count ?? 0),
+            );
         }
-        $value = array('version' => $parsed['version'], 'items' => $parsed['items']);
-        $option = 'adc_feed_google_taxonomy';
-        $stored = add_option($option, $value, '', 'no');
-        if (!$stored) {
-            $stored = update_option($option, $value, false);
+
+        $response = array('items' => $items, 'total' => count($items), 'truncated' => $truncated);
+        if ($truncated) {
+            $response['message'] = __('Magazinul are peste 5000 de categorii; sunt afișate primele 5000.', 'adc-marketing');
         }
-        if (!$stored && get_option($option) !== $value) {
-            return self::write_failed();
-        }
-        return new WP_REST_Response(array('imported' => true, 'version' => $value['version'], 'count' => count($value['items'])), 200);
+        return new WP_REST_Response($response, 200);
     }
 
-    /** Search the locally stored, validated taxonomy; never return the source document. */
+    /** Search the bundled taxonomy; never return the source document. */
     public static function handle_taxonomy_search(WP_REST_Request $request): WP_REST_Response|WP_Error
     {
         if (null !== ($denied = self::guard($request))) {
@@ -412,13 +434,13 @@ final class ADC_Feed_Rest
         if (false === $limit || null === $limit || $limit < 1 || $limit > 50) {
             return self::invalid('adc_feed_taxonomy_limit_invalid', __('Limita rezultatelor nu este validă.', 'adc-marketing'));
         }
-        $stored = get_option('adc_feed_google_taxonomy', array());
-        if (!is_array($stored) || !is_string($stored['version'] ?? null) || !is_array($stored['items'] ?? null)) {
-            return new WP_REST_Response(array('version' => null, 'items' => array()), 200);
+        $taxonomy = ADC_Feed_Taxonomy::bundled(ADC_Feed_Taxonomy::locale_for(get_locale()));
+        if (empty($taxonomy['ok'])) {
+            return self::service_unavailable();
         }
         return new WP_REST_Response(array(
-            'version' => $stored['version'],
-            'items' => ADC_Feed_Taxonomy::search(array('ok' => true, 'version' => $stored['version'], 'items' => $stored['items']), $query, $limit),
+            'version' => $taxonomy['version'],
+            'items' => ADC_Feed_Taxonomy::search($taxonomy, $query, $limit),
         ), 200);
     }
 
@@ -593,7 +615,8 @@ final class ADC_Feed_Rest
         $changes = self::validate_update(
             self::payload($request),
             (string) ($before['channel'] ?? 'google'),
-            (string) ($before['format'] ?? 'xml')
+            (string) ($before['format'] ?? 'xml'),
+            is_array($before['config'] ?? null) ? $before['config'] : array()
         );
         if ($changes instanceof WP_Error) {
             return $changes;
@@ -807,7 +830,7 @@ final class ADC_Feed_Rest
      * @param array<string,mixed> $in Request body.
      * @return array<string,mixed>|WP_Error
      */
-    public static function validate_update(array $in, string $channel = 'google', string $format = 'xml'): array|WP_Error
+    public static function validate_update(array $in, string $channel = 'google', string $format = 'xml', array $stored_config = array()): array|WP_Error
     {
         $unknown = self::unknown_keys($in, self::UPDATE_KEYS);
         if (null !== $unknown) {
@@ -832,7 +855,7 @@ final class ADC_Feed_Rest
         }
 
         if (array_key_exists('config', $in)) {
-            $config = self::validate_config($in['config'], $channel, $format);
+            $config = self::validate_config($in['config'], $channel, $format, $stored_config);
             if ($config instanceof WP_Error) {
                 return $config;
             }
@@ -928,7 +951,7 @@ final class ADC_Feed_Rest
      * @param mixed $raw Raw config value.
      * @return array<string,mixed>|WP_Error
      */
-    public static function validate_config(mixed $raw, string $channel = 'google', string $format = 'xml'): array|WP_Error
+    public static function validate_config(mixed $raw, string $channel = 'google', string $format = 'xml', array $stored_config = array()): array|WP_Error
     {
         if (!is_array($raw)) {
             return self::invalid_config();
@@ -983,6 +1006,15 @@ final class ADC_Feed_Rest
         if (!is_string($refresh) || !in_array($refresh, self::REFRESHES, true)) {
             return self::invalid_config();
         }
+        // Variable products: every variation row ("all") or one row per parent priced from its variations.
+        $variants = $raw['variants'] ?? 'all';
+        if (!is_string($variants) || !in_array($variants, array('all', 'parent'), true)) {
+            return self::invalid_config();
+        }
+        $parent_price = $raw['parent_price'] ?? 'min';
+        if (!is_string($parent_price) || !in_array($parent_price, array('min', 'max'), true)) {
+            return self::invalid_config();
+        }
         $smart_rule = null;
         if ('smart' === $scope) {
             $smart_rule = self::validate_smart_rule($raw['smart_rule'] ?? null);
@@ -999,10 +1031,11 @@ final class ADC_Feed_Rest
                 return self::invalid_config();
             }
         }
+        $stored_block = is_array($stored_config[$channel] ?? null) ? $stored_config[$channel] : null;
         $block_value = match ($channel) {
-            'google' => self::validate_google($raw['google'] ?? null),
-            'meta'   => self::validate_meta($raw['meta'] ?? null),
-            default  => self::validate_tiktok($raw['tiktok'] ?? null),
+            'google' => self::validate_google($raw['google'] ?? null, $stored_block),
+            'meta'   => self::validate_meta($raw['meta'] ?? null, $stored_block),
+            default  => self::validate_tiktok($raw['tiktok'] ?? null, $stored_block),
         };
         if ($block_value instanceof WP_Error) {
             return $block_value;
@@ -1015,6 +1048,8 @@ final class ADC_Feed_Rest
             'csv_excel_safe' => $csv,
             'exclude_invalid' => $exclude_invalid,
             'refresh'         => $refresh,
+            'variants'        => $variants,
+            'parent_price'    => $parent_price,
             ...(null === $smart_rule ? array() : array('smart_rule' => $smart_rule)),
             $channel          => $block_value,
         );
@@ -1026,7 +1061,7 @@ final class ADC_Feed_Rest
      * @param mixed $raw Raw meta block.
      * @return array<string,mixed>|WP_Error
      */
-    private static function validate_meta(mixed $raw): array|WP_Error
+    private static function validate_meta(mixed $raw, ?array $stored_block = null): array|WP_Error
     {
         if (!is_array($raw) || null !== self::unknown_keys($raw, self::META_KEYS)) {
             return self::invalid_config();
@@ -1047,7 +1082,7 @@ final class ADC_Feed_Rest
             return $labels;
         }
 
-        $categories = self::validate_category_fields($raw);
+        $categories = self::validate_category_fields($raw, $stored_block);
         if ($categories instanceof WP_Error) {
             return $categories;
         }
@@ -1061,7 +1096,7 @@ final class ADC_Feed_Rest
      * @param mixed $raw Raw tiktok block.
      * @return array<string,string>|WP_Error
      */
-    private static function validate_tiktok(mixed $raw): array|WP_Error
+    private static function validate_tiktok(mixed $raw, ?array $stored_block = null): array|WP_Error
     {
         if (!is_array($raw) || null !== self::unknown_keys($raw, self::TIKTOK_KEYS)) {
             return self::invalid_config();
@@ -1077,7 +1112,7 @@ final class ADC_Feed_Rest
             return $brand;
         }
 
-        $categories = self::validate_category_fields($raw);
+        $categories = self::validate_category_fields($raw, $stored_block);
         if ($categories instanceof WP_Error) {
             return $categories;
         }
@@ -1092,18 +1127,29 @@ final class ADC_Feed_Rest
      * @param array<string,mixed> $raw Raw block.
      * @return array{default_category: string, category_map: array<int, string>}|WP_Error
      */
-    private static function validate_category_fields(array $raw): array|WP_Error
+    private static function validate_category_fields(array $raw, ?array $stored_block = null): array|WP_Error
     {
         $default = self::clean_category($raw['default_category'] ?? '');
         if ($default instanceof WP_Error) {
             return $default;
         }
-
-        $map_raw = $raw['category_map'] ?? array();
-        if (!is_array($map_raw) || count($map_raw) > self::CATEGORY_MAP_MAX) {
-            return self::invalid('adc_feed_invalid_category_map', __('Maparea categoriilor nu este validă.', 'adc-marketing'));
+        if ('' !== $default && $default !== ($stored_block['default_category'] ?? null)) {
+            $validated = self::validate_google_category($default);
+            if ($validated instanceof WP_Error) {
+                return $validated;
+            }
+            $default = $validated;
         }
 
+        $map_raw = $raw['category_map'] ?? array();
+        if (!is_array($map_raw)) {
+            return self::invalid('adc_feed_invalid_category_map', __('Maparea categoriilor nu este validă.', 'adc-marketing'));
+        }
+        if (count($map_raw) > self::CATEGORY_MAP_MAX) {
+            return self::invalid('adc_feed_invalid_category_map', __('Poți mapa cel mult 2500 de categorii.', 'adc-marketing'));
+        }
+
+        $stored_map = is_array($stored_block['category_map'] ?? null) ? $stored_block['category_map'] : array();
         $map = array();
         foreach ($map_raw as $term_id => $value) {
             if (!is_int($term_id) || $term_id <= 0) {
@@ -1114,11 +1160,37 @@ final class ADC_Feed_Rest
                 return $clean;
             }
             if ('' !== $clean) {
+                if ($clean !== ($stored_map[$term_id] ?? null)) {
+                    $validated = self::validate_google_category($clean);
+                    if ($validated instanceof WP_Error) {
+                        return $validated;
+                    }
+                    $clean = $validated;
+                }
                 $map[$term_id] = $clean;
             }
         }
 
         return array('default_category' => $default, 'category_map' => $map);
+    }
+
+    /** Validate a new Google category ID against the bundled taxonomy. */
+    private static function validate_google_category(string $value): string|WP_Error
+    {
+        if (1 === preg_match('/^\\d{1,10}$/D', $value)
+            && class_exists('ADC_Feed_Taxonomy')
+            && ADC_Feed_Taxonomy::is_valid_id($value)) {
+            return $value;
+        }
+
+        $taxonomy = class_exists('ADC_Feed_Taxonomy')
+            ? ADC_Feed_Taxonomy::bundled(ADC_Feed_Taxonomy::locale_for(get_locale()))
+            : array();
+        $version = is_string($taxonomy['version'] ?? null) ? $taxonomy['version'] : 'necunoscută';
+        return self::invalid(
+            'adc_feed_unknown_google_category',
+            sprintf(__('Categoria Google „%s” nu există în taxonomia inclusă (versiunea %s).', 'adc-marketing'), $value, $version)
+        );
     }
 
     /** One platform category path: sanitized text, empty allowed, at most CATEGORY_MAX_LENGTH characters. */
@@ -1256,7 +1328,7 @@ final class ADC_Feed_Rest
      * @param mixed $raw Raw google block.
      * @return array<string,string>|WP_Error
      */
-    private static function validate_google(mixed $raw): array|WP_Error
+    private static function validate_google(mixed $raw, ?array $stored_block = null): array|WP_Error
     {
         if (!is_array($raw) || null !== self::unknown_keys($raw, self::GOOGLE_KEYS)) {
             return self::invalid_config();
@@ -1282,7 +1354,7 @@ final class ADC_Feed_Rest
             return self::invalid('adc_feed_invalid_condition', __('Condiția produsului nu este validă.', 'adc-marketing'));
         }
 
-        $categories = self::validate_category_fields($raw);
+        $categories = self::validate_category_fields($raw, $stored_block);
         if ($categories instanceof WP_Error) {
             return $categories;
         }

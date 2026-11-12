@@ -105,7 +105,6 @@
         "feed_ui_092": "Setări canal",
         "feed_ui_093": "Categorie implicită",
         "feed_ui_094": "Folosită pentru produsele fără categorie mapată mai jos.",
-        "feed_ui_095": "Nu există categorii de produse în WooCommerce; folosește categoria implicită.",
         "feed_ui_096": " · doar produse în stoc",
         "feed_ui_097": " · validare strictă",
         "feed_ui_098": "Feedul se generează în fundal. Adresa publică funcționează după prima generare reușită.",
@@ -208,22 +207,47 @@
         "feed_ui_196": "Procent maxim de conversie (0–100)",
         "feed_ui_197": "Smart: %s · %s · %s zile · reîmprospătare %s",
         "feed_ui_198": "categorii: %s",
-        "feed_ui_199": "Taxonomia Google",
-        "feed_ui_200": "Importă fișierul oficial .txt al taxonomiei Google. Fișierul rămâne pe acest site; nu se trimite nimic către Google.",
-        "feed_ui_201": "Fișier taxonomie (.txt)",
-        "feed_ui_202": "Importă taxonomia",
-        "feed_ui_203": "Alege mai întâi un fișier .txt.",
-        "feed_ui_204": "Fișierul depășește 2 MB și nu poate fi importat.",
-        "feed_ui_205": "Acest browser nu poate citi fișiere local. Folosește un browser actualizat.",
-        "feed_ui_206": "Taxonomia a fost importată: versiunea %s, %s categorii.",
-        "feed_ui_207": "Caută în taxonomie",
-        "feed_ui_208": "Aplică selecția la",
-        "feed_ui_209": "Alege %s",
-        "feed_ui_210": "Nu există nicio taxonomie importată. Importă fișierul oficial mai întâi.",
-        "feed_ui_211": "Nicio categorie nu corespunde căutării.",
-        "feed_ui_212": "Selectat: %s — %s",
-        "feed_ui_213": "Se caută…",
-        "feed_ui_214": "Rezultate taxonomie",
+        "feed_ui_215": "Livrare",
+        "feed_ui_216": "Categorii Google",
+        "feed_ui_217": "Alege, pentru fiecare categorie din magazin, categoria Google potrivită. Subcategoriile nealese o preiau pe a părintelui.",
+        "feed_ui_218": "%1$s mapate · %2$s moștenite · %3$s nemapate",
+        "feed_ui_219": "Categorie implicită (opțional)",
+        "feed_ui_220": "Se folosește pentru produsele din categorii nemapate.",
+        "feed_ui_221": "Caută în categoriile magazinului",
+        "feed_ui_222": "Doar nemapate",
+        "feed_ui_223": "Alege categoria Google…",
+        "feed_ui_224": "Sugerat",
+        "feed_ui_225": "Acceptă",
+        "feed_ui_226": "Acceptă toate sugestiile (%s)",
+        "feed_ui_227": "Preluat de la „%s”",
+        "feed_ui_228": "Nemapat: se folosește categoria implicită",
+        "feed_ui_229": "Nemapat: produsele vor fi trimise fără categorie Google",
+        "feed_ui_230": "Golește",
+        "feed_ui_231": "%s rezultate",
+        "feed_ui_232": "Nicio categorie Google nu se potrivește.",
+        "feed_ui_233": "Lista categoriilor Google nu a putut fi încărcată. Reîncarcă pagina.",
+        "feed_ui_234": "Valoare veche: „%s”. Alege o categorie din listă pentru a o înlocui.",
+        "feed_ui_235": "Setări avansate",
+        "feed_ui_236": "Parametri: valori implicite",
+        "feed_ui_237": "Parametri: %s modificați",
+        "feed_ui_238": "Revino la valorile implicite",
+        "feed_ui_239": "Parametrii feedului revin la valorile implicite. Continui?",
+        "feed_ui_240": "%s produse",
+        "feed_ui_241": "Magazinul are peste 5000 de categorii; sunt afișate primele 5000.",
+        "feed_ui_242": "Caută în categoriile Google",
+        "feed_ui_243": "Se încarcă categoriile Google…",
+        "feed_ui_244": "Categorie în magazin",
+        "feed_ui_245": "Categorie Google",
+        "feed_ui_246": "Stare",
+        "feed_ui_247": "Produse variabile",
+        "feed_ui_248": "Include doar produsul principal (fără variabile)",
+        "feed_ui_249": "Prețul din variații",
+        "feed_ui_250": "Cel mai mic",
+        "feed_ui_251": "Cel mai mare",
+        "feed_ui_252": "Feedul conține un singur rând pentru fiecare produs variabil, fără mărimi sau culori. Prețul este cel mai mic sau cel mai mare dintre variații, după alegerea ta.",
+        "feed_ui_253": "Toate variațiile",
+        "feed_ui_254": "Doar produsul principal, la prețul cel mai mic",
+        "feed_ui_255": "Doar produsul principal, la prețul cel mai mare",
         "feed_ui_099": "în curând"
     };
     var FEED_STRINGS = Object.assign({}, FEED_STRINGS_DEFAULT,
@@ -340,6 +364,8 @@
             smartThreshold: 10,
             smartConversion: 2,
             inStock: false,
+            parentOnly: false,
+            parentPrice: 'min',
             country: 'RO',
             price: '0.00',
             service: 'Standard',
@@ -594,6 +620,8 @@
                 conversion_percent: Number(state.smartConversion === undefined || state.smartConversion === '' ? 2 : state.smartConversion)
             },
             inStock: !!state.inStock,
+            parentOnly: !!state.parentOnly,
+            parentPrice: state.parentPrice === 'max' ? 'max' : 'min',
             country: String(state.country || '').trim().toUpperCase(),
             price: String(state.price || '').trim(),
             service: String(state.service || '').trim(),
@@ -759,6 +787,8 @@
             smartThreshold: Number(config.smart_rule && config.smart_rule.threshold || 10),
             smartConversion: Number(config.smart_rule && config.smart_rule.conversion_percent !== undefined ? config.smart_rule.conversion_percent : 2),
             inStock: !!config.in_stock_only,
+            parentOnly: config.variants === 'parent',
+            parentPrice: config.parent_price === 'max' ? 'max' : 'min',
             csvExcelSafe: !!config.csv_excel_safe,
             excludeInvalid: config.exclude_invalid !== false,
             condition: String(block.condition || 'new'),
@@ -799,7 +829,9 @@
             in_stock_only: n.inStock,
             csv_excel_safe: n.csvExcelSafe,
             exclude_invalid: n.excludeInvalid,
-            refresh: n.refresh
+            refresh: n.refresh,
+            variants: n.parentOnly ? 'parent' : 'all',
+            parent_price: n.parentPrice
         };
         if (n.scope === 'smart') {
             config.smart_rule = n.smartRule.mode === 'min_value'
@@ -1146,152 +1178,449 @@
         });
     }
 
-    /** Google taxonomy picker bounds: same 2 MiB limit and 400-byte query limit as the REST endpoint. */
-    var TAX_MAX_BYTES = 2097152;
-    var TAX_QUERY_MAX_BYTES = 400;
-    var TAX_LIMIT = 50;
-    var TAX_DEBOUNCE_MS = 250;
-    var TAX_ID_RE = /^[0-9]{1,20}$/;
-
-    function utf8Length(text) {
-        return unescape(encodeURIComponent(String(text))).length;
+    /** Fold Romanian/English labels consistently before indexing or matching. */
+    function taxonomyFold(value) {
+        return String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+            .replace(/[\u015f\u015e]/g, '\u0219').replace(/[\u0163\u0162]/g, '\u021b').toLowerCase().replace(/\s+/g, ' ').trim();
     }
 
-    function codedError(code) {
-        var err = new Error(code);
-        err.code = code;
-        return err;
+    function taxonomyWords(value) {
+        return taxonomyFold(value).split(/[^\p{L}\p{N}]+/u).filter(Boolean);
     }
 
-    /** GET URL for one taxonomy search, or null for an empty query. Trimmed, clamped to the server's byte limit. */
-    function taxonomySearchUrl(restUrl, query) {
-        var q = String(query || '').trim();
-        while (q !== '' && utf8Length(q) > TAX_QUERY_MAX_BYTES) {
-            q = q.slice(0, -1);
-        }
-        if (q === '') {
-            return null;
-        }
-        return restUrl + '/taxonomy?q=' + encodeURIComponent(q) + '&limit=' + TAX_LIMIT;
+    function taxonomyStem(queryWord) {
+        return queryWord.length <= 4 ? queryWord : queryWord.length <= 7 ? queryWord.slice(0, -1) : queryWord.slice(0, -2);
     }
 
-    /**
-     * Read a local taxonomy file as text. The size is checked before reading, so an oversized file
-     * is never loaded. Rejects with a coded error: no_file, too_large, unsupported or read_failed.
-     */
-    function readTaxonomyFile(file, ReaderCtor) {
-        return new Promise(function (resolve, reject) {
-            if (!file || typeof file.size !== 'number') {
-                reject(codedError('no_file'));
-                return;
-            }
-            if (file.size > TAX_MAX_BYTES) {
-                reject(codedError('too_large'));
-                return;
-            }
-            if (typeof ReaderCtor !== 'function') {
-                reject(codedError('unsupported'));
-                return;
-            }
-            var reader = new ReaderCtor();
-            reader.onload = function () {
-                var text = typeof reader.result === 'string' ? reader.result : '';
-                if (utf8Length(text) > TAX_MAX_BYTES) {
-                    reject(codedError('too_large'));
-                    return;
-                }
-                resolve(text);
-            };
-            reader.onerror = function () { reject(codedError('read_failed')); };
-            reader.readAsText(file, 'UTF-8');
+    function taxonomyWordMatch(queryWord, entryWord) {
+        return entryWord.indexOf(taxonomyStem(queryWord)) === 0;
+    }
+
+    /** Build full paths and a lookup map once from compact [id,parent,leaf] rows. */
+    function buildTaxonomyIndex(json) {
+        var paths = new Map();
+        var items = (json && Array.isArray(json.items) ? json.items : []).map(function (row) {
+            var id = String(row[0]);
+            var parent = String(row[1] || '0');
+            var leaf = String(row[2] || '');
+            var ancestorPath = paths.get(parent) || '';
+            var path = ancestorPath ? ancestorPath + ' > ' + leaf : leaf;
+            var item = { id: id, parent: parent, leaf: leaf, path: path, ancestors: ancestorPath, folded: taxonomyFold(path), pathWords: taxonomyWords(path), leafWords: taxonomyWords(leaf) };
+            paths.set(id, path);
+            return item;
         });
+        var byId = new Map(items.map(function (item) { return [item.id, item]; }));
+        return { version: String(json && json.version || ''), items: items, byId: byId };
+    }
+
+    /** Return all matching IDs, ranked by exact leaf, leaf prefix, leaf terms, then full path. */
+    function searchTaxonomy(index, query) {
+        var folded = taxonomyFold(query);
+        if (!folded) { return (index && index.items || []).map(function (item) { return item.id; }); }
+        var items = index && index.items || [];
+        if (/^\d+$/.test(folded)) { return items.some(function (item) { return item.id === folded; }) ? [folded] : []; }
+        var words = taxonomyWords(folded);
+        var matched = [];
+        items.forEach(function (item, order) {
+            if (!words.every(function (word) { return item.pathWords.some(function (entryWord) { return taxonomyWordMatch(word, entryWord); }); })) { return; }
+            var rank = taxonomyFold(item.leaf) === folded ? 0
+                : words.every(function (word, i) { return item.leafWords[i] && taxonomyWordMatch(word, item.leafWords[i]); }) ? 1
+                    : words.every(function (word) { return item.leafWords.some(function (entryWord) { return taxonomyWordMatch(word, entryWord); }); }) ? 2 : 3;
+            matched.push({ id: item.id, rank: rank, order: order });
+        });
+        matched.sort(function (a, b) { return a.rank - b.rank || a.order - b.order; });
+        return matched.map(function (item) { return item.id; });
+    }
+
+    function taxonomyTokens(value) {
+        var stop = new Set(['si', 'de', 'din', 'cu', 'pentru', 'la', 'in', 'pe', 'sau', 'and', 'for', 'the', 'of', 'with', '&']);
+        return taxonomyFold(value).split(/[^\p{L}\p{N}&]+/u).filter(function (word) { return word.length >= 3 && !stop.has(word); });
+    }
+
+    function tokensMatch(left, right) {
+        return left === right || (Math.min(left.length, right.length) >= 5 && (taxonomyWordMatch(left, right) || taxonomyWordMatch(right, left)));
+    }
+
+    /** Choose a deterministic leaf match; no fuzzy scoring or persistence is performed here. */
+    function suggestCategory(index, name, ancestorNames) {
+        var wanted = taxonomyTokens(name);
+        if (!wanted.length) { return null; }
+        var parents = (ancestorNames || []).reduce(function (all, parent) { return all.concat(taxonomyTokens(parent)); }, []);
+        var candidates = (index && index.items || []).filter(function (item) {
+            var leaves = taxonomyTokens(item.leaf);
+            return wanted.every(function (word) { return leaves.some(function (candidate) { return tokensMatch(word, candidate); }); });
+        });
+        candidates.sort(function (a, b) {
+            var exactA = taxonomyFold(a.leaf) === taxonomyFold(name) ? 0 : 1;
+            var exactB = taxonomyFold(b.leaf) === taxonomyFold(name) ? 0 : 1;
+            if (exactA !== exactB) { return exactA - exactB; }
+            var parentA = taxonomyTokens(a.ancestors).filter(function (word) { return parents.some(function (p) { return tokensMatch(word, p); }); }).length;
+            var parentB = taxonomyTokens(b.ancestors).filter(function (word) { return parents.some(function (p) { return tokensMatch(word, p); }); }).length;
+            return parentB - parentA || a.path.length - b.path.length || Number(a.id) - Number(b.id);
+        });
+        return candidates.length ? candidates[0].id : null;
+    }
+
+    /** Convert only an exact folded legacy path, in either bundled language, to its stable ID. */
+    function legacyToId(index, value) {
+        var folded = taxonomyFold(value);
+        var match = (index && index.items || []).find(function (item) { return item.folded === folded; });
+        return match ? match.id : null;
+    }
+
+    /** Build a stable depth-first category tree, sorting siblings by folded display name. */
+    function buildCategoryTree(terms) {
+        var byId = new Map();
+        (terms || []).forEach(function (term) { byId.set(String(term.id), Object.assign({}, term, { id: String(term.id), parent: String(term.parent || '0') })); });
+        var children = new Map();
+        byId.forEach(function (term) {
+            var parent = byId.has(term.parent) && term.parent !== term.id ? term.parent : '0';
+            if (!children.has(parent)) { children.set(parent, []); }
+            children.get(parent).push(term);
+        });
+        children.forEach(function (siblings) { siblings.sort(function (a, b) {
+            var left = taxonomyFold(a.name); var right = taxonomyFold(b.name);
+            return (left < right ? -1 : left > right ? 1 : 0) || Number(a.id) - Number(b.id);
+        }); });
+        var result = [];
+        var visited = new Set();
+        function visit(parent, depth, ancestors) {
+            (children.get(parent) || []).forEach(function (term) {
+                if (visited.has(term.id)) { return; }
+                visited.add(term.id);
+                result.push({ id: term.id, parentId: parent === '0' ? '0' : parent, depth: depth, name: String(term.name || ''), ancestors: ancestors.slice(), count: Number(term.count) || 0 });
+                visit(term.id, depth + 1, ancestors.concat(String(term.name || '')));
+            });
+        }
+        visit('0', 0, []);
+        byId.forEach(function (term) {
+            if (!visited.has(term.id)) {
+                visited.add(term.id);
+                result.push({ id: term.id, parentId: '0', depth: 0, name: String(term.name || ''), ancestors: [], count: Number(term.count) || 0 });
+            }
+        });
+        return result;
+    }
+
+    /** Resolve own values, nearest mapped ancestor, default, and legacy values without mutating input. */
+    function effectiveMapping(tree, map, defaultId) {
+        var out = {};
+        var resolved = {};
+        (tree || []).forEach(function (term) {
+            var own = map && map[term.id] !== undefined ? String(map[term.id]).trim() : '';
+            if (own && !/^\d{1,10}$/.test(own)) {
+                out[term.id] = { value: own, state: 'legacy' };
+                resolved[term.id] = out[term.id];
+                return;
+            }
+            if (own) { out[term.id] = { value: own, state: 'own', from: term.id }; resolved[term.id] = out[term.id]; return; }
+            var parent = resolved[term.parentId];
+            if (parent && (parent.state === 'own' || parent.state === 'inherited')) {
+                out[term.id] = { value: parent.value, state: 'inherited', from: parent.from };
+            } else if (defaultId) { out[term.id] = { value: String(defaultId), state: 'default' }; }
+            else { out[term.id] = { value: '', state: 'none' }; }
+            resolved[term.id] = out[term.id];
+        });
+        return out;
+    }
+
+    var taxonomyPromises = new Map();
+    var categoryPromises = new Map();
+
+    /** Load the bundled taxonomy once, retrying the English fallback only after primary failure. */
+    function loadTaxonomy(urls) {
+        var list = Array.isArray(urls) ? urls : [urls && urls.primary, urls && urls.fallback];
+        list = list.filter(Boolean);
+        var key = list.join('|');
+        if (!taxonomyPromises.has(key)) {
+            taxonomyPromises.set(key, Promise.resolve().then(function () {
+                var attempt = function (position) {
+                    if (position >= list.length) { throw new Error('taxonomy_load_failed'); }
+                    return window.fetch(list[position], { credentials: 'same-origin' }).then(function (response) {
+                        if (!response.ok) { throw new Error('taxonomy_load_failed'); }
+                        return response.json();
+                    }).then(buildTaxonomyIndex).catch(function (error) {
+                        if (position + 1 >= list.length) { throw error; }
+                        return attempt(position + 1);
+                    });
+                };
+                return attempt(0);
+            }));
+        }
+        return taxonomyPromises.get(key);
+    }
+
+    /** Fetch WooCommerce categories once per URL and validate the response envelope. */
+    function loadCategories(url) {
+        if (!categoryPromises.has(url)) {
+            categoryPromises.set(url, window.fetch(url, { credentials: 'same-origin' }).then(function (response) {
+                if (!response.ok) { throw new Error('categories_load_failed'); }
+                return response.json();
+            }).then(function (data) {
+                var items = data && Array.isArray(data.items) ? data.items : [];
+                Object.defineProperty(items, 'truncated', { value: !!(data && data.truncated), enumerable: false });
+                return items;
+            }));
+        }
+        return categoryPromises.get(url);
     }
 
     /**
-     * Store a picked Google ID in the wizard. target is 'default' or 'map:<WooCommerce category id>'.
-     * Only a plain numeric ID is accepted; any other value leaves the wizard untouched, so legacy
-     * free text stays as it was unless the administrator picks an ID.
+     * One shared dropdown for the bundled Google taxonomy: every trigger opens the same
+     * popup (search field + virtualized listbox) under itself. The index is read through
+     * getIndex() on open, so the taxonomy file is fetched on first use and never delays
+     * the step from rendering.
      */
-    function applyTaxonomySelection(wizard, target, item) {
-        if (!wizard || !item || !TAX_ID_RE.test(String(item.id))) {
-            return false;
-        }
-        var value = String(item.id);
-        if (target === 'default') {
-            wizard.defaultCategory = value;
-            return true;
-        }
-        if (typeof target === 'string' && target.indexOf('map:') === 0) {
-            wizard.categoryMap = wizard.categoryMap || {};
-            wizard.categoryMap[target.slice(4)] = value;
-            return true;
-        }
-        return false;
-    }
+    function createTaxonomySelect(host, options) {
+        var opts = options || {};
+        var doc = host.ownerDocument || document;
+        var popup = doc.createElement('div');
+        popup.className = 'adc-gtax__popup';
+        popup.hidden = true;
 
-    /**
-     * Debounced, stale-guarded taxonomy search. Owns no DOM: search(query) returns a promise of
-     * {version, items}; onState receives {status, items, version?, message?}. Statuses: idle,
-     * loading, ok, empty (no taxonomy imported yet), error. Only the newest query may publish.
-     */
-    function createTaxonomySearch(opts) {
-        var delay = opts.delayMs || TAX_DEBOUNCE_MS;
-        var seq = 0;
-        var timer = null;
+        var search = doc.createElement('input');
+        search.type = 'search';
+        search.setAttribute('id', 'adc-gtax-search');
+        search.className = 'adc-gtax__search';
+        search.setAttribute('role', 'combobox');
+        search.setAttribute('aria-autocomplete', 'list');
+        search.setAttribute('aria-controls', 'adc-gtax-listbox');
+        search.setAttribute('aria-expanded', 'false');
+        search.setAttribute('aria-label', opts.searchText || '');
+        search.setAttribute('placeholder', opts.searchText || '');
+        search.setAttribute('autocomplete', 'off');
 
-        function clearTimer() {
-            if (timer !== null) {
-                opts.clearTimer(timer);
-                timer = null;
+        var listbox = doc.createElement('ul');
+        listbox.setAttribute('id', 'adc-gtax-listbox');
+        listbox.className = 'adc-gtax__listbox';
+        listbox.setAttribute('role', 'listbox');
+        listbox.setAttribute('aria-label', opts.listText || opts.searchText || '');
+
+        var status = doc.createElement('p');
+        status.className = 'adc-gtax__status';
+        status.setAttribute('aria-live', 'polite');
+
+        popup.appendChild(search);
+        popup.appendChild(listbox);
+        popup.appendChild(status);
+
+        var triggerNode = null;
+        var matches = [];
+        var query = '';
+        var active = -1;
+        var scrollTop = 0;
+        var rowHeight = 44;
+
+        function index() {
+            return opts.getIndex ? opts.getIndex() : null;
+        }
+
+        function setStatus(text, tone) {
+            status.textContent = text || '';
+            status.className = 'adc-gtax__status' + (tone ? ' is-' + tone : '');
+        }
+
+        function optionNode(item, position) {
+            var option = doc.createElement('li');
+            option.setAttribute('id', 'adc-gtax-opt-' + item.id);
+            option.setAttribute('role', 'option');
+            option.setAttribute('aria-setsize', String(matches.length));
+            option.setAttribute('aria-posinset', String(position + 1));
+            option.setAttribute('aria-selected', position === active ? 'true' : 'false');
+            option.className = 'adc-gtax__option' + (position === active ? ' is-active' : '');
+            var leaf = doc.createElement('span');
+            leaf.className = 'adc-gtax__leaf';
+            var matched = query && taxonomyWords(query).some(function (word) {
+                return item.leafWords.some(function (entryWord) { return taxonomyWordMatch(word, entryWord); });
+            });
+            if (matched) {
+                var mark = doc.createElement('mark');
+                mark.textContent = item.leaf;
+                leaf.appendChild(mark);
+            } else {
+                leaf.textContent = item.leaf;
+            }
+            var path = doc.createElement('span');
+            path.className = 'adc-gtax__path';
+            path.textContent = item.ancestors;
+            option.setAttribute('aria-label', item.path);
+            option.appendChild(leaf);
+            option.appendChild(path);
+            option.addEventListener('mousedown', function (event) {
+                if (event.preventDefault) { event.preventDefault(); }
+            });
+            option.addEventListener('click', (function (position_) {
+                return function () { choose(position_); };
+            }(position)));
+            return option;
+        }
+
+        function paint() {
+            listbox.textContent = '';
+            var current = index();
+            if (!current) {
+                listbox.hidden = true;
+                if (opts.hasFailed && opts.hasFailed()) {
+                    setStatus(opts.errorText || '', 'error');
+                } else {
+                    setStatus(opts.loadingText || '', 'muted');
+                }
+                return;
+            }
+            listbox.hidden = false;
+            matches = searchTaxonomy(current, query);
+            var start = Math.max(0, Math.floor(scrollTop / rowHeight) - 10);
+            var end = Math.min(matches.length, start + 28);
+            if (start > 0) {
+                var topSpacer = doc.createElement('li');
+                topSpacer.setAttribute('role', 'presentation');
+                topSpacer.setAttribute('aria-hidden', 'true');
+                topSpacer.setAttribute('style', 'height:' + (start * rowHeight) + 'px;padding:0;border:0;');
+                listbox.appendChild(topSpacer);
+            }
+            for (var i = start; i < end; i++) {
+                var item = current.byId.get(matches[i]);
+                if (!item) { continue; }
+                listbox.appendChild(optionNode(item, i));
+            }
+            if (end < matches.length) {
+                var bottomSpacer = doc.createElement('li');
+                bottomSpacer.setAttribute('role', 'presentation');
+                bottomSpacer.setAttribute('aria-hidden', 'true');
+                bottomSpacer.setAttribute('style', 'height:' + ((matches.length - end) * rowHeight) + 'px;padding:0;border:0;');
+                listbox.appendChild(bottomSpacer);
+            }
+            if (matches.length === 0) {
+                setStatus(opts.emptyText || '', 'muted');
+            } else {
+                setStatus(opts.resultText ? opts.resultText.replace('%s', String(matches.length)) : '', 'muted');
+            }
+            if (active >= 0 && matches[active]) {
+                search.setAttribute('aria-activedescendant', 'adc-gtax-opt-' + matches[active]);
+            } else {
+                search.removeAttribute('aria-activedescendant');
             }
         }
 
-        function run(query) {
-            var mine = ++seq;
-            opts.onState({ status: 'loading', items: [] });
-            return Promise.resolve()
-                .then(function () { return opts.search(query); })
-                .then(function (data) {
-                    if (mine !== seq) {
-                        return;
-                    }
-                    if (!data || typeof data.version !== 'string' || data.version === '') {
-                        opts.onState({ status: 'empty', items: [] });
-                        return;
-                    }
-                    opts.onState({
-                        status: 'ok',
-                        version: data.version,
-                        items: Array.isArray(data.items) ? data.items : []
-                    });
-                }, function (err) {
-                    if (mine !== seq) {
-                        return;
-                    }
-                    opts.onState({ status: 'error', items: [], message: err && err.message ? err.message : '' });
-                });
+        function open(next) {
+            triggerNode = next;
+            var wrap = next.parentNode || host;
+            if (popup.parentNode !== wrap) { wrap.appendChild(popup); }
+            popup.hidden = false;
+            next.setAttribute('aria-expanded', 'true');
+            search.setAttribute('aria-expanded', 'true');
+            query = '';
+            search.value = '';
+            active = -1;
+            scrollTop = 0;
+            listbox.scrollTop = 0;
+            paint();
+            if (!index() && opts.ensure) { opts.ensure(); }
+            if (search.focus) { search.focus(); }
         }
+
+        function close(restore) {
+            if (!triggerNode) { return; }
+            var owner = triggerNode;
+            triggerNode = null;
+            popup.hidden = true;
+            owner.setAttribute('aria-expanded', 'false');
+            search.setAttribute('aria-expanded', 'false');
+            search.removeAttribute('aria-activedescendant');
+            if (restore && owner.focus) { owner.focus(); }
+            if (opts.onClose) { opts.onClose(); }
+        }
+
+        function choose(position) {
+            var current = index();
+            var item = current && matches[position] ? current.byId.get(matches[position]) : null;
+            if (!item || !triggerNode) { return; }
+            var owner = triggerNode;
+            var onSelect = owner._adcOnSelect;
+            owner._adcValue = item.id;
+            owner.setAttribute('data-value', item.id);
+            owner._adcDisplayValue = item.path;
+            setValue(owner, item.path);
+            close(false);
+            if (onSelect) { onSelect(item); }
+        }
+
+        function setValue(node, text) {
+            var valueNode = node._adcValueNode;
+            if (!valueNode) { return; }
+            valueNode.textContent = text || opts.placeholderText || '';
+            valueNode.className = 'adc-gtax__value' + (text ? '' : ' is-placeholder');
+        }
+
+        function move(delta) {
+            if (!matches.length) { return; }
+            active = Math.max(0, Math.min(matches.length - 1, active + delta));
+            scrollTop = active * rowHeight;
+            listbox.scrollTop = scrollTop;
+            paint();
+        }
+
+        search.addEventListener('input', function () {
+            query = search.value;
+            active = -1;
+            scrollTop = 0;
+            listbox.scrollTop = 0;
+            paint();
+        });
+        search.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape') {
+                close(true);
+            } else if (event.key === 'Tab') {
+                close(false);
+            } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp' || event.key === 'PageDown' || event.key === 'PageUp') {
+                var amount = event.key.indexOf('Page') === 0 ? 10 : 1;
+                move(event.key.indexOf('Up') !== -1 ? -amount : amount);
+                if (event.preventDefault) { event.preventDefault(); }
+            } else if (event.key === 'Enter' && active >= 0) {
+                choose(active);
+                if (event.preventDefault) { event.preventDefault(); }
+            }
+        });
+        search.addEventListener('blur', function () {
+            window.setTimeout(function () {
+                var focused = doc.activeElement;
+                if (!triggerNode || (popup.contains && popup.contains(focused))) { return; }
+                close(false);
+            }, 0);
+        });
+        listbox.addEventListener('scroll', function () {
+            scrollTop = listbox.scrollTop;
+            paint();
+        });
 
         return {
-            input: function (query) {
-                clearTimer();
-                seq++; // invalidates any answer still in flight
-                if (String(query || '').trim() === '') {
-                    opts.onState({ status: 'idle', items: [] });
-                    return;
-                }
-                timer = opts.setTimer(function () {
-                    timer = null;
-                    run(query);
-                }, delay);
+            attach: function (node, valueNode, onSelect) {
+                node._adcValueNode = valueNode || null;
+                node._adcOnSelect = onSelect || null;
+                node._adcValue = node._adcValue || '';
+                node._adcDisplayValue = node._adcDisplayValue || '';
+                node.setAttribute('data-value', node._adcValue);
+                node.setAttribute('aria-haspopup', 'listbox');
+                node.setAttribute('aria-expanded', 'false');
+                node.addEventListener('click', function (event) {
+                    if (event.preventDefault) { event.preventDefault(); }
+                    if (triggerNode === node) { close(true); } else { open(node); }
+                });
+                node.addEventListener('keydown', function (event) {
+                    if (event.key === 'ArrowDown' || event.key === 'Enter' || event.key === ' ') {
+                        if (event.preventDefault) { event.preventDefault(); }
+                        open(node);
+                    } else if (event.key === 'Escape' && triggerNode === node) {
+                        close(true);
+                    }
+                });
             },
-            cancel: function () {
-                clearTimer();
-                seq++;
+            /** Re-paint after the taxonomy index arrived while the popup was open. */
+            refresh: function () {
+                if (triggerNode) { paint(); }
             },
-            isPending: function () {
-                return timer !== null;
-            }
+            isOpen: function () { return !!triggerNode; },
+            close: function () { close(false); }
         };
     }
 
@@ -1462,7 +1791,9 @@
         var nonce = root.getAttribute('data-nonce') || '';
         var labels = parseLabels(root.getAttribute('data-diagnostic-labels'));
         var channels = parseChannels(root.getAttribute('data-channels')) || DEFAULT_CHANNELS;
-        var categories = parseCategoryList(root.getAttribute('data-categories'));
+        var categoriesUrl = root.getAttribute('data-categories-url') || '';
+        if (categoriesUrl) { categoriesUrl += (categoriesUrl.indexOf('?') === -1 ? '?' : '&') + '_wpnonce=' + encodeURIComponent(nonce); }
+        var taxonomyUrls = [root.getAttribute('data-taxonomy-url') || '', root.getAttribute('data-taxonomy-fallback-url') || ''];
         var sources = parseSourceLists(root.getAttribute('data-sources'));
         var statsEnabled = root.getAttribute('data-stats-enabled') === '1';
         var statsSettingsUrl = root.getAttribute('data-stats-settings-url') || '';
@@ -1480,19 +1811,21 @@
             editingId: null,
             pendingParams: null,
             listSeq: 0,
-            taxonomy: {
-                version: null,
-                count: 0,
-                file: null,
-                busy: false,
-                query: '',
-                target: 'default',
-                status: 'idle',
-                items: [],
-                message: '',
-                selected: null,
-                notice: null
-            }
+            advancedOpen: false,
+            categories: [],
+            categoriesTruncated: false,
+            categoryTree: [],
+            taxonomyIndex: null,
+            taxonomyStatus: 'idle',
+            pendingRedraw: false,
+            categoriesStatus: 'idle',
+            categoryFilter: '',
+            unmappedOnly: false,
+            suggestions: {},
+            rejectedSuggestions: {},
+            oldCategoryValues: {},
+            defaultSuggestion: '',
+            oldDefaultValue: ''
         };
 
         function call(method, url, body) {
@@ -1558,250 +1891,85 @@
         /** Replace each %s in order. A function replacer keeps "$" sequences in names and paths literal. */
         function fillText(template, values) {
             var i = 0;
-            return String(template).replace(/%s/g, function () {
-                var value = values[i++];
+            return String(template).replace(/%(?:(\d+)\$)?s/g, function (match, position) {
+                var value = values[position ? Number(position) - 1 : i++];
                 return value === undefined || value === null ? '' : String(value);
             });
         }
 
-        var taxonomySearch = createTaxonomySearch({
-            delayMs: TAX_DEBOUNCE_MS,
-            setTimer: function (fn, ms) { return window.setTimeout(fn, ms); },
-            clearTimer: function (handle) { window.clearTimeout(handle); },
-            search: function (query) {
-                var url = taxonomySearchUrl(restUrl, query);
-                return url === null ? Promise.resolve({ version: null, items: [] }) : call('GET', url);
-            },
-            onState: function (state) {
-                var tax = app.taxonomy;
-                tax.status = state.status;
-                tax.items = state.items;
-                tax.message = state.message || '';
-                if (state.status === 'ok') {
-                    tax.version = state.version;
-                } else if (state.status === 'empty') {
-                    tax.version = null;
+        function prepareCategoryState() {
+            app.suggestions = {};
+            app.rejectedSuggestions = {};
+            app.oldCategoryValues = {};
+            app.defaultSuggestion = '';
+            app.oldDefaultValue = '';
+            if (!app.taxonomyIndex) { return; }
+            var defaultValue = String(app.wizard.defaultCategory || '');
+            if (defaultValue && (!/^\d{1,10}$/.test(defaultValue) || !app.taxonomyIndex.byId.has(defaultValue))) {
+                app.oldDefaultValue = defaultValue;
+                app.defaultSuggestion = legacyToId(app.taxonomyIndex, defaultValue) || '';
+            }
+            app.categoryTree.forEach(function (term) {
+                var stored = app.wizard.categoryMap[term.id];
+                if (stored && !/^\d{1,10}$/.test(String(stored))) {
+                    var prior = legacyToId(app.taxonomyIndex, stored);
+                    if (prior) { app.oldCategoryValues[term.id] = String(stored); app.suggestions[term.id] = prior; }
+                } else if (!stored) {
+                    var suggested = suggestCategory(app.taxonomyIndex, term.name, term.ancestors);
+                    if (suggested) { app.suggestions[term.id] = suggested; }
                 }
-                renderTaxonomyResults();
-            }
-        });
-
-        function taxonomyStatusText() {
-            var tax = app.taxonomy;
-            if (tax.status === 'loading') {
-                return t('feed_ui_213');
-            }
-            if (tax.status === 'empty') {
-                return t('feed_ui_210');
-            }
-            if (tax.status === 'error') {
-                return tax.message || MSG_GENERIC;
-            }
-            if (tax.status === 'ok' && tax.items.length === 0) {
-                return t('feed_ui_211');
-            }
-            return '';
-        }
-
-        function taxonomySelectedText() {
-            var sel = app.taxonomy.selected;
-            return sel ? fillText(t('feed_ui_212'), [sel.id, sel.path]) : '';
-        }
-
-        /** Result buttons: id and path are set as text, never as markup. */
-        function taxonomyResultNodes() {
-            var tax = app.taxonomy;
-            if (tax.status !== 'ok') {
-                return [];
-            }
-            return tax.items.slice(0, TAX_LIMIT).map(function (item) {
-                var id = String(item.id);
-                var path = String(item.path);
-                return el('li', { className: 'adc-feeds__taxonomy-item' }, [
-                    el('button', {
-                        type: 'button',
-                        className: 'button',
-                        text: id + ' — ' + path,
-                        'aria-label': fillText(t('feed_ui_209'), [id + ' ' + path]),
-                        disabled: app.busy || tax.busy,
-                        on: { click: function () { pickTaxonomy(item); } }
-                    })
-                ]);
             });
         }
 
-        /** Update only the results and status nodes, so typing in the search box keeps its focus. */
-        function renderTaxonomyResults() {
-            var list = root.querySelector('#adc-feeds-taxonomy-results');
-            var status = root.querySelector('#adc-feeds-taxonomy-status');
-            if (list) {
-                list.textContent = '';
-                taxonomyResultNodes().forEach(function (node) { list.appendChild(node); });
-            }
-            if (status) {
-                status.textContent = taxonomyStatusText();
-            }
-        }
-
-        function pickTaxonomy(item) {
-            var tax = app.taxonomy;
-            if (!applyTaxonomySelection(app.wizard, tax.target, item)) {
-                setNotice('error', MSG_GENERIC);
+        /** WooCommerce categories load on entering the step; they never wait for the Google taxonomy. */
+        function ensureCategoryData() {
+            if (app.categoriesStatus !== 'idle') { return; }
+            app.categoriesStatus = 'loading';
+            loadCategories(categoriesUrl).then(function (items) {
+                app.categories = items;
+                app.categoriesTruncated = !!items.truncated;
+                app.categoryTree = buildCategoryTree(items);
+                app.categoriesStatus = 'ready';
+                prepareCategoryState();
                 draw();
-                return;
-            }
-            tax.selected = { id: String(item.id), path: String(item.path), target: tax.target };
-            app.focusSelector = tax.target === 'default'
-                ? '#adc-feeds-defaultCategory'
-                : '#adc-feeds-map-' + tax.target.slice(4);
-            setNotice(null, null);
-            draw();
+                scheduleTaxonomy();
+            }).catch(function () { app.categoriesStatus = 'error'; draw(); });
         }
 
-        function importErrorMessage(err) {
-            switch (err && err.code) {
-                case 'no_file':
-                    return t('feed_ui_203');
-                case 'too_large':
-                    return t('feed_ui_204');
-                case 'unsupported':
-                    return t('feed_ui_205');
-                case 'read_failed':
-                    return MSG_GENERIC;
-                default:
-                    // Server or network errors carry their own status; anything else is generic.
-                    return err && err.status !== undefined ? err.message : MSG_GENERIC;
-            }
-        }
-
-        /** Read the chosen file locally, then POST its text. Success needs imported === true; anything else is an error. */
-        function importTaxonomy() {
-            var tax = app.taxonomy;
-            if (!tax.file) {
-                tax.notice = { type: 'error', text: t('feed_ui_203') };
-                draw();
-                return;
-            }
-            tax.busy = true;
-            tax.notice = null;
-            draw();
-            readTaxonomyFile(tax.file, window.FileReader)
-                .then(function (content) {
-                    return call('POST', restUrl + '/taxonomy', { content: content });
-                })
-                .then(function (data) {
-                    if (!data || data.imported !== true || typeof data.version !== 'string') {
-                        throw new Error(MSG_GENERIC);
-                    }
-                    tax.version = data.version;
-                    tax.count = Number(data.count) || 0;
-                    tax.file = null;
-                    taxonomySearch.cancel();
-                    tax.items = [];
-                    tax.status = 'idle';
-                    tax.notice = { type: 'success', text: fillText(t('feed_ui_206'), [data.version, String(tax.count)]) };
-                })
-                .catch(function (err) {
-                    tax.notice = { type: 'error', text: importErrorMessage(err) };
-                })
-                .then(function () {
-                    tax.busy = false;
+        /** The bundled taxonomy is fetched on the first dropdown open or when the browser is idle after render. */
+        function ensureTaxonomy() {
+            if (app.taxonomyStatus !== 'idle') { return; }
+            app.taxonomyStatus = 'loading';
+            loadTaxonomy(taxonomyUrls).then(function (index) {
+                app.taxonomyIndex = index;
+                app.taxonomyStatus = 'ready';
+                prepareCategoryState();
+                if (activePicker && activePicker.isOpen()) {
+                    app.pendingRedraw = true;
+                    activePicker.refresh();
+                } else if (app.view === 'wizard') {
                     draw();
-                });
-        }
-
-        /** Google-only picker: import, search, target choice. Free-text fields stay below it. */
-        function taxonomyPanel() {
-            var tax = app.taxonomy;
-            var targetOptions = [el('option', {
-                value: 'default',
-                text: t('feed_ui_093'),
-                selected: tax.target === 'default' ? true : null
-            })];
-            categories.forEach(function (cat) {
-                var value = 'map:' + String(cat.id);
-                targetOptions.push(el('option', {
-                    value: value,
-                    text: fillText(t('feed_ui_154'), [cat.name]),
-                    selected: tax.target === value ? true : null
-                }));
+                }
+            }).catch(function () {
+                app.taxonomyStatus = 'error';
+                if (activePicker && activePicker.isOpen()) { activePicker.refresh(); }
             });
-            return el('div', { className: 'adc-feeds__taxonomy', role: 'group', 'aria-label': t('feed_ui_199') }, [
-                el('p', { id: 'adc-feeds-taxonomy-help', className: 'adc-feeds__note', text: t('feed_ui_200') }),
-                el('div', { className: 'adc-feeds__fields' }, [
-                    el('label', { 'for': 'adc-feeds-taxonomy-file', text: t('feed_ui_201') }),
-                    el('input', {
-                        type: 'file',
-                        id: 'adc-feeds-taxonomy-file',
-                        accept: '.txt,text/plain',
-                        'aria-describedby': 'adc-feeds-taxonomy-help',
-                        disabled: tax.busy,
-                        on: {
-                            change: function (event) {
-                                var picked = event.target.files && event.target.files[0];
-                                tax.file = picked || null;
-                            }
-                        }
-                    }),
-                    el('span', { className: 'adc-feeds__note', text: tax.file ? tax.file.name : '' }),
-                    el('button', {
-                        type: 'button',
-                        className: 'button',
-                        text: t('feed_ui_202'),
-                        disabled: tax.busy || app.busy,
-                        on: { click: importTaxonomy }
-                    })
-                ]),
-                // Import feedback lives here: the list-level notice is not drawn inside the wizard.
-                tax.notice ? noticeNode(tax.notice) : null,
-                el('div', { className: 'adc-feeds__fields' }, [
-                    el('label', { 'for': 'adc-feeds-taxonomy-q', text: t('feed_ui_207') }),
-                    el('input', {
-                        type: 'search',
-                        id: 'adc-feeds-taxonomy-q',
-                        name: 'taxonomyQuery',
-                        value: tax.query,
-                        maxlength: String(TAX_QUERY_MAX_BYTES),
-                        'aria-controls': 'adc-feeds-taxonomy-results',
-                        'aria-describedby': 'adc-feeds-taxonomy-status',
-                        on: {
-                            input: function (event) {
-                                tax.query = event.target.value;
-                                taxonomySearch.input(event.target.value);
-                            }
-                        }
-                    }),
-                    el('label', { 'for': 'adc-feeds-taxonomy-target', text: t('feed_ui_208') }),
-                    el('select', {
-                        id: 'adc-feeds-taxonomy-target',
-                        name: 'taxonomyTarget',
-                        on: { change: function (event) { tax.target = event.target.value; } }
-                    }, targetOptions)
-                ]),
-                el('p', { id: 'adc-feeds-taxonomy-status', className: 'adc-feeds__note', 'aria-live': 'polite', text: taxonomyStatusText() }),
-                el('ul', {
-                    id: 'adc-feeds-taxonomy-results',
-                    className: 'adc-feeds__taxonomy-results',
-                    'aria-label': t('feed_ui_214')
-                }, taxonomyResultNodes()),
-                el('p', { id: 'adc-feeds-taxonomy-selected', className: 'adc-feeds__note', 'aria-live': 'polite', text: taxonomySelectedText() })
-            ]);
         }
 
-        /** Drop search state when the wizard or list changes; the imported version and the chosen file are kept. */
-        function resetTaxonomyView() {
-            taxonomySearch.cancel();
-            app.taxonomy.query = '';
-            app.taxonomy.items = [];
-            app.taxonomy.status = 'idle';
-            app.taxonomy.message = '';
-            app.taxonomy.selected = null;
+        function scheduleTaxonomy() {
+            if (app.taxonomyStatus !== 'idle') { return; }
+            if (typeof window.requestIdleCallback === 'function') {
+                window.requestIdleCallback(ensureTaxonomy, { timeout: 2000 });
+            } else {
+                window.setTimeout(ensureTaxonomy, 200);
+            }
         }
+
+        var activePicker = null;
 
         /** Reload the list from REST, then draw. */
         function load() {
             setBusy(true);
-            taxonomySearch.cancel();
             var seq = ++app.listSeq;
             return call('GET', restUrl)
                 .then(function (data) {
@@ -1844,9 +2012,15 @@
 
         function startWizard() {
             poller.stop();
-            resetTaxonomyView();
             app.wizard = resetWizardDraft(channels);
+            app.advancedOpen = false;
+            app.suggestions = {};
+            app.rejectedSuggestions = {};
+            app.oldCategoryValues = {};
+            app.categoryFilter = '';
+            app.unmappedOnly = false;
             app.editingId = null;
+            if (app.categoriesStatus === 'ready') { prepareCategoryState(); }
             app.pendingParams = null;
             app.preview = null;
             app.view = 'wizard';
@@ -1858,8 +2032,14 @@
 
         function startEdit(feed) {
             poller.stop();
-            resetTaxonomyView();
             app.wizard = wizardFromFeed(feed, channels);
+            app.advancedOpen = false;
+            app.suggestions = {};
+            app.rejectedSuggestions = {};
+            app.oldCategoryValues = {};
+            app.categoryFilter = '';
+            app.unmappedOnly = false;
+            if (app.categoriesStatus === 'ready') { prepareCategoryState(); }
             app.editingId = Number(feed.id);
             app.pendingParams = Array.isArray(feed.params) ? feed.params : null;
             app.preview = null;
@@ -1901,6 +2081,9 @@
             var errors = validateStep(app.wizard, app.wizard.step, channels);
             if (errors.length) {
                 app.errors = errors;
+                if (app.wizard.step === 3 && (app.wizard.channel === 'meta' || app.wizard.channel === 'tiktok' || errors.indexOf(t('feed_ui_121')) !== -1)) {
+                    app.advancedOpen = true;
+                }
                 draw();
                 return;
             }
@@ -1911,6 +2094,8 @@
             var errors = validateAll(app.wizard, channels);
             if (errors.length) {
                 app.errors = errors;
+                app.wizard.step = 3;
+                app.advancedOpen = true;
                 draw();
                 return;
             }
@@ -1934,6 +2119,8 @@
                 }, function (err) {
                     setBusy(false);
                     app.errors = [err.message || MSG_GENERIC];
+                    app.wizard.step = 3;
+                    app.advancedOpen = true;
                     draw();
                 });
         }
@@ -2226,6 +2413,18 @@
                 productFields.push(checkbox(t('feed_ui_130'), app.wizard.excludeInvalid, function (checked) {
                     app.wizard.excludeInvalid = checked;
                 }));
+                productFields.push(el('fieldset', { className: 'adc-feeds__fieldset adc-feeds__variants' }, [
+                    el('legend', { text: t('feed_ui_247') }),
+                    checkbox(t('feed_ui_248'), app.wizard.parentOnly, function (checked) {
+                        app.wizard.parentOnly = checked;
+                        draw();
+                    }),
+                    app.wizard.parentOnly ? selectField(t('feed_ui_249'), 'parentPrice', app.wizard.parentPrice, [
+                        { id: 'min', label: t('feed_ui_250') },
+                        { id: 'max', label: t('feed_ui_251') }
+                    ]) : null,
+                    app.wizard.parentOnly ? el('p', { className: 'adc-feeds__note', text: t('feed_ui_252') }) : null
+                ]));
                 return el('div', { className: 'adc-feeds__fields' }, productFields);
             }
 
@@ -2284,35 +2483,31 @@
             var fields = [];
             if (w.channel === 'google') {
                 fields.push(
+                    el('h4', { className: 'adc-feeds__subtitle', text: t('feed_ui_215') }),
                     textField(t('feed_ui_071'), 'country', w.country, { maxlength: '2', placeholder: 'RO' }),
-                    textField(t('feed_ui_072'), 'price', w.price, {
-                        inputmode: 'decimal',
-                        help: t('feed_ui_073')
-                    }),
+                    textField(t('feed_ui_072'), 'price', w.price, { inputmode: 'decimal', help: t('feed_ui_073') }),
                     textField(t('feed_ui_131'), 'service', w.service, { maxlength: '100' }),
                     selectField(t('feed_ui_074'), 'condition', w.condition, CONDITIONS)
                 );
             } else if (w.channel === 'meta' || w.channel === 'tiktok') {
-                fields.push(
-                    selectField(t('feed_ui_074'), 'condition', w.condition, CONDITIONS),
-                    textField(t('feed_ui_075'), 'brand', w.brand, { maxlength: String(BRAND_MAX), help: t('feed_ui_076') })
-                );
-            }
-            if (w.channel === 'meta') {
-                fields.push(textField(t('feed_ui_132'), 'labels', w.labels, {
-                    placeholder: t('feed_ui_133'),
-                    help: t('feed_ui_077')
-                }));
-            }
-            if (w.format === 'csv' && (w.channel === 'meta' || w.channel === 'tiktok')) {
-                fields.push(checkbox(t('feed_ui_134'), w.csvExcelSafe, function (checked) {
-                    app.wizard.csvExcelSafe = checked;
-                }));
-            }
-            if (w.channel === 'google' || w.channel === 'meta' || w.channel === 'tiktok') {
-                fields.push(categoryFields());
+                fields.push(selectField(t('feed_ui_074'), 'condition', w.condition, CONDITIONS));
             }
             return el('div', { className: 'adc-feeds__fields' }, fields);
+        }
+
+        function channelAdvancedSettings() {
+            var w = app.wizard;
+            var fields = [];
+            if (w.channel === 'meta' || w.channel === 'tiktok') {
+                fields.push(textField(t('feed_ui_075'), 'brand', w.brand, { maxlength: String(BRAND_MAX), help: t('feed_ui_076') }));
+            }
+            if (w.channel === 'meta') {
+                fields.push(textField(t('feed_ui_132'), 'labels', w.labels, { placeholder: t('feed_ui_133'), help: t('feed_ui_077') }));
+            }
+            if (w.format === 'csv' && (w.channel === 'meta' || w.channel === 'tiktok')) {
+                fields.push(checkbox(t('feed_ui_134'), w.csvExcelSafe, function (checked) { app.wizard.csvExcelSafe = checked; }));
+            }
+            return fields;
         }
 
         // --- parameter table ------------------------------------------------
@@ -2335,9 +2530,10 @@
                     var items = data && Array.isArray(data.items) ? data.items : [];
                     sources = mergeSourceLists(sources, data);
                     app.wizard.fields = items;
+                    app.wizard.defaultParams = initialParams(data && Array.isArray(data.defaults) ? data.defaults : [], items);
                     app.wizard.params = app.pendingParams
                         ? initialParams(app.pendingParams, items)
-                        : initialParams(data && Array.isArray(data.defaults) ? data.defaults : [], items);
+                        : app.wizard.defaultParams.map(function (row) { return JSON.parse(JSON.stringify(row)); });
                     ensureSmartLabelRow(app.wizard);
                     app.pendingParams = null;
                 }, function (err) {
@@ -2597,60 +2793,219 @@
             return el('div', { className: 'adc-feeds__stack' }, children);
         }
 
-        /** Step 3: the parameter table and the preview, then the destination settings card. */
+        /** Step 3 keeps routine choices visible and moves technical controls into a closed disclosure. */
         function step3Body() {
-            var w = app.wizard;
-            var parts = [el('h4', { className: 'adc-feeds__subtitle', text: t('feed_ui_142') })];
-            if (!Array.isArray(w.params)) {
-                parts.push(el('p', { className: 'adc-feeds__status', text: t('feed_ui_088') }));
+            ensureCategoryData();
+            var parts = [
+                channelSettings(),
+                categoryFields()
+            ];
+            var params = app.wizard.params;
+            var defaults = app.wizard.defaultParams || [];
+            var changed = Array.isArray(params) ? params.filter(function (row, i) {
+                return JSON.stringify(normalizeParams([row])) !== JSON.stringify(normalizeParams([defaults[i] || {}]));
+            }).length : 0;
+            var advancedLabel = changed ? fillText(t('feed_ui_237'), [String(changed)]) : t('feed_ui_236');
+            var advancedChildren = channelAdvancedSettings();
+            if (!Array.isArray(params)) {
+                advancedChildren.push(el('p', { className: 'adc-feeds__status', text: t('feed_ui_088') }));
             } else {
-                parts.push(el('p', { className: 'adc-feeds__note', text: t('feed_ui_089') }));
-                parts.push(paramsTable());
-                parts.push(el('div', { className: 'adc-feeds__inline' }, [
-                    el('button', {
-                        type: 'button',
-                        className: 'button',
-                        text: app.busy ? t('feed_ui_090') : t('feed_ui_091'),
-                        disabled: app.busy,
-                        on: { click: runPreview }
-                    })
+                advancedChildren.push(el('p', { className: 'adc-feeds__note', text: t('feed_ui_089') }));
+                advancedChildren.push(paramsTable());
+                advancedChildren.push(el('div', { className: 'adc-feeds__inline' }, [
+                    el('button', { type: 'button', className: 'button', text: t('feed_ui_238'), disabled: app.busy, on: { click: resetParams } }, [])
+                ]));
+                advancedChildren.push(el('div', { className: 'adc-feeds__inline' }, [
+                    el('button', { type: 'button', className: 'button', text: app.busy ? t('feed_ui_090') : t('feed_ui_091'), disabled: app.busy, on: { click: runPreview } })
                 ]));
                 var preview = previewNode();
-                if (preview) {
-                    parts.push(preview);
-                }
+                if (preview) { advancedChildren.push(preview); }
             }
-            parts.push(el('fieldset', { className: 'adc-feeds__fieldset' }, [
-                el('legend', { text: t('feed_ui_092') }),
-                channelSettings()
+            parts.push(el('details', { className: 'adc-feeds-advanced', open: app.advancedOpen ? true : null, on: { toggle: function (event) { app.advancedOpen = !!event.target.open; } } }, [
+                el('summary', { className: 'adc-feeds-advanced__summary', text: advancedLabel }),
+                el('div', { className: 'adc-feeds__stack' }, advancedChildren)
             ]));
             return el('div', { className: 'adc-feeds__stack' }, parts);
         }
 
-        /** Default category, and one input per WooCommerce category for the platform category path. */
+        function resetParams() {
+            if (!window.confirm(t('feed_ui_239'))) { return; }
+            app.wizard.params = (app.wizard.defaultParams || []).map(function (row) { return JSON.parse(JSON.stringify(row)); });
+            draw();
+        }
+
+        /** Select-style trigger (never a text input) plus a clear button; the popup is shared. */
+        function comboField(labelText, id, labelId, value, selectedId, onSelect, picker) {
+            var wrap = el('div', { className: 'adc-gtax' });
+            var valueNode = el('span', { id: id + '-value', className: 'adc-gtax__value' + (value ? '' : ' is-placeholder'), text: value || t('feed_ui_223') });
+            var trigger = el('button', {
+                type: 'button', id: id, className: 'adc-gtax__trigger',
+                'aria-labelledby': labelId + ' ' + id + '-value', 'aria-controls': 'adc-gtax-listbox'
+            }, [valueNode, el('span', { className: 'adc-gtax__chevron', 'aria-hidden': 'true' })]);
+            trigger._adcValue = selectedId || '';
+            trigger._adcDisplayValue = value || '';
+            picker.attach(trigger, valueNode, onSelect);
+            wrap.appendChild(trigger);
+            if (value || selectedId) {
+                wrap.appendChild(el('button', {
+                    type: 'button', className: 'adc-gtax__clear', text: '×',
+                    'aria-label': t('feed_ui_230'), title: t('feed_ui_230'),
+                    on: { click: function () { onSelect(null); } }
+                }));
+            }
+            return { control: wrap, trigger: trigger };
+        }
+
+        /** Single-line status text; the full sentence is the tooltip and stays the readable name. */
+        function stateText(text) {
+            return el('span', { className: 'adc-feeds-cat__state-text', title: text, text: text });
+        }
+
+        /** One row per store term, with a shared taxonomy index and explicitly accepted suggestions. */
         function categoryFields() {
             var w = app.wizard;
-            var rows = [];
-            if (w.channel === 'google') {
-                rows.push(taxonomyPanel());
+            if (app.categoriesStatus === 'loading' || app.categoriesStatus === 'idle') {
+                return el('section', { className: 'adc-feeds-cat', 'aria-labelledby': 'adc-feeds-cat-title' }, [
+                    el('h4', { id: 'adc-feeds-cat-title', className: 'adc-feeds__subtitle', text: t('feed_ui_216') }),
+                    el('p', { className: 'adc-feeds__status', text: t('feed_ui_088') })
+                ]);
             }
-            rows.push(textField(t('feed_ui_093'), 'defaultCategory', w.defaultCategory, {
-                maxlength: '750',
-                help: t('feed_ui_094')
-            }));
-            if (categories.length === 0) {
-                rows.push(el('p', { className: 'adc-feeds__note', text: t('feed_ui_095') }));
+            if (app.categoriesStatus === 'error') {
+                return el('section', { className: 'adc-feeds-cat', role: 'alert' }, [el('p', { className: 'adc-feeds__notice adc-feeds__notice--error', text: t('feed_ui_233') })]);
             }
-            categories.forEach(function (cat) {
-                var key = String(cat.id);
-                rows.push(textField(t('feed_ui_154').replace('%s', cat.name), 'map-' + key, w.categoryMap[key] || '', {
-                    maxlength: '750',
-                    onInput: function (value) { app.wizard.categoryMap[key] = value; }
-                }));
+            var mapped = effectiveMapping(app.categoryTree, w.categoryMap, w.defaultCategory);
+            var ownCount = 0; var inheritedCount = 0; var unmappedCount = 0;
+            app.categoryTree.forEach(function (term) {
+                var state = mapped[term.id];
+                if (state.state === 'own') { ownCount++; }
+                else if (state.state === 'inherited') { inheritedCount++; }
+                else if (state.state === 'none' || state.state === 'default') { unmappedCount++; }
             });
-            return el('fieldset', { className: 'adc-feeds__fieldset' }, [
-                el('legend', { text: t('feed_ui_162') }),
-                el('div', { className: 'adc-feeds__fields' }, rows)
+            var tax = app.taxonomyIndex;
+            var hasTax = function (id) { return !!tax && tax.byId.has(id); };
+            var pathOf = function (id) { return hasTax(id) ? tax.byId.get(id).path : ''; };
+            var sharedPicker = createTaxonomySelect(root, {
+                getIndex: function () { return app.taxonomyIndex; },
+                hasFailed: function () { return app.taxonomyStatus === 'error'; },
+                ensure: ensureTaxonomy,
+                onClose: function () { if (app.pendingRedraw) { app.pendingRedraw = false; draw(); } },
+                searchText: t('feed_ui_242'),
+                placeholderText: t('feed_ui_223'),
+                loadingText: t('feed_ui_243'),
+                errorText: t('feed_ui_233'),
+                emptyText: t('feed_ui_232'),
+                resultText: t('feed_ui_231')
+            });
+            activePicker = sharedPicker;
+            var defaultNumeric = /^\d{1,10}$/.test(String(w.defaultCategory));
+            var defaultId = app.defaultSuggestion || (defaultNumeric ? String(w.defaultCategory) : '');
+            var defaultLabelId = 'adc-feeds-defaultCategory-label';
+            var defaultCombo = comboField(t('feed_ui_219'), 'adc-feeds-defaultCategory', defaultLabelId,
+                pathOf(defaultId) || (w.defaultCategory ? String(w.defaultCategory) : ''),
+                defaultId, function (item) {
+                    w.defaultCategory = item ? item.id : '';
+                    app.defaultSuggestion = '';
+                    app.oldDefaultValue = '';
+                    draw();
+                }, sharedPicker);
+            var toolbarSearch = el('input', {
+                type: 'search', className: 'regular-text', value: app.categoryFilter, placeholder: t('feed_ui_221'), 'aria-label': t('feed_ui_221'),
+                on: { input: function (event) { app.categoryFilter = event.target.value; applyCategoryFilter(); } }
+            });
+            var onlyUnmapped = el('input', { type: 'checkbox', checked: app.unmappedOnly, on: { change: function (event) { app.unmappedOnly = event.target.checked; applyCategoryFilter(); } } });
+            var list = el('div', { className: 'adc-feeds-cat__list' }, [
+                el('div', { className: 'adc-feeds-cat__head', 'aria-hidden': 'true' }, [
+                    el('span', { text: t('feed_ui_244') }), el('span', { text: t('feed_ui_245') }), el('span', { text: t('feed_ui_246') })
+                ])
+            ]);
+            var rowRecords = [];
+            app.categoryTree.forEach(function (term) {
+                var key = term.id;
+                var status = mapped[key] || { value: '', state: 'none' };
+                var own = w.categoryMap[key] !== undefined ? String(w.categoryMap[key]) : '';
+                if (own && /^\d{1,10}$/.test(own) && !hasTax(own) && app.taxonomyStatus === 'ready') { status = { value: own, state: 'legacy' }; }
+                var suggestedId = app.suggestions[key] || '';
+                var displayId = own && /^\d{1,10}$/.test(own) ? own : (!own || app.oldCategoryValues[key] ? suggestedId : '');
+                var display = pathOf(displayId) || (displayId && !hasTax(displayId) ? displayId : own);
+                var ancestors = term.ancestors.length ? el('span', { className: 'adc-feeds-cat__ancestors', text: term.ancestors.join(' › ') + ' ›' }) : null;
+                var labelId = 'adc-feeds-cat-label-' + key;
+                var combo = comboField('', 'adc-feeds-cat-input-' + key, labelId, display, displayId, function (item) {
+                    if (item) { w.categoryMap[key] = item.id; delete app.suggestions[key]; delete app.oldCategoryValues[key]; delete app.rejectedSuggestions[key]; }
+                    else { delete w.categoryMap[key]; delete app.suggestions[key]; delete app.oldCategoryValues[key]; app.rejectedSuggestions[key] = true; }
+                    draw();
+                }, sharedPicker);
+                var labelParts = [];
+                if (ancestors) { labelParts.push(ancestors); }
+                labelParts.push(el('span', { text: term.name }));
+                labelParts.push(el('span', { className: 'adc-feeds-cat__count', text: fillText(t('feed_ui_240'), [String(term.count)]) }));
+                var rowClass = 'adc-feeds-cat__row adc-feeds-cat__row--depth-' + Math.min(4, term.depth + 1);
+                if (status.state === 'inherited') { rowClass += ' adc-feeds-cat__row--inherited'; }
+                if (suggestedId) { rowClass += ' adc-feeds-cat__row--suggested'; }
+                if (status.state === 'none' || status.state === 'default') { rowClass += ' adc-feeds-cat__row--unmapped'; }
+                var stateNodes = [];
+                if (suggestedId) {
+                    stateNodes.push(el('span', { className: 'adc-feeds-cat__badge', text: t('feed_ui_224') }));
+                    stateNodes.push(el('button', { type: 'button', className: 'button', text: t('feed_ui_225'), on: { click: function () { w.categoryMap[key] = suggestedId; delete app.suggestions[key]; delete app.oldCategoryValues[key]; draw(); } } }));
+                    if (app.oldCategoryValues[key]) { stateNodes.push(stateText(fillText(t('feed_ui_234'), [app.oldCategoryValues[key]]))); }
+                } else if (status.state === 'inherited') {
+                    var from = app.categoryTree.find(function (row) { return row.id === status.from; });
+                    stateNodes.push(stateText(fillText(t('feed_ui_227'), [from ? from.name : ''])));
+                } else if (status.state === 'none' || status.state === 'default') {
+                    stateNodes.push(stateText(w.defaultCategory ? t('feed_ui_228') : t('feed_ui_229')));
+                } else if (status.state === 'legacy') {
+                    stateNodes.push(stateText(fillText(t('feed_ui_234'), [own])));
+                }
+                var row = el('div', { className: rowClass, 'data-category-id': key }, [
+                    el('div', { className: 'adc-feeds-cat__label', id: labelId, title: term.ancestors.concat([term.name]).join(' › ') }, labelParts),
+                    el('div', { className: 'adc-feeds-cat__control' }, [combo.control]),
+                    el('div', { className: 'adc-feeds-cat__state' }, stateNodes)
+                ]);
+                rowRecords.push({ node: row, term: term, status: status, label: taxonomyFold(term.ancestors.join(' ') + ' ' + term.name) });
+                list.appendChild(row);
+            });
+            var acceptAll = null;
+            function applyCategoryFilter() {
+                var query = taxonomyFold(app.categoryFilter);
+                var visibleIds = new Set();
+                var recordsById = new Map(rowRecords.map(function (record) { return [record.term.id, record]; }));
+                rowRecords.forEach(function (record) {
+                    var queryMatch = !query || record.label.indexOf(query) !== -1;
+                    var unmapped = record.status.state === 'none' || record.status.state === 'default';
+                    if (!queryMatch || (app.unmappedOnly && !unmapped)) { return; }
+                    var current = record;
+                    while (current && !visibleIds.has(current.term.id)) {
+                        visibleIds.add(current.term.id);
+                        current = recordsById.get(current.term.parentId);
+                    }
+                });
+                rowRecords.forEach(function (record) {
+                    record.node.hidden = !visibleIds.has(record.term.id);
+                });
+                if (acceptAll) {
+                    var visibleSuggestions = Object.keys(app.suggestions).filter(function (key) { return rowRecords.some(function (r) { return r.term.id === key && !r.node.hidden; }); }).length;
+                    acceptAll.textContent = fillText(t('feed_ui_226'), [String(visibleSuggestions)]);
+                    acceptAll.disabled = visibleSuggestions === 0;
+                }
+            }
+            applyCategoryFilter();
+            var suggestionCount = Object.keys(app.suggestions).filter(function (key) { return rowRecords.some(function (r) { return r.term.id === key && !r.node.hidden; }); }).length;
+            acceptAll = el('button', { type: 'button', className: 'button', text: fillText(t('feed_ui_226'), [String(suggestionCount)]), disabled: suggestionCount === 0, on: { click: function () {
+                rowRecords.forEach(function (record) { var key = record.term.id; if (!record.node.hidden && app.suggestions[key]) { w.categoryMap[key] = app.suggestions[key]; delete app.suggestions[key]; delete app.oldCategoryValues[key]; } });
+                draw();
+            } } });
+            var toolbar = el('div', { className: 'adc-feeds-cat__toolbar' }, [toolbarSearch, el('label', null, [onlyUnmapped, t('feed_ui_222')]), acceptAll]);
+            return el('section', { className: 'adc-feeds-cat', 'aria-labelledby': 'adc-feeds-cat-title' }, [
+                el('div', null, [el('h4', { id: 'adc-feeds-cat-title', className: 'adc-feeds__subtitle', text: t('feed_ui_216') }),
+                    el('p', { className: 'adc-feeds-cat__summary', text: fillText(t('feed_ui_218'), [String(ownCount), String(inheritedCount), String(unmappedCount)]) }),
+                    el('p', { className: 'adc-feeds__note', text: t('feed_ui_217') }),
+                    app.categoriesTruncated ? el('p', { className: 'adc-feeds__notice adc-feeds__notice--warning', text: t('feed_ui_241') }) : null]),
+                el('div', { className: 'adc-feeds__field adc-feeds-cat__default' }, [el('span', { id: defaultLabelId, className: 'adc-feeds-cat__default-label', text: t('feed_ui_219') }), defaultCombo.control,
+                    app.defaultSuggestion ? el('span', { className: 'adc-feeds-cat__badge', text: t('feed_ui_224') }) : null,
+                    app.defaultSuggestion ? el('button', { type: 'button', className: 'button', text: t('feed_ui_225'), on: { click: function () { w.defaultCategory = app.defaultSuggestion; app.defaultSuggestion = ''; app.oldDefaultValue = ''; draw(); } } }) : null,
+                    app.oldDefaultValue ? el('p', { className: 'adc-feeds-cat__state', text: fillText(t('feed_ui_234'), [app.oldDefaultValue]) }) : null,
+                    el('p', { className: 'adc-feeds__note', text: t('feed_ui_220') })]),
+                toolbar,
+                list
             ]);
         }
 
@@ -2664,7 +3019,8 @@
                 [t('feed_ui_143'), n.name],
                 [t('feed_ui_002'), channel ? channel.label : n.channel],
                 [t('feed_ui_144'), formatLabel(n.format)],
-                [t('feed_ui_103'), products]
+                [t('feed_ui_103'), products],
+                [t('feed_ui_247'), n.parentOnly ? t(n.parentPrice === 'max' ? 'feed_ui_255' : 'feed_ui_254') : t('feed_ui_253')]
             ];
             if (n.channel === 'google') {
                 rows.push([t('feed_ui_145'), n.country + ' · ' + n.price + ' · ' + n.service]);
@@ -2846,15 +3202,19 @@
         parseLabels: parseLabels,
         mount: mount,
         createRunPoller: createRunPoller,
-        taxonomySearchUrl: taxonomySearchUrl,
-        readTaxonomyFile: readTaxonomyFile,
-        applyTaxonomySelection: applyTaxonomySelection,
-        createTaxonomySearch: createTaxonomySearch,
-        utf8Length: utf8Length,
-        TAX_MAX_BYTES: TAX_MAX_BYTES,
-        TAX_LIMIT: TAX_LIMIT,
-        TAX_DEBOUNCE_MS: TAX_DEBOUNCE_MS,
-        TAX_QUERY_MAX_BYTES: TAX_QUERY_MAX_BYTES,
+        taxonomyFold: taxonomyFold,
+        taxonomyWords: taxonomyWords,
+        taxonomyStem: taxonomyStem,
+        taxonomyWordMatch: taxonomyWordMatch,
+        buildTaxonomyIndex: buildTaxonomyIndex,
+        searchTaxonomy: searchTaxonomy,
+        suggestCategory: suggestCategory,
+        legacyToId: legacyToId,
+        buildCategoryTree: buildCategoryTree,
+        effectiveMapping: effectiveMapping,
+        loadTaxonomy: loadTaxonomy,
+        loadCategories: loadCategories,
+        createTaxonomySelect: createTaxonomySelect,
         POLL_INTERVAL_MS: POLL_INTERVAL_MS,
         POLL_WINDOW_MS: POLL_WINDOW_MS,
         RUNNING_CAP_MS: RUNNING_CAP_MS,

@@ -47,6 +47,8 @@ if (!in_array($state, ADC_FEEDS_TEST_STATES, true)) {
 
 define('ABSPATH', '/x/');
 define('ADC_MARKETING_PLUGIN_DIR', dirname(__DIR__) . '/');
+define('ADC_MARKETING_PLUGIN_URL', 'https://example.test/plugins/adc-marketing/');
+define('ADC_MARKETING_VERSION', '2.7.2');
 
 $GLOBALS['adc_feeds_state'] = $state;
 $GLOBALS['adc_feeds_caps']  = array('install_plugins' => true, 'activate_plugins' => true);
@@ -216,9 +218,10 @@ switch ($state) {
         check(($by_id['tiktok']['available'] ?? false) === true, "[{$state}] tiktok is available");
         check(($by_id['olx']['available'] ?? true) === false && ($by_id['custom']['available'] ?? true) === false, "[{$state}] olx and custom stay in curând");
         check(($by_id['google']['label'] ?? '') === 'Google Shopping', "[{$state}] google label comes from the registry");
-        check(preg_match('/data-categories="([^"]*)"/', $all, $cm) === 1, "[{$state}] category list attribute present");
-        $category_rows = json_decode(html_entity_decode($cm[1] ?? '', ENT_QUOTES, 'UTF-8'), true);
-        check($category_rows === array(array('id' => 12, 'name' => 'Încălțăminte'), array('id' => 15, 'name' => 'Accesorii')), "[{$state}] WooCommerce categories carry id and name");
+        check(str_contains($all, 'data-categories-url="https://example.test/wp-json/adc/v1/feeds/categories"'), "[{$state}] categories are loaded from the REST endpoint");
+        check(str_contains($all, 'data-taxonomy-url="https://example.test/plugins/adc-marketing/data/google-product-taxonomy.en-US.json?ver=2.7.2"'), "[{$state}] bundled locale taxonomy URL is versioned");
+        check(str_contains($all, 'data-taxonomy-fallback-url="https://example.test/plugins/adc-marketing/data/google-product-taxonomy.en-US.json?ver=2.7.2"'), "[{$state}] English taxonomy fallback URL is versioned");
+        check(!str_contains($all, 'data-categories='), "[{$state}] categories are not serialized into the page markup");
         check(!str_contains($all, 'Deocamdată este disponibil'), "[{$state}] the availability sentence is current");
         check(str_contains($all, 'Sunt disponibile feedurile pentru Google Shopping, Meta și TikTok'), "[{$state}] the availability sentence names Google, Meta and TikTok");
         check(preg_match('/data-sources="([^"]*)"/', $all, $sm) === 1, "[{$state}] parameter source attribute present");

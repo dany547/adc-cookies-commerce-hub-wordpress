@@ -21,6 +21,8 @@ if (!defined('WP_UNINSTALL_PLUGIN')) {
 
 // Delete plugin options
 delete_option('adc_marketing_consent_message');
+// Imported Google taxonomy option (pre-2.7.2); the bundled taxonomy replaces it.
+delete_option('adc_feed_google_taxonomy');
 
 // Flush rewrite rules
 flush_rewrite_rules();

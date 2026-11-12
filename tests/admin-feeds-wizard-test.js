@@ -159,6 +159,8 @@ function response(status, body) {
         csv_excel_safe: false,
         exclude_invalid: true,
         refresh: 'manual',
+        variants: 'all',
+        parent_price: 'min',
         google: {
           shipping_country: 'RO',
           shipping_price: '9.90',
@@ -194,6 +196,20 @@ function response(status, body) {
     assert.strictEqual(patch.format, undefined);
   });
 
+  await test('variable products: parent-only option and price choice reach the payload and round-trip', () => {
+    const parent = buildPayload(valid({ parentOnly: true, parentPrice: 'max' }));
+    assert.strictEqual(parent.config.variants, 'parent');
+    assert.strictEqual(parent.config.parent_price, 'max');
+    const all = buildPayload(valid({ parentOnly: false, parentPrice: 'max' }));
+    assert.strictEqual(all.config.variants, 'all');
+    assert.strictEqual(buildPayload(valid({ parentOnly: true, parentPrice: 'junk' })).config.parent_price, 'min');
+    const back = wizardFromFeed({ channel: 'google', format: 'xml', name: 'x', config: parent.config }, undefined);
+    assert.strictEqual(back.parentOnly, true);
+    assert.strictEqual(back.parentPrice, 'max');
+    const legacy = wizardFromFeed({ channel: 'google', format: 'xml', name: 'x', config: { scope: 'all' } }, undefined);
+    assert.strictEqual(legacy.parentOnly, false);
+    assert.strictEqual(legacy.parentPrice, 'min');
+  });
   await test('buildPayload sends Smart rule and automatic editable label mapping', () => {
     const state = valid({ scope: 'smart', smartMetric: 'purchases', smartMode: 'top_n', smartDays: 30, smartLimit: 50,
       refresh: 'daily', params: [], fields: [{ key: 'custom_label_0' }] });
@@ -760,150 +776,17 @@ function response(status, body) {
     assert.strictEqual(h.log.fetches, fetchesAtStop);
   });
 
-  // --- Google taxonomy picker: URLs, bounded file read, selection, search -------
-  await test('taxonomySearchUrl: trims, encodes, sends limit 50, and returns null for an empty query', () => {
-    assert.strictEqual(feeds.taxonomySearchUrl('/r', '   '), null);
-    assert.strictEqual(feeds.taxonomySearchUrl('/r', ' rochii & pantofi '), '/r/taxonomy?q=rochii%20%26%20pantofi&limit=50');
-  });
+  // Taxonomy search, legacy conversion and category-tree behavior are covered by
+  // admin-feeds-category-test.js against the bundled locale datasets.
 
-  await test('taxonomySearchUrl: query is clamped to the 400-byte server limit without splitting characters', () => {
-    const url = feeds.taxonomySearchUrl('/r', 'ș'.repeat(300));
-    const q = decodeURIComponent(url.split('?q=')[1].split('&')[0]);
-    assert.ok(feeds.utf8Length(q) <= feeds.TAX_QUERY_MAX_BYTES, 'clamped to 400 bytes');
-    assert.ok(q.length > 0 && [...q].every((ch) => ch === 'ș'), 'no broken characters');
-  });
-
-  await test('readTaxonomyFile: oversized file is refused before any FileReader is created', async () => {
-    let created = 0;
-    class Spy { constructor() { created++; } }
-    await assert.rejects(feeds.readTaxonomyFile({ size: feeds.TAX_MAX_BYTES + 1 }, Spy), (err) => err.code === 'too_large');
-    assert.strictEqual(created, 0);
-  });
-
-  await test('readTaxonomyFile: missing file, missing FileReader and read errors are coded failures', async () => {
-    await assert.rejects(feeds.readTaxonomyFile(null, function () {}), (err) => err.code === 'no_file');
-    await assert.rejects(feeds.readTaxonomyFile({ size: 5 }, undefined), (err) => err.code === 'unsupported');
-    class Broken { readAsText() { setImmediate(() => this.onerror()); } }
-    await assert.rejects(feeds.readTaxonomyFile({ size: 5 }, Broken), (err) => err.code === 'read_failed');
-  });
-
-  await test('readTaxonomyFile: reads the text of a file within the bound', async () => {
-    class Ok { readAsText(file, enc) { this.result = 'taxonomy ' + file.name + ' ' + enc; setImmediate(() => this.onload()); } }
-    const text = await feeds.readTaxonomyFile({ name: 'x.txt', size: 9 }, Ok);
-    assert.strictEqual(text, 'taxonomy x.txt UTF-8');
-  });
-
-  await test('readTaxonomyFile: decoded text over the bound is refused even when the file size looked fine', async () => {
-    class Big { readAsText() { this.result = 'a'.repeat(feeds.TAX_MAX_BYTES + 1); setImmediate(() => this.onload()); } }
-    await assert.rejects(feeds.readTaxonomyFile({ size: 10 }, Big), (err) => err.code === 'too_large');
-  });
-
-  await test('applyTaxonomySelection: a numeric ID goes into the default category or the chosen category map', () => {
-    const w = valid({ defaultCategory: 'Legacy > Text', categoryMap: { 15: 'Old path' } });
-    assert.strictEqual(feeds.applyTaxonomySelection(w, 'default', { id: '3917', path: 'A > B' }), true);
-    assert.strictEqual(w.defaultCategory, '3917');
-    assert.strictEqual(feeds.applyTaxonomySelection(w, 'map:15', { id: 4001, path: 'C' }), true);
-    assert.strictEqual(w.categoryMap[15], '4001');
-  });
-
-  await test('applyTaxonomySelection: non-numeric values and unknown targets leave the wizard untouched (legacy kept)', () => {
-    const w = valid({ defaultCategory: 'Legacy > Text', categoryMap: {} });
-    assert.strictEqual(feeds.applyTaxonomySelection(w, 'default', { id: '12 > 3', path: 'x' }), false);
-    assert.strictEqual(feeds.applyTaxonomySelection(w, 'other', { id: '3917', path: 'x' }), false);
-    assert.strictEqual(feeds.applyTaxonomySelection(w, 'default', null), false);
-    assert.strictEqual(w.defaultCategory, 'Legacy > Text');
-    assert.deepStrictEqual(w.categoryMap, {});
-  });
-
-  await test('createTaxonomySearch: rapid input sends one request for the last query after the debounce', async () => {
-    const clock = fakeClock();
-    const sent = [];
-    const states = [];
-    const search = feeds.createTaxonomySearch({
-      setTimer: clock.setTimer, clearTimer: clock.clearTimer,
-      search: (q) => { sent.push(q); return Promise.resolve({ version: 'v', items: [{ id: '1', path: q }] }); },
-      onState: (s) => states.push(s.status),
-    });
-    search.input('ro'); search.input('roch'); search.input('rochii');
-    assert.strictEqual(clock.pending(), 1, 'one pending timer');
-    await clock.advance(feeds.TAX_DEBOUNCE_MS);
-    await flush();
-    assert.deepStrictEqual(sent, ['rochii']);
-    assert.strictEqual(states[states.length - 1], 'ok');
-    assert.strictEqual(clock.pending(), 0);
-  });
-
-  await test('createTaxonomySearch: an answer to an older query never replaces the newer one', async () => {
-    const resolvers = {};
-    let last = null;
-    const search = feeds.createTaxonomySearch({
-      setTimer: (fn) => { fn(); return 1; }, clearTimer: () => {},
-      search: (q) => new Promise((resolve) => { resolvers[q] = resolve; }),
-      onState: (s) => { last = s; },
-    });
-    search.input('old');
-    search.input('new');
-    await flush(); // search() runs in a microtask, so both resolvers exist only after this
-    resolvers.new({ version: 'v', items: [{ id: '2', path: 'new' }] });
-    await flush();
-    resolvers.old({ version: 'v', items: [{ id: '1', path: 'old' }] });
-    await flush();
-    assert.deepStrictEqual(last.items.map((i) => i.path), ['new']);
-  });
-
-  await test('createTaxonomySearch: empty input cancels the pending search; cancel() ignores in-flight answers', async () => {
-    const clock = fakeClock();
-    let calls = 0;
-    const search = feeds.createTaxonomySearch({
-      setTimer: clock.setTimer, clearTimer: clock.clearTimer,
-      search: () => { calls++; return Promise.resolve({ version: 'v', items: [] }); },
-      onState: () => {},
-    });
-    search.input('abc');
-    search.input('   ');
-    assert.strictEqual(clock.pending(), 0, 'blank input clears the timer');
-    await clock.advance(feeds.TAX_DEBOUNCE_MS * 2);
-    assert.strictEqual(calls, 0);
-    search.input('abc');
-    await clock.advance(feeds.TAX_DEBOUNCE_MS);
-    search.cancel();
-    await flush();
-    assert.strictEqual(clock.pending(), 0);
-  });
-
-  await test('createTaxonomySearch: no imported taxonomy is "empty"; a failed request is "error", never "ok"', async () => {
-    const states = [];
-    const empty = feeds.createTaxonomySearch({
-      setTimer: (fn) => { fn(); return 1; }, clearTimer: () => {},
-      search: () => Promise.resolve({ version: null, items: [] }),
-      onState: (s) => states.push(s.status),
-    });
-    empty.input('x');
-    await flush();
-    assert.strictEqual(states[states.length - 1], 'empty');
-    const failing = feeds.createTaxonomySearch({
-      setTimer: (fn) => { fn(); return 1; }, clearTimer: () => {},
-      search: () => Promise.reject(new Error('Serviciul nu este disponibil.')),
-      onState: (s) => { states.push(s.status); states.message = s.message; },
-    });
-    failing.input('x');
-    await flush();
-    assert.strictEqual(states[states.length - 1], 'error');
-    assert.strictEqual(states.message, 'Serviciul nu este disponibil.');
-  });
-
-  await test('taxonomy request contract: GET carries q and limit; POST sends JSON content; 503 is a failure, not success', async () => {
+  await test('apiRequest: GET has no body and rejects failed requests', async () => {
     const seen = [];
     const fetchImpl = async (url, init) => {
       seen.push({ url, init });
-      if (init.method === 'POST') return response(503, undefined);
-      return response(200, { version: 'v', items: [] });
+      return response(503, undefined);
     };
-    const got = await feeds.apiRequest(fetchImpl, '/r/taxonomy?q=a&limit=50', 'GET', 'n');
-    assert.deepStrictEqual(got, { version: 'v', items: [] });
+    await assert.rejects(feeds.apiRequest(fetchImpl, '/r/feeds/categories', 'GET', 'n'));
     assert.strictEqual(seen[0].init.body, undefined, 'GET has no body');
-    await assert.rejects(feeds.apiRequest(fetchImpl, '/r/taxonomy', 'POST', 'n', { content: 'Google_Product_Taxonomy_Version: x' }));
-    assert.strictEqual(JSON.parse(seen[1].init.body).content, 'Google_Product_Taxonomy_Version: x');
   });
 
   console.log(`admin-feeds-wizard-test: ${process.exitCode ? 'FAIL' : 'PASS'} (${passed} checks)`);

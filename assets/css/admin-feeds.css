@@ -249,6 +249,15 @@
     min-width: 0;
 }
 
+.adc-feeds__fields {
+    align-items: start;
+}
+
+.adc-feeds__fields > .adc-feeds__subtitle {
+    grid-column: 1 / -1;
+    margin-block-start: 0;
+}
+
 .adc-feeds__fieldset {
     grid-column: 1 / -1;
     min-width: 0;
@@ -311,8 +320,16 @@
 .adc-feeds__field select {
     width: 100%;
     max-width: 100%;
-    min-height: 44px;
+    min-height: var(--adc-control-h, 32px);
     box-sizing: border-box;
+}
+
+/* One control height across the wizard: text inputs and selects match the 32px dropdown trigger. */
+.adc-feeds__field input:not([type="checkbox"]):not([type="radio"]),
+.adc-feeds__field select {
+    height: var(--adc-control-h, 32px);
+    padding-block: 0;
+    line-height: 1.2;
 }
 
 .adc-feeds__summary {
@@ -519,22 +536,61 @@
     overflow-wrap: normal;
 }
 
+/* Row alignment: every control on a parameter row (select, text input,
+   button) shares one height, and the inline groups centre them on that line.
+   Text stays top-aligned; the Active checkbox is offset to the control line. */
 .adc-feeds__ptable select,
 .adc-feeds__ptable input[type="text"] {
     width: 100%;
     max-width: 100%;
-    min-height: 44px;
+    height: var(--adc-control-h, 32px);
+    min-height: var(--adc-control-h, 32px);
+    margin: 0;
     box-sizing: border-box;
+}
+
+.adc-feeds__ptable .button {
+    height: var(--adc-control-h, 32px);
+    min-height: var(--adc-control-h, 32px);
+    margin: 0;
+    padding-block: 0;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    box-sizing: border-box;
+    max-width: 100%;
+    vertical-align: top;
 }
 
 .adc-feeds__ptable .adc-feeds__inline {
     flex-wrap: nowrap;
+    align-items: center;
+    min-height: var(--adc-control-h, 32px);
+}
+
+.adc-feeds__ptable td:nth-child(4) {
+    padding-block-start: calc(var(--adc-space-1) + (var(--adc-control-h, 32px) - 16px) / 2);
+}
+
+.adc-feeds__ptable td:nth-child(4) input[type="checkbox"] {
+    margin: 0;
+    vertical-align: top;
 }
 
 .adc-feeds__transforms {
     display: grid;
     gap: var(--adc-space-1);
     min-width: 0;
+}
+
+/* An empty run list still took its margin plus a grid gap, pushing the
+   transformation controls below the Source controls. */
+.adc-feeds__transforms > .adc-feeds__run-list {
+    margin: 0;
+}
+
+.adc-feeds__transforms > .adc-feeds__run-list:empty {
+    display: none;
 }
 
 .adc-feeds__preview {
@@ -596,6 +652,489 @@
 
     .adc-feeds__ptable .adc-feeds__inline {
         flex-wrap: wrap;
+        min-height: 0;
+    }
+
+    .adc-feeds__ptable td:nth-child(4) {
+        padding-block-start: var(--adc-space-0);
+    }
+}
+
+/* --- Category mapping (Google taxonomy, step 3) -------------------------- */
+/* Class contract shared with assets/js/admin-feeds.js (C4). Names are fixed. */
+
+.adc-feeds__app {
+    --adc-control-h: 32px;
+}
+
+.adc-feeds-cat {
+    display: grid;
+    gap: var(--adc-space-2);
+    min-width: 0;
+}
+
+.adc-feeds-cat__summary {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--adc-ink-soft);
+}
+
+.adc-feeds-cat__toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--adc-space-1);
+    min-width: 0;
+}
+
+.adc-feeds-cat__toolbar input[type="search"],
+.adc-feeds-cat__toolbar .button {
+    height: var(--adc-control-h, 32px);
+    min-height: var(--adc-control-h, 32px);
+    margin: 0;
+    padding-block: 0;
+    box-sizing: border-box;
+    line-height: 30px;
+}
+
+.adc-feeds-cat__toolbar input[type="search"] {
+    min-width: min(16rem, 100%);
+    max-width: 100%;
+}
+
+.adc-feeds-cat__list {
+    display: grid;
+    min-width: 0;
+    container-type: inline-size;
+}
+
+/* Three columns: store category | Google category dropdown | status.
+   A muted header row names them; under 40rem the row stacks (see @container). */
+.adc-feeds-cat__head,
+.adc-feeds-cat__row {
+    display: grid;
+    grid-template-columns: minmax(12rem, 1fr) minmax(16rem, 1.6fr) minmax(10rem, 0.9fr);
+    align-items: center;
+    gap: var(--adc-space-1) var(--adc-space-2);
+    min-width: 0;
+}
+
+.adc-feeds-cat__head {
+    padding-block: var(--adc-space-1);
+    border-block-end: 1px solid var(--adc-border-soft);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--adc-muted);
+}
+
+.adc-feeds-cat__row {
+    min-height: 48px;
+    box-sizing: border-box;
+    padding-block: var(--adc-space-1);
+    border-block-end: 1px solid var(--adc-border-soft);
+    content-visibility: auto;
+    contain-intrinsic-size: auto 48px;
+}
+
+/* content-visibility paints-contain the row; lift it while the popup is open. */
+.adc-feeds-cat__row:has(.adc-gtax__popup:not([hidden])) {
+    content-visibility: visible;
+}
+
+.adc-feeds-cat__row[hidden] {
+    display: none;
+}
+
+.adc-feeds-cat__control {
+    min-width: 0;
+}
+
+.adc-feeds-cat__default {
+    display: grid;
+    gap: var(--adc-space-1);
+    justify-items: start;
+}
+
+.adc-feeds-cat__default-label {
+    font-weight: 600;
+}
+
+.adc-feeds-cat__default .adc-gtax {
+    width: 100%;
+    max-width: 32rem;
+}
+
+.adc-feeds-cat__row--depth-1 .adc-feeds-cat__label {
+    padding-inline-start: calc(var(--adc-space-2) * 1);
+}
+
+.adc-feeds-cat__row--depth-2 .adc-feeds-cat__label {
+    padding-inline-start: calc(var(--adc-space-2) * 2);
+}
+
+.adc-feeds-cat__row--depth-3 .adc-feeds-cat__label {
+    padding-inline-start: calc(var(--adc-space-2) * 3);
+}
+
+.adc-feeds-cat__row--depth-4 .adc-feeds-cat__label {
+    padding-inline-start: calc(var(--adc-space-2) * 4);
+}
+
+.adc-feeds-cat__label {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 var(--adc-space-1);
+    min-width: 0;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+/* One line per label: the ancestors shrink first and ellipsize; the full path is the tooltip. */
+.adc-feeds-cat__label {
+    flex-wrap: nowrap;
+    overflow: hidden;
+}
+
+.adc-feeds-cat__label > span {
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.adc-feeds-cat__label > .adc-feeds-cat__ancestors {
+    flex: 0 3 auto;
+}
+
+.adc-feeds-cat__label > .adc-feeds-cat__count {
+    flex: 0 0 auto;
+}
+
+.adc-feeds-cat__ancestors {
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--adc-muted);
+}
+
+.adc-feeds-cat__count {
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--adc-muted);
+    white-space: nowrap;
+}
+
+.adc-feeds-cat__state {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--adc-space-1);
+    min-width: 0;
+    font-size: 12px;
+    color: var(--adc-muted);
+}
+
+.adc-feeds-cat__row--inherited .adc-feeds-cat__state {
+    color: var(--adc-muted);
+}
+
+.adc-feeds-cat__row--suggested .adc-feeds-cat__state {
+    color: var(--adc-info);
+}
+
+.adc-feeds-cat__row--unmapped .adc-feeds-cat__state {
+    color: var(--adc-warning);
+    font-weight: 600;
+}
+
+.adc-feeds-cat__state {
+    flex-wrap: nowrap;
+    overflow: hidden;
+}
+
+.adc-feeds-cat__state-text {
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.adc-feeds-cat__state .button,
+.adc-feeds-cat__badge {
+    flex: 0 0 auto;
+}
+
+.adc-feeds-cat__row--unmapped .adc-feeds-cat__state::before {
+    content: "\f534";
+    font-family: dashicons;
+    font-size: 16px;
+    line-height: 1;
+}
+
+.adc-feeds-cat__row--suggested.adc-feeds-cat__row--unmapped .adc-feeds-cat__state::before {
+    content: none;
+}
+
+.adc-feeds-cat__badge {
+    display: inline-flex;
+    align-items: center;
+    min-height: 20px;
+    padding-inline: var(--adc-space-1);
+    border-radius: var(--adc-radius-pill);
+    background: var(--adc-info-tint);
+    color: var(--adc-info);
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+/* Select-style dropdown: a button that looks like a WordPress <select>, one shared popup. */
+
+.adc-gtax {
+    position: relative;
+    display: block;
+    min-width: 0;
+    width: 100%;
+}
+
+.adc-gtax__trigger {
+    display: flex;
+    align-items: center;
+    gap: var(--adc-space-1);
+    width: 100%;
+    height: var(--adc-control-h, 32px);
+    min-height: var(--adc-control-h, 32px);
+    margin: 0;
+    padding-block: 0;
+    padding-inline: 8px 28px;
+    box-sizing: border-box;
+    background: #fff;
+    border: 1px solid #8c8f94;
+    border-radius: 4px;
+    color: #2c3338;
+    font: inherit;
+    font-size: 14px;
+    line-height: 2;
+    text-align: start;
+    cursor: pointer;
+}
+
+.adc-gtax__trigger[data-value=""] .adc-gtax__value,
+.adc-gtax__value.is-placeholder {
+    color: #646970;
+}
+
+.adc-gtax__value {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.adc-gtax:has(.adc-gtax__clear) .adc-gtax__trigger {
+    padding-inline-end: 50px;
+}
+
+.adc-gtax__chevron {
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-end: 8px;
+    width: 6px;
+    height: 6px;
+    margin-block-start: -5px;
+    border-inline-end: 2px solid #50575e;
+    border-block-end: 2px solid #50575e;
+    transform: rotate(45deg);
+    pointer-events: none;
+}
+
+.adc-gtax__trigger[aria-expanded="true"] {
+    border-color: var(--adc-accent);
+}
+
+.adc-gtax__clear {
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-end: 24px;
+    transform: translateY(-50%);
+    width: 22px;
+    height: 22px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: #50575e;
+    font-size: 16px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.adc-gtax__clear:hover {
+    background: #f0f0f1;
+    color: #d63638;
+}
+
+.adc-gtax__trigger:focus-visible,
+.adc-gtax__clear:focus-visible,
+.adc-gtax__search:focus-visible,
+.adc-gtax__option:focus-visible,
+.adc-feeds-advanced__summary:focus-visible {
+    outline: 2px solid var(--adc-accent);
+    outline-offset: 1px;
+}
+
+.adc-gtax__popup {
+    position: absolute;
+    inset-block-start: calc(100% + 2px);
+    inset-inline: 0;
+    z-index: 100;
+    min-width: min(24rem, 100%);
+    box-sizing: border-box;
+    background: var(--adc-surface);
+    border: 1px solid var(--adc-border-soft);
+    border-radius: var(--adc-radius-box);
+    box-shadow: var(--adc-shadow-pop);
+}
+
+.adc-gtax__popup[hidden] {
+    display: none;
+}
+
+.adc-gtax__search {
+    display: block;
+    width: 100%;
+    height: var(--adc-control-h, 32px);
+    min-height: var(--adc-control-h, 32px);
+    margin: 0;
+    box-sizing: border-box;
+    border-width: 0 0 1px;
+    border-radius: var(--adc-radius-box) var(--adc-radius-box) 0 0;
+}
+
+.adc-gtax__listbox {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    max-height: 320px;
+    overflow-y: auto;
+}
+
+.adc-gtax__listbox[hidden] {
+    display: none;
+}
+
+.adc-gtax__status {
+    margin: 0;
+    padding: var(--adc-space-1);
+    font-size: 12px;
+    color: var(--adc-muted);
+}
+
+.adc-gtax__status:empty {
+    display: none;
+}
+
+.adc-gtax__status.is-error {
+    color: var(--adc-danger, #b32d2e);
+}
+
+.adc-gtax__option {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    box-sizing: border-box;
+    height: 44px;
+    padding-inline: var(--adc-space-1);
+    padding-block: 0;
+    overflow: hidden;
+    cursor: pointer;
+}
+
+.adc-gtax__option[aria-selected="true"],
+.adc-gtax__option.is-active {
+    background: var(--adc-accent-tint);
+}
+
+.adc-gtax__option.is-active {
+    box-shadow: inset 0 0 0 2px var(--adc-accent);
+}
+
+.adc-gtax__leaf {
+    font-weight: 600;
+    line-height: 20px;
+    color: var(--adc-ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.adc-gtax__leaf mark {
+    background: var(--adc-accent-tint);
+    color: inherit;
+    font-weight: 700;
+}
+
+.adc-gtax__path {
+    font-size: 12px;
+    line-height: 16px;
+    color: var(--adc-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Advanced settings: closed by default, summary on one line. */
+
+.adc-feeds-advanced {
+    min-width: 0;
+    padding-inline: var(--adc-space-2);
+    background: var(--adc-surface);
+    border: 1px solid var(--adc-border-soft);
+    border-radius: var(--adc-radius-box);
+}
+
+.adc-feeds-advanced[open] {
+    padding-block-end: var(--adc-space-2);
+}
+
+.adc-feeds-advanced__summary {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    cursor: pointer;
+    font-weight: 600;
+    color: var(--adc-ink);
+}
+
+.adc-feeds-advanced[open] > .adc-feeds-advanced__summary {
+    margin-block-end: var(--adc-space-2);
+    border-block-end: 1px solid var(--adc-border-soft);
+}
+
+/* Narrow containers: category rows stack, label above combobox. */
+@container (max-width: 40rem) {
+    .adc-feeds-cat__head {
+        display: none;
+    }
+
+    .adc-feeds-cat__row {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+/* Below WP's 782px fold the parameter inline groups wrap, controls grow to fill. */
+@media (max-width: 782px) {
+    .adc-feeds__ptable .adc-feeds__inline {
+        flex-wrap: wrap;
+    }
+
+    .adc-feeds__ptable .adc-feeds__inline > select,
+    .adc-feeds__ptable .adc-feeds__inline > input[type="text"] {
+        flex: 1 1 8rem;
     }
 }
 
@@ -603,4 +1142,24 @@
     .adc-feeds__app * {
         transition: none !important;
     }
+}
+
+/* Variable products fieldset (step 2): checkbox, then the price select and note only when it is checked.
+   Checkbox and select share one capped width so the block reads as a single column. */
+.adc-feeds__variants {
+    display: grid;
+    gap: var(--adc-space-1);
+    justify-items: start;
+}
+
+.adc-feeds__variants > .adc-feeds__option,
+.adc-feeds__variants > .adc-feeds__field {
+    width: 100%;
+    max-width: 22rem;
+    box-sizing: border-box;
+}
+
+.adc-feeds__variants > .adc-feeds__note {
+    max-width: 60ch;
+    margin: 0;
 }

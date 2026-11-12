@@ -70,6 +70,12 @@ function restore_previous_locale(): bool
 function sanitize_text_field(string $text): string { return trim(strip_tags($text)); }
 function sanitize_key(string $value): string { return strtolower((string) preg_replace('/[^a-z0-9_\\-]/', '', $value)); }
 function home_url(string $path = ''): string { return 'https://example.test' . $path; }
+function get_locale(): string { return (string) ($GLOBALS['test_user_locale'] ?? 'en_US'); }
+function get_terms(array $args): array
+{
+    $GLOBALS['get_terms_args'] = $args;
+    return array_slice($GLOBALS['stub_terms'] ?? array(), 0, (int) ($args['number'] ?? 0));
+}
 function get_current_user_id(): int { return 7; }
 $GLOBALS['locale'] = 'site_en_US';
 $GLOBALS['locale_stack'] = array();
@@ -242,6 +248,8 @@ $good_create = array(
 ADC_Feed_Rest::register_routes();
 $expected_routes = array(
     'adc/v1/feeds'                    => array('GET', 'POST'),
+    'adc/v1/feeds/categories'         => array('GET'),
+    'adc/v1/feeds/taxonomy'           => array('GET'),
     'adc/v1/feeds/(?P<id>\d+)'        => array('GET', 'POST, PUT, PATCH', 'DELETE'),
     'adc/v1/feeds/(?P<id>\d+)/regenerate'      => array('POST'),
     'adc/v1/feeds/(?P<id>\d+)/regenerate-slug' => array('POST'),
@@ -388,6 +396,14 @@ check(is_wp_error($bad(array('config' => array_merge($good_config, array('catego
 check(is_wp_error($bad(array('config' => array_merge($good_config, array('categories' => array_fill(0, 51, 'a')))))), 'more than 50 categories rejected');
 check(is_wp_error($bad(array('config' => array_merge($good_config, array('in_stock_only' => 'yes'))))), 'in_stock_only must be boolean');
 check(is_wp_error($bad(array('config' => array_merge($good_config, array('extra' => true))))), 'unknown config key rejected');
+$variants_default = ADC_Feed_Rest::validate_create($good_create);
+check(is_array($variants_default) && $variants_default['config']['variants'] === 'all' && $variants_default['config']['parent_price'] === 'min', 'variants/parent_price default to all/min when the keys are omitted');
+$variants_parent = ADC_Feed_Rest::validate_create(array_replace_recursive($good_create, array('config' => array('variants' => 'parent', 'parent_price' => 'max'))));
+check(is_array($variants_parent) && $variants_parent['config']['variants'] === 'parent' && $variants_parent['config']['parent_price'] === 'max', 'variants=parent with parent_price=max is accepted and kept');
+check(is_wp_error($bad(array('config' => array_merge($good_config, array('variants' => 'variations'))))), 'unknown variants value rejected');
+check(is_wp_error($bad(array('config' => array_merge($good_config, array('variants' => true))))), 'variants must be a string');
+check(is_wp_error($bad(array('config' => array_merge($good_config, array('parent_price' => 'avg'))))), 'unknown parent_price value rejected');
+check(is_wp_error($bad(array('config' => array_merge($good_config, array('parent_price' => 10))))), 'parent_price must be a string');
 check(is_wp_error($bad(array('config' => array('google' => array('shipping_country' => 'ro'))))), 'country must be two uppercase letters');
 check(is_wp_error($bad(array('config' => array_merge($good_config, array('google' => array_merge($good_config['google'], array('shipping_price' => '1.234'))))))), 'price with three decimals rejected');
 check(is_wp_error($bad(array('config' => array_merge($good_config, array('google' => array_merge($good_config['google'], array('shipping_price' => '-5'))))))), 'negative price rejected');
@@ -616,53 +632,72 @@ ADC_Feed_Generator::$requested = array();
 $routes_ok = isset($GLOBALS['routes']['adc/v1/feeds/fields']) && isset($GLOBALS['routes']['adc/v1/feeds/preview']);
 check($routes_ok, 'routes: fields and preview are registered');
 $taxonomy_route = $GLOBALS['routes']['adc/v1/feeds/taxonomy'] ?? array();
-check(isset($taxonomy_route[0]['methods'], $taxonomy_route[1]['methods'])
-    && $taxonomy_route[0]['methods'] === WP_REST_Server::CREATABLE
-    && $taxonomy_route[1]['methods'] === WP_REST_Server::READABLE,
-    'taxonomy routes are registered before the numeric feed-id route');
-$taxonomy_text = "# Google_Product_Taxonomy_Version: 2025-01-06\n"
-    . "1 - Îmbrăcăminte și accesorii\n2 - Copii\n";
+check(count($taxonomy_route) === 1 && $taxonomy_route[0]['methods'] === WP_REST_Server::READABLE,
+    'taxonomy import POST route is removed; only GET search remains');
+check(isset($GLOBALS['routes']['adc/v1/feeds/categories'][0]['permission_callback']),
+    'categories route is registered with a permission callback');
+$taxonomy_no_nonce = ADC_Feed_Rest::handle_taxonomy_search(new WP_REST_Request(array('q' => 'rochii')));
 $GLOBALS['caps']['manage_options'] = false;
-$taxonomy_denied = ADC_Feed_Rest::handle_taxonomy_import(req(array('content' => $taxonomy_text)));
+$categories_denied = ADC_Feed_Rest::handle_categories(req());
 $GLOBALS['caps']['manage_options'] = true;
-$taxonomy_no_nonce = ADC_Feed_Rest::handle_taxonomy_search(new WP_REST_Request(array('q' => 'Copii')));
-check(is_wp_error($taxonomy_denied) && $taxonomy_denied->get_error_code() === 'adc_feed_forbidden'
-    && is_wp_error($taxonomy_no_nonce) && $taxonomy_no_nonce->get_error_code() === 'adc_feed_bad_nonce',
-    'taxonomy import and search require manage_options and a valid REST nonce');
-$taxonomy_import = ADC_Feed_Rest::handle_taxonomy_import(req(array('content' => $taxonomy_text)));
-check($taxonomy_import instanceof WP_REST_Response && $taxonomy_import->data === array('imported' => true, 'version' => '2025-01-06', 'count' => 2)
-    && $GLOBALS['option_autoload']['adc_feed_google_taxonomy'] === 'no',
-    'valid taxonomy import stores only validated parsed rows in a non-autoload option');
-$stored_taxonomy = $GLOBALS['options']['adc_feed_google_taxonomy'];
-$taxonomy_invalid = ADC_Feed_Rest::handle_taxonomy_import(req(array('content' => "# invalid\n1 - Bad\n")));
-check(is_wp_error($taxonomy_invalid) && $GLOBALS['options']['adc_feed_google_taxonomy'] === $stored_taxonomy,
-    'invalid taxonomy import leaves the previous validated option unchanged');
-$search_text = "# Google_Product_Taxonomy_Version: 2025-01-06\n";
-for ($taxonomy_index = 1; $taxonomy_index <= 60; ++$taxonomy_index) {
-    $search_text .= $taxonomy_index . " - Categoria comun\n";
-}
-$search_import = ADC_Feed_Rest::handle_taxonomy_import(req(array('content' => $search_text)));
-$taxonomy_search = ADC_Feed_Rest::handle_taxonomy_search(req(array('q' => 'CATEGORIA COMUN', 'limit' => 50)));
-check($search_import instanceof WP_REST_Response && $taxonomy_search instanceof WP_REST_Response
-    && $taxonomy_search->data['version'] === '2025-01-06' && count($taxonomy_search->data['items']) === 50
+check(is_wp_error($taxonomy_no_nonce) && $taxonomy_no_nonce->get_error_code() === 'adc_feed_bad_nonce'
+    && is_wp_error($categories_denied) && $categories_denied->get_error_code() === 'adc_feed_forbidden',
+    'taxonomy search and categories require manage_options and a valid REST nonce');
+$GLOBALS['test_user_locale'] = 'ro_RO';
+$taxonomy_search = ADC_Feed_Rest::handle_taxonomy_search(req(array('q' => 'rochii', 'limit' => 50)));
+$GLOBALS['test_user_locale'] = 'en_US';
+check($taxonomy_search instanceof WP_REST_Response && $taxonomy_search->data['version'] === '2021-09-21'
+    && in_array('2271', array_column($taxonomy_search->data['items'], 'id'), true)
     && !array_key_exists('content', $taxonomy_search->data),
-    'taxonomy search returns version and at most 50 compact local matches, never source text');
-unset($GLOBALS['options']['adc_feed_google_taxonomy']);
-$empty_taxonomy_search = ADC_Feed_Rest::handle_taxonomy_search(req(array('q' => 'anything')));
+    'taxonomy search returns bundled matches including 2271 without relying on an option');
+$GLOBALS['test_user_locale'] = 'ro_RO';
+$taxonomy_camasa = ADC_Feed_Rest::handle_taxonomy_search(req(array('q' => 'camasa', 'limit' => 50)));
+$taxonomy_rochie = ADC_Feed_Rest::handle_taxonomy_search(req(array('q' => 'rochie', 'limit' => 50)));
+$GLOBALS['test_user_locale'] = 'en_US';
+check($taxonomy_camasa instanceof WP_REST_Response
+    && array_slice(array_column($taxonomy_camasa->data['items'], 'id'), 0, 2) === array('212', '5513')
+    && $taxonomy_rochie instanceof WP_REST_Response
+    && $taxonomy_rochie->data['items'][0]['id'] === '2271',
+    'taxonomy REST search applies tolerant word-prefix matching to Romanian plural leaves');
 $oversized_taxonomy_query = ADC_Feed_Rest::handle_taxonomy_search(req(array('q' => str_repeat('q', 401))));
-$zero_taxonomy_limit = ADC_Feed_Rest::handle_taxonomy_search(req(array('q' => 'anything', 'limit' => 0)));
-$large_taxonomy_limit = ADC_Feed_Rest::handle_taxonomy_search(req(array('q' => 'anything', 'limit' => 51)));
-check($empty_taxonomy_search instanceof WP_REST_Response && $empty_taxonomy_search->data === array('version' => null, 'items' => array()),
-    'taxonomy search on an empty store returns a safe empty response');
+$zero_taxonomy_limit = ADC_Feed_Rest::handle_taxonomy_search(req(array('q' => 'rochii', 'limit' => 0)));
+$large_taxonomy_limit = ADC_Feed_Rest::handle_taxonomy_search(req(array('q' => 'rochii', 'limit' => 51)));
 check(is_wp_error($oversized_taxonomy_query) && $oversized_taxonomy_query->get_error_code() === 'adc_feed_taxonomy_query_invalid'
     && is_wp_error($zero_taxonomy_limit) && $zero_taxonomy_limit->get_error_code() === 'adc_feed_taxonomy_limit_invalid'
     && is_wp_error($large_taxonomy_limit) && $large_taxonomy_limit->get_error_code() === 'adc_feed_taxonomy_limit_invalid',
     'taxonomy search rejects oversized queries and limits outside 1 through 50');
-$search_import = ADC_Feed_Rest::handle_taxonomy_import(req(array('content' => $search_text)));
-$taxonomy_too_large = ADC_Feed_Rest::handle_taxonomy_import(req(array('content' => str_repeat('x', 2097153))));
-check(is_wp_error($taxonomy_too_large) && $GLOBALS['options']['adc_feed_google_taxonomy'] === array('version' => '2025-01-06', 'items' => array_slice(array_map(
-    static fn (int $index): array => array('id' => (string) $index, 'path' => 'Categoria comun'), range(1, 60)
-), 0, 60)), 'taxonomy oversized-import rejection preserves existing data');
+
+$categories_callback = $GLOBALS['routes']['adc/v1/feeds/categories'][0]['callback'];
+$GLOBALS['stub_terms'] = array_map(
+    static fn (int $id): object => (object) array('term_id' => $id, 'parent' => $id > 1 ? 1 : 0, 'name' => 'Categorie ' . $id, 'count' => $id + 2),
+    range(1, 450)
+);
+$categories_450 = $categories_callback(req(array('number' => 1, 'limit' => 1)));
+check($categories_450 instanceof WP_REST_Response && $categories_450->data['total'] === 450
+    && $categories_450->data['items'][1] === array('id' => 2, 'parent' => 1, 'name' => 'Categorie 2', 'count' => 4)
+    && $categories_450->data['truncated'] === false,
+    'categories endpoint returns all 450 terms with parent and product count');
+check(($GLOBALS['get_terms_args']['number'] ?? null) === 5001
+    && ($GLOBALS['get_terms_args']['taxonomy'] ?? '') === 'product_cat'
+    && ($GLOBALS['get_terms_args']['hide_empty'] ?? true) === false
+    && ($GLOBALS['get_terms_args']['update_term_meta_cache'] ?? true) === false,
+    'categories endpoint uses a fixed bounded query and ignores request limits');
+$make_terms = static fn (int $count): array => array_map(
+    static fn (int $id): object => (object) array('term_id' => $id, 'parent' => 0, 'name' => 'Categorie ' . $id, 'count' => 0),
+    range(1, $count)
+);
+$GLOBALS['stub_terms'] = $make_terms(5000);
+$categories_exact_cap = $categories_callback(req());
+check($categories_exact_cap instanceof WP_REST_Response && $categories_exact_cap->data['truncated'] === false
+    && count($categories_exact_cap->data['items']) === 5000,
+    'exactly 5000 categories are returned without truncation');
+$GLOBALS['stub_terms'] = $make_terms(5001);
+$categories_over_cap = $categories_callback(req(array('number' => 999999)));
+check($categories_over_cap instanceof WP_REST_Response && $categories_over_cap->data['truncated'] === true
+    && count($categories_over_cap->data['items']) === 5000
+    && $categories_over_cap->data['total'] === 5000
+    && count($categories_over_cap->data['items']) <= 5000,
+    'more than 5000 categories are truncated to the safety cap');
 
 $fields_res = ADC_Feed_Rest::handle_fields(req(array('channel' => 'google')));
 check($fields_res instanceof WP_REST_Response && $fields_res->status === 200, 'fields: 200 for an available channel');
@@ -742,33 +777,75 @@ check($pg->data['feed']['params'] === $params_ok, 'get: stored params returned')
 ADC_Feed_Store::$rows = array();
 ADC_Feed_Store::$next_id = 1;
 
-// --- Category fields: default_category and category_map in Google, Meta and TikTok ---
+// --- Category fields: bundled Google IDs and legacy-value compatibility ---
 $cat_google = $good_config;
-$cat_google['google']['default_category'] = 'Încălțăminte > Pantofi';
-$cat_google['google']['category_map'] = array(12 => 'Pantofi sport', 15 => '  ', 18 => 'Sandale');
+$cat_google['google']['default_category'] = '2271';
+$cat_google['google']['category_map'] = array(12 => '166', 15 => '  ', 18 => '1868');
 $cat_ok = ADC_Feed_Rest::validate_create(array_merge($good_create, array('config' => $cat_google)));
-check(is_array($cat_ok) && $cat_ok['config']['google']['default_category'] === 'Încălțăminte > Pantofi', 'categories: google default category kept');
-check(is_array($cat_ok) && $cat_ok['config']['google']['category_map'] === array(12 => 'Pantofi sport', 18 => 'Sandale'), 'categories: map kept, empty values dropped');
+check(is_array($cat_ok) && $cat_ok['config']['google']['default_category'] === '2271', 'categories: valid Google default ID kept');
+check(is_array($cat_ok) && $cat_ok['config']['google']['category_map'] === array(12 => '166', 18 => '1868'), 'categories: valid map IDs kept and empty values dropped');
+$cat_unknown_config = $good_config;
+$cat_unknown_config['google']['category_map'] = array(5 => '999999');
+$cat_unknown = ADC_Feed_Rest::validate_create(array_merge($good_create, array('config' => $cat_unknown_config)));
+check(is_wp_error($cat_unknown) && $cat_unknown->get_error_code() === 'adc_feed_unknown_google_category'
+    && $cat_unknown->message === 'Categoria Google „999999” nu există în taxonomia inclusă (versiunea 2021-09-21).',
+    'categories: new unknown ID is rejected with the specified Romanian error');
+$cat_unknown_create = ADC_Feed_Rest::handle_create(req(array_merge($good_create, array('config' => $cat_unknown_config))));
+check(is_wp_error($cat_unknown_create) && $cat_unknown_create->get_error_code() === 'adc_feed_unknown_google_category'
+    && $cat_unknown_create->get_error_data()['status'] === 400,
+    'categories: create with an unknown Google ID returns 400');
 
-$cat_meta = array_merge($meta_config, array('meta' => array_merge($meta_config['meta'], array('default_category' => 'Apparel', 'category_map' => array(7 => 'Shoes')))));
+$cat_meta = array_merge($meta_config, array('meta' => array_merge($meta_config['meta'], array('default_category' => '166', 'category_map' => array(7 => '2271')))));
 $cat_meta_ok = ADC_Feed_Rest::validate_create(array('name' => 'M cat', 'channel' => 'meta', 'format' => 'csv', 'config' => $cat_meta));
-check(is_array($cat_meta_ok) && $cat_meta_ok['config']['meta']['category_map'] === array(7 => 'Shoes') && $cat_meta_ok['config']['meta']['default_category'] === 'Apparel', 'categories: meta block carries default and map');
+check(is_array($cat_meta_ok) && $cat_meta_ok['config']['meta']['category_map'] === array(7 => '2271') && $cat_meta_ok['config']['meta']['default_category'] === '166', 'categories: Meta block validates Google IDs');
 $cat_tiktok = ADC_Feed_Rest::validate_create(array('name' => 'T cat', 'channel' => 'tiktok', 'format' => 'xml', 'config' => array(
     'scope' => 'all', 'categories' => array(), 'in_stock_only' => false, 'csv_excel_safe' => false,
-    'tiktok' => array('condition' => 'new', 'brand' => 'ADC', 'default_category' => '', 'category_map' => array(3 => 'Fashion')),
+    'tiktok' => array('condition' => 'new', 'brand' => 'ADC', 'default_category' => '', 'category_map' => array(3 => '1868')),
 )));
-check(is_array($cat_tiktok) && $cat_tiktok['config']['tiktok']['category_map'] === array(3 => 'Fashion') && $cat_tiktok['config']['tiktok']['default_category'] === '', 'categories: tiktok block carries map, empty default allowed');
+check(is_array($cat_tiktok) && $cat_tiktok['config']['tiktok']['category_map'] === array(3 => '1868') && $cat_tiktok['config']['tiktok']['default_category'] === '', 'categories: TikTok block validates Google IDs and permits empty default');
 
-$cat_bad_key = ADC_Feed_Rest::validate_create(array_merge($good_create, array('config' => array_merge($good_config, array('google' => array_merge($good_config['google'], array('category_map' => array('abc' => 'X')))))))) ;
+$cat_bad_key_config = $good_config;
+$cat_bad_key_config['google']['category_map'] = array('abc' => '2271');
+$cat_bad_key = ADC_Feed_Rest::validate_create(array_merge($good_create, array('config' => $cat_bad_key_config)));
 check(is_wp_error($cat_bad_key) && $cat_bad_key->get_error_code() === 'adc_feed_invalid_category_map', 'categories: non-numeric term id refused');
-$cat_zero = ADC_Feed_Rest::validate_create(array_merge($good_create, array('config' => array_merge($good_config, array('google' => array_merge($good_config['google'], array('category_map' => array(0 => 'X')))))))) ;
+$cat_zero_config = $good_config;
+$cat_zero_config['google']['category_map'] = array(0 => '2271');
+$cat_zero = ADC_Feed_Rest::validate_create(array_merge($good_create, array('config' => $cat_zero_config)));
 check(is_wp_error($cat_zero), 'categories: term id 0 refused');
-$cat_long = ADC_Feed_Rest::validate_create(array_merge($good_create, array('config' => array_merge($good_config, array('google' => array_merge($good_config['google'], array('default_category' => str_repeat('a', 751)))))))) ;
+$cat_long_config = $good_config;
+$cat_long_config['google']['default_category'] = str_repeat('a', 751);
+$cat_long = ADC_Feed_Rest::validate_create(array_merge($good_create, array('config' => $cat_long_config)));
 check(is_wp_error($cat_long) && $cat_long->get_error_code() === 'adc_feed_invalid_category', 'categories: default longer than 750 refused');
-$cat_type = ADC_Feed_Rest::validate_create(array_merge($good_create, array('config' => array_merge($good_config, array('google' => array_merge($good_config['google'], array('default_category' => 5)))))));
+$cat_type_config = $good_config;
+$cat_type_config['google']['default_category'] = 5;
+$cat_type = ADC_Feed_Rest::validate_create(array_merge($good_create, array('config' => $cat_type_config)));
 check(is_wp_error($cat_type), 'categories: non-text default refused');
-$cat_too_many = ADC_Feed_Rest::validate_create(array_merge($good_create, array('config' => array_merge($good_config, array('google' => array_merge($good_config['google'], array('category_map' => array_combine(range(1, 501), array_fill(0, 501, 'x')))))))));
-check(is_wp_error($cat_too_many), 'categories: more than 500 mapped categories refused');
+$map_2500 = array_fill_keys(range(1, 2500), '2271');
+$map_2500_config = $good_config;
+$map_2500_config['google']['category_map'] = $map_2500;
+$cat_2500 = ADC_Feed_Rest::validate_create(array_merge($good_create, array('config' => $map_2500_config)));
+check(is_array($cat_2500) && count($cat_2500['config']['google']['category_map']) === 2500, 'categories: exactly 2500 mapped IDs are accepted');
+$map_2501 = $map_2500;
+$map_2501[2501] = '2271';
+$map_2501_config = $good_config;
+$map_2501_config['google']['category_map'] = $map_2501;
+$cat_2501 = ADC_Feed_Rest::validate_create(array_merge($good_create, array('config' => $map_2501_config)));
+check(is_wp_error($cat_2501) && $cat_2501->get_error_code() === 'adc_feed_invalid_category_map'
+    && $cat_2501->message === 'Poți mapa cel mult 2500 de categorii.', 'categories: more than 2500 mappings returns the specified limit message');
+
+$legacy_config = $good_config;
+$legacy_config['google']['category_map'] = array(5 => 'Haine > Rochii');
+$legacy_id = ADC_Feed_Store::create(array('name' => 'Legacy mapping', 'channel' => 'google', 'format' => 'xml', 'config' => $legacy_config, 'status' => 'active'));
+$legacy_unchanged = ADC_Feed_Rest::handle_update(req(array('id' => (string) $legacy_id, 'config' => $legacy_config)));
+$legacy_changed_config = $legacy_config;
+$legacy_changed_config['google']['category_map'][5] = 'Apparel > Dresses';
+$legacy_changed = ADC_Feed_Rest::handle_update(req(array('id' => (string) $legacy_id, 'config' => $legacy_changed_config)));
+check($legacy_unchanged instanceof WP_REST_Response && $legacy_unchanged->status === 200,
+    'categories: unchanged legacy text is accepted on update');
+check(is_wp_error($legacy_changed) && $legacy_changed->get_error_code() === 'adc_feed_unknown_google_category',
+    'categories: modified legacy text is rejected on update');
+ADC_Feed_Store::$rows = array();
+ADC_Feed_Store::$next_id = 1;
 
 // Diagnostic codes: the static list, the generator list (when provided) and unknown codes.
 $codes_run = ADC_Feed_Rest::format_run(array('errors' => array('id_incompatible', 'generator_only_code', 'feed_output_invalid', 'not_a_real_code')));

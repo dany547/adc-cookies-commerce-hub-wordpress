@@ -61,6 +61,36 @@ final class CatalogHiddenParentTestProduct extends CatalogTestProduct
 {
     public function get_catalog_visibility(): string { return 'hidden'; }
 }
+final class CatalogVariableTestProduct extends CatalogTestProduct
+{
+    public function get_id(): int { return 90; }
+    public function is_type(mixed $type): bool { return in_array('variable', (array) $type, true); }
+    public function get_price(): string { return '10.00'; }
+    public function get_sku(): string { return 'PARENT-SKU'; }
+    public function get_children(): array { return array(901, 902, 903); }
+    public function get_variation_price(string $which = 'min', bool $display = false): string { return $which === 'max' ? '40.00' : '10.00'; }
+    public function get_variation_regular_price(string $which = 'min', bool $display = false): string { return $which === 'max' ? '40.00' : '15.00'; }
+    public function get_variation_sale_price(string $which = 'min', bool $display = false): string { return $which === 'max' ? '' : '10.00'; }
+    public function get_variation_attributes(): array { return array('pa_color' => array('rosu', 'albastru')); }
+}
+final class CatalogStockVariation extends CatalogTestProduct
+{
+    public function __construct(private string $stock) {}
+    public function get_stock_status(): string { return $this->stock; }
+}
+final class CatalogNoPriceVariableProduct extends CatalogTestProduct
+{
+    public function get_id(): int { return 91; }
+    public function is_type(mixed $type): bool { return in_array('variable', (array) $type, true); }
+    public function get_variation_price(string $which = 'min', bool $display = false): string { return ''; }
+}
+function get_ancestors(int $object_id, string $object_type, string $resource_type = ''): array
+{
+    $GLOBALS['catalog_ancestor_calls'][$object_id] = ($GLOBALS['catalog_ancestor_calls'][$object_id] ?? 0) + 1;
+    return $GLOBALS['catalog_ancestors'][$object_id] ?? array();
+}
+$GLOBALS['catalog_ancestors'] = array();
+$GLOBALS['catalog_ancestor_calls'] = array();
 $GLOBALS['catalog_query'] = array();
 $GLOBALS['catalog_calls'] = 0;
 $GLOBALS['catalog_parent_calls'] = 0;
@@ -169,5 +199,77 @@ catalog_check(($mapped_european['certification']['certification_authority'] ?? '
     && ($mapped_european['unit_pricing_measure'] ?? '') === '500 ml'
     && ($mapped_european['unit_pricing_base_measure'] ?? '') === '1 l'
     && ADC_Feed_Profile_Google::diagnostics($european) === array(), 'EPREL and unit-price meta map to Google fields only for products carrying those values');
+
+// C3b: inherited category mapping. The test product sits in terms 8 and 9.
+function catalog_category_for(array $map, array $config = array()): string
+{
+    $GLOBALS['catalog_products'] = null;
+    $GLOBALS['catalog_meta'] = array();
+    ADC_Feed_Catalog::reset_parent_cache();
+    return ADC_Feed_Catalog::items(array('scope' => 'all', 'category_map' => $map) + $config, 0, 100)[0]['google_product_category'];
+}
+$GLOBALS['catalog_ancestors'] = array(8 => array(5), 9 => array());
+catalog_check(catalog_category_for(array('5' => '1111')) === '1111',
+    'unmapped child inherits the ID of its mapped parent');
+catalog_check(catalog_category_for(array('8' => '2222', '5' => '1111')) === '2222',
+    'own mapping of the category takes precedence over the mapped parent');
+$GLOBALS['catalog_ancestors'] = array(8 => array(5, 4), 9 => array());
+catalog_check(catalog_category_for(array('4' => '3333')) === '3333',
+    'unmapped parent is skipped and the mapped grandparent is inherited');
+catalog_check(catalog_category_for(array('4' => '3333', '5' => '1111')) === '1111',
+    'the nearest mapped ancestor wins over a more distant one');
+$GLOBALS['catalog_ancestors'] = array(8 => array(5), 9 => array());
+catalog_check(catalog_category_for(array('77' => '4444'), array('default_category' => '2271')) === '2271',
+    'with no own or inherited mapping the default category is used');
+catalog_check(catalog_category_for(array(), array('default_category' => '2271')) === '2271',
+    'an empty map falls back to the default category');
+$GLOBALS['catalog_products'] = null;
+$GLOBALS['catalog_meta'] = array('_adc_feed_google_product_category' => '9876');
+ADC_Feed_Catalog::reset_parent_cache();
+$meta_over_inherited = ADC_Feed_Catalog::items(array('scope' => 'all', 'category_map' => array('5' => '1111'), 'default_category' => '2271'), 0, 100)[0];
+catalog_check($meta_over_inherited['google_product_category'] === '9876',
+    'product metadata takes precedence over inherited mappings');
+$GLOBALS['catalog_meta'] = array();
+$GLOBALS['catalog_ancestors'] = array(8 => array(5), 9 => array(5));
+$GLOBALS['catalog_ancestor_calls'] = array();
+ADC_Feed_Catalog::reset_parent_cache();
+// Map matches nothing, so both terms walk their ancestors on every page.
+ADC_Feed_Catalog::items(array('scope' => 'all', 'category_map' => array('77' => '1111')), 0, 100);
+ADC_Feed_Catalog::items(array('scope' => 'all', 'category_map' => array('77' => '1111')), 1, 100);
+catalog_check(($GLOBALS['catalog_ancestor_calls'][8] ?? 0) === 1 && ($GLOBALS['catalog_ancestor_calls'][9] ?? 0) === 1,
+    'ancestor lookup runs at most once per term within a generation run, across pages');
+ADC_Feed_Catalog::reset_parent_cache();
+ADC_Feed_Catalog::items(array('scope' => 'all', 'category_map' => array('77' => '1111')), 0, 100);
+catalog_check(($GLOBALS['catalog_ancestor_calls'][8] ?? 0) === 2,
+    'reset_parent_cache() starts a new run and clears the ancestor memo');
+
+
+// --- variants = parent: one row per variable parent, priced from its variations -------------------
+$GLOBALS['catalog_meta'] = array();
+$GLOBALS['tax_multiplier'] = 1.0;
+$GLOBALS['catalog_parents'] = array(901 => new CatalogStockVariation('outofstock'), 902 => new CatalogStockVariation('onbackorder'), 903 => new CatalogStockVariation('outofstock'));
+$GLOBALS['catalog_products'] = array(new CatalogVariableTestProduct());
+ADC_Feed_Catalog::reset_parent_cache();
+$all_mode = ADC_Feed_Catalog::items(array('scope' => 'all'), 0, 100);
+catalog_check($all_mode === array(), 'variable parent stays ineligible with variants=all');
+catalog_check($GLOBALS['catalog_query']['type'] === array('simple', 'variation', 'external'), 'variants=all queries variations, never variable parents');
+$min_rows = ADC_Feed_Catalog::items(array('scope' => 'all', 'variants' => 'parent', 'parent_price' => 'min'), 0, 100);
+catalog_check($GLOBALS['catalog_query']['type'] === array('simple', 'variable', 'external'), 'variants=parent queries variable parents and excludes variations');
+catalog_check(count($min_rows) === 1 && $min_rows[0]['product_id'] === 90 && $min_rows[0]['item_group_id'] === '', 'variable parent becomes a single row with an empty item_group_id');
+catalog_check($min_rows[0]['sku_id'] === 'PARENT-SKU' && $min_rows[0]['attributes'] === array(), 'parent row keeps the parent SKU and invents no variation attributes');
+catalog_check($min_rows[0]['price'] === 15.0 && $min_rows[0]['sale_price'] === 10.0, 'parent_price=min uses the minimum variation regular/sale prices from one source');
+catalog_check($min_rows[0]['availability'] === 'backorder', 'parent availability falls back to backorder when no variation is in stock');
+$max_rows = ADC_Feed_Catalog::items(array('scope' => 'all', 'variants' => 'parent', 'parent_price' => 'max'), 0, 100);
+catalog_check($max_rows[0]['price'] === 40.0 && $max_rows[0]['sale_price'] === null, 'parent_price=max uses the maximum variation price without a sale');
+$GLOBALS['catalog_parents'][902] = new CatalogStockVariation('instock');
+ADC_Feed_Catalog::reset_parent_cache();
+catalog_check(ADC_Feed_Catalog::items(array('scope' => 'all', 'variants' => 'parent'), 0, 100)[0]['availability'] === 'in_stock', 'one in-stock variation makes the parent in stock');
+$GLOBALS['catalog_parents'] = array(901 => new CatalogStockVariation('outofstock'), 902 => new CatalogStockVariation('outofstock'), 903 => new CatalogStockVariation('outofstock'));
+ADC_Feed_Catalog::reset_parent_cache();
+catalog_check(ADC_Feed_Catalog::items(array('scope' => 'all', 'variants' => 'parent'), 0, 100)[0]['availability'] === 'out_of_stock', 'all variations out of stock makes the parent out of stock');
+$GLOBALS['catalog_products'] = array(new CatalogNoPriceVariableProduct());
+catalog_check(ADC_Feed_Catalog::items(array('scope' => 'all', 'variants' => 'parent'), 0, 100) === array(), 'variable parent without a variation price is ineligible');
+$GLOBALS['catalog_products'] = null;
+$GLOBALS['catalog_parents'] = array();
 
 echo "feed-catalog-test: PASS\n";

@@ -93,6 +93,7 @@ final class ADC_Installer implements ADC_Module_Interface
     {
         // Registry boots during plugins_loaded (priority 10); priority 20 still runs in the same pass.
         add_action('plugins_loaded', array(self::class, 'maybe_upgrade'), 20);
+        add_action('plugins_loaded', array(self::class, 'maybe_migrate_feed_taxonomy'), 21);
         add_action('init', array(self::class, 'maybe_flush_feed_rewrite'), 99);
     }
 
@@ -155,6 +156,25 @@ final class ADC_Installer implements ADC_Module_Interface
         }
         update_option('adc_db_version', self::db_version());
         self::record_migration('db_' . self::db_version());
+    }
+
+    /**
+     * One-time cleanup for upgrades from before 2.7.2: the imported Google taxonomy option
+     * is unused now (the bundled taxonomy replaces it). Recorded in `adc_migrations`, so it
+     * runs once even though the db-version gate in maybe_upgrade() may not change.
+     */
+    public static function maybe_migrate_feed_taxonomy(): void
+    {
+        $id = 'feed_taxonomy_legacy_2_7_2';
+        $done = get_option('adc_migrations', array());
+        if (is_array($done) && in_array($id, $done, true)) {
+            return;
+        }
+        if (!class_exists('ADC_Feed_Taxonomy')) {
+            return;
+        }
+        ADC_Feed_Taxonomy::delete_legacy_option();
+        self::record_migration($id);
     }
 
     /** Flush feed rewrite rules once when the registered route version changes. */

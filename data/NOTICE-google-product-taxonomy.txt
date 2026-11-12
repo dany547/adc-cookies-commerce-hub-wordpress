@@ -1,0 +1,8 @@
+Google Product Taxonomy (versiunea 2021-09-21), fișierele taxonomy-with-ids.ro-RO.txt și
+taxonomy-with-ids.en-US.txt publicate de Google la
+https://www.google.com/basepages/producttype/. Incluse pentru ca administratorul să aleagă
+categoria Google fără descărcare manuală. Transformare: format JSON compact (id, părinte,
+nume); denumirile și ID-urile nu au fost modificate. Pluginul nu face cereri către Google.
+Google nu publică o licență explicită pentru redistribuirea acestor fișiere; ele sunt
+puse la dispoziție public pentru utilizarea în feedurile Merchant Center. Drepturile
+aparțin Google LLC. „Google” este marcă înregistrată Google LLC.

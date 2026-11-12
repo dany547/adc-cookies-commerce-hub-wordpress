@@ -152,6 +152,7 @@ function register_deactivation_hook(string $file, callable $callback): void { ad
 function load_plugin_textdomain(mixed ...$args): bool { return true; }
 function get_option(string $key, mixed $default = false): mixed { return $GLOBALS['adc_test_options'][$key] ?? $default; }
 function update_option(string $key, mixed $value, mixed $autoload = null): bool { $GLOBALS['adc_test_options'][$key] = $value; return true; }
+function delete_option(string $key): bool { unset($GLOBALS['adc_test_options'][$key]); return true; }
 function get_user_meta(int $id, string $key, bool $single = false): mixed { return $GLOBALS['adc_test_meta'][$id][$key] ?? ($single ? '' : array()); }
 function update_user_meta(int $id, string $key, mixed $value): bool { $GLOBALS['adc_test_meta'][$id][$key] = $value; return true; }
 function delete_user_meta(int $id, string $key): bool { unset($GLOBALS['adc_test_meta'][$id][$key]); return true; }

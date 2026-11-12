@@ -268,7 +268,6 @@ final class ADC_Admin_Tab_Feeds implements ADC_Admin_Tab_Interface
             "feed_ui_092" => __('Setări canal', 'adc-marketing'),
             "feed_ui_093" => __('Categorie implicită', 'adc-marketing'),
             "feed_ui_094" => __('Folosită pentru produsele fără categorie mapată mai jos.', 'adc-marketing'),
-            "feed_ui_095" => __('Nu există categorii de produse în WooCommerce; folosește categoria implicită.', 'adc-marketing'),
             "feed_ui_096" => __(' · doar produse în stoc', 'adc-marketing'),
             "feed_ui_097" => __(' · validare strictă', 'adc-marketing'),
             "feed_ui_098" => __('Feedul se generează în fundal. Adresa publică funcționează după prima generare reușită.', 'adc-marketing'),
@@ -371,22 +370,47 @@ final class ADC_Admin_Tab_Feeds implements ADC_Admin_Tab_Interface
             "feed_ui_196" => __('Procent maxim de conversie (0–100)', 'adc-marketing'),
             "feed_ui_197" => __('Smart: %s · %s · %s zile · reîmprospătare %s', 'adc-marketing'),
             "feed_ui_198" => __('categorii: %s', 'adc-marketing'),
-            "feed_ui_199" => __('Taxonomia Google', 'adc-marketing'),
-            "feed_ui_200" => __('Importă fișierul oficial .txt al taxonomiei Google. Fișierul rămâne pe acest site; nu se trimite nimic către Google.', 'adc-marketing'),
-            "feed_ui_201" => __('Fișier taxonomie (.txt)', 'adc-marketing'),
-            "feed_ui_202" => __('Importă taxonomia', 'adc-marketing'),
-            "feed_ui_203" => __('Alege mai întâi un fișier .txt.', 'adc-marketing'),
-            "feed_ui_204" => __('Fișierul depășește 2 MB și nu poate fi importat.', 'adc-marketing'),
-            "feed_ui_205" => __('Acest browser nu poate citi fișiere local. Folosește un browser actualizat.', 'adc-marketing'),
-            "feed_ui_206" => __('Taxonomia a fost importată: versiunea %s, %s categorii.', 'adc-marketing'),
-            "feed_ui_207" => __('Caută în taxonomie', 'adc-marketing'),
-            "feed_ui_208" => __('Aplică selecția la', 'adc-marketing'),
-            "feed_ui_209" => __('Alege %s', 'adc-marketing'),
-            "feed_ui_210" => __('Nu există nicio taxonomie importată. Importă fișierul oficial mai întâi.', 'adc-marketing'),
-            "feed_ui_211" => __('Nicio categorie nu corespunde căutării.', 'adc-marketing'),
-            "feed_ui_212" => __('Selectat: %s — %s', 'adc-marketing'),
-            "feed_ui_213" => __('Se caută…', 'adc-marketing'),
-            "feed_ui_214" => __('Rezultate taxonomie', 'adc-marketing'),
+            "feed_ui_215" => __('Livrare', 'adc-marketing'),
+            "feed_ui_216" => __('Categorii Google', 'adc-marketing'),
+            "feed_ui_217" => __('Alege, pentru fiecare categorie din magazin, categoria Google potrivită. Subcategoriile nealese o preiau pe a părintelui.', 'adc-marketing'),
+            "feed_ui_218" => __('%1$s mapate · %2$s moștenite · %3$s nemapate', 'adc-marketing'),
+            "feed_ui_219" => __('Categorie implicită (opțional)', 'adc-marketing'),
+            "feed_ui_220" => __('Se folosește pentru produsele din categorii nemapate.', 'adc-marketing'),
+            "feed_ui_221" => __('Caută în categoriile magazinului', 'adc-marketing'),
+            "feed_ui_222" => __('Doar nemapate', 'adc-marketing'),
+            "feed_ui_223" => __('Alege categoria Google…', 'adc-marketing'),
+            "feed_ui_224" => __('Sugerat', 'adc-marketing'),
+            "feed_ui_225" => __('Acceptă', 'adc-marketing'),
+            "feed_ui_226" => __('Acceptă toate sugestiile (%s)', 'adc-marketing'),
+            "feed_ui_227" => __('Preluat de la „%s”', 'adc-marketing'),
+            "feed_ui_228" => __('Nemapat: se folosește categoria implicită', 'adc-marketing'),
+            "feed_ui_229" => __('Nemapat: produsele vor fi trimise fără categorie Google', 'adc-marketing'),
+            "feed_ui_230" => __('Golește', 'adc-marketing'),
+            "feed_ui_231" => __('%s rezultate', 'adc-marketing'),
+            "feed_ui_232" => __('Nicio categorie Google nu se potrivește.', 'adc-marketing'),
+            "feed_ui_233" => __('Lista categoriilor Google nu a putut fi încărcată. Reîncarcă pagina.', 'adc-marketing'),
+            "feed_ui_234" => __('Valoare veche: „%s”. Alege o categorie din listă pentru a o înlocui.', 'adc-marketing'),
+            "feed_ui_235" => __('Setări avansate', 'adc-marketing'),
+            "feed_ui_236" => __('Parametri: valori implicite', 'adc-marketing'),
+            "feed_ui_237" => __('Parametri: %s modificați', 'adc-marketing'),
+            "feed_ui_238" => __('Revino la valorile implicite', 'adc-marketing'),
+            "feed_ui_239" => __('Parametrii feedului revin la valorile implicite. Continui?', 'adc-marketing'),
+            "feed_ui_240" => __('%s produse', 'adc-marketing'),
+            "feed_ui_241" => __('Magazinul are peste 5000 de categorii; sunt afișate primele 5000.', 'adc-marketing'),
+            "feed_ui_242" => __('Caută în categoriile Google', 'adc-marketing'),
+            "feed_ui_243" => __('Se încarcă categoriile Google…', 'adc-marketing'),
+            "feed_ui_244" => __('Categorie în magazin', 'adc-marketing'),
+            "feed_ui_245" => __('Categorie Google', 'adc-marketing'),
+            "feed_ui_246" => __('Stare', 'adc-marketing'),
+            "feed_ui_247" => __('Produse variabile', 'adc-marketing'),
+            "feed_ui_248" => __('Include doar produsul principal (fără variabile)', 'adc-marketing'),
+            "feed_ui_249" => __('Prețul din variații', 'adc-marketing'),
+            "feed_ui_250" => __('Cel mai mic', 'adc-marketing'),
+            "feed_ui_251" => __('Cel mai mare', 'adc-marketing'),
+            "feed_ui_252" => __('Feedul conține un singur rând pentru fiecare produs variabil, fără mărimi sau culori. Prețul este cel mai mic sau cel mai mare dintre variații, după alegerea ta.', 'adc-marketing'),
+            "feed_ui_253" => __('Toate variațiile', 'adc-marketing'),
+            "feed_ui_254" => __('Doar produsul principal, la prețul cel mai mic', 'adc-marketing'),
+            "feed_ui_255" => __('Doar produsul principal, la prețul cel mai mare', 'adc-marketing'),
             "feed_ui_099" => __('în curând', 'adc-marketing')
         );
     }
@@ -408,7 +432,9 @@ final class ADC_Admin_Tab_Feeds implements ADC_Admin_Tab_Interface
             . ' data-nonce="' . esc_attr(wp_create_nonce('wp_rest')) . '"'
             . ' data-diagnostic-labels="' . esc_attr((string) wp_json_encode(self::diagnostic_labels())) . '"'
             . ' data-channels="' . esc_attr((string) wp_json_encode(self::channel_rows())) . '"'
-            . ' data-categories="' . esc_attr((string) wp_json_encode(self::category_rows())) . '"'
+            . ' data-categories-url="' . esc_url(rest_url(ADC_Feed_Rest::NAMESPACE . '/feeds/categories')) . '"'
+            . ' data-taxonomy-url="' . esc_url(self::taxonomy_url(self::taxonomy_locale())) . '"'
+            . ' data-taxonomy-fallback-url="' . esc_url(self::taxonomy_url('en-US')) . '"'
             . ' data-sources="' . esc_attr((string) wp_json_encode(self::source_lists())) . '"'
             . ' data-stats-enabled="' . ((class_exists('ADC_Settings') && (bool) ADC_Settings::get('product_stats', 'enabled', false)) ? '1' : '0') . '"'
             . ' data-stats-settings-url="' . esc_url(admin_url('admin.php?page=adc-marketing&tab=analytics')) . '"'
@@ -418,30 +444,17 @@ final class ADC_Admin_Tab_Feeds implements ADC_Admin_Tab_Interface
         echo '</div>';
     }
 
-    /**
-     * WooCommerce product categories for the category map: id and name, at most 200. Empty without WooCommerce.
-     *
-     * @return array<int, array{id: int, name: string}>
-     */
-    public static function category_rows(): array
+    /** Resolve the bundled taxonomy locale from the site language (not the administrator's profile locale). */
+    private static function taxonomy_locale(): string
     {
-        if (!function_exists('get_terms')) {
-            return array();
-        }
+        $locale = function_exists('get_locale') ? get_locale() : 'en_US';
+        return str_starts_with((string) $locale, 'ro') ? 'ro-RO' : 'en-US';
+    }
 
-        $terms = get_terms(array('taxonomy' => 'product_cat', 'hide_empty' => false, 'number' => 200));
-        if (!is_array($terms)) {
-            return array();
-        }
-
-        $rows = array();
-        foreach ($terms as $term) {
-            if (is_object($term) && isset($term->term_id, $term->name)) {
-                $rows[] = array('id' => (int) $term->term_id, 'name' => (string) $term->name);
-            }
-        }
-
-        return $rows;
+    /** Build a cache-versioned URL to a bundled taxonomy JSON file. */
+    private static function taxonomy_url(string $locale): string
+    {
+        return ADC_MARKETING_PLUGIN_URL . 'data/google-product-taxonomy.' . $locale . '.json?ver=' . rawurlencode(ADC_MARKETING_VERSION);
     }
 
     /**

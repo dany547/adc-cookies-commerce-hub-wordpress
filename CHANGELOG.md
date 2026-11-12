@@ -16,6 +16,16 @@ commit/tag de release — workflow-ul `version-bump.yml` nu rescrie dată; o fac
 responsabilul de release înainte de tag. Intrările viitoare `în lucru` rămân
 neatinse până la publicare.
 
+## [2.7.2] - în lucru
+
+### Adăugat
+- Feed, pasul 3: maparea categoriilor Google se face printr-un dropdown cu căutare. Taxonomia vine cu pluginul și se încarcă leneș (la prima deschidere a unui dropdown sau când browserul e liber), nu la intrarea în pas. Numele categoriilor urmează limba site-ului (`ro_*` → română, altfel engleză).
+- Feed, pasul 2: opțiune nouă per feed, „Include doar produsul principal (fără variabile)”. Când e bifată, feedul conține un singur rând pentru fiecare produs variabil, iar selectul „Prețul din variații” (cel mai mic / cel mai mare) stabilește prețul afișat.
+
+### Modificat
+- Pasul 3 „Setări destinație” e rearanjat pe trei coloane (categorie din magazin / categorie Google / stare), cu controale de aceeași înălțime. Tabelul de parametri a trecut sub „Setări avansate”.
+- Feedurile existente păstrează comportamentul de dinainte (`variants = all`).
+
 ## [2.7.1] - 2026-11-11
 
 ### Modificat

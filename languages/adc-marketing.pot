@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ADC Marketing 2.2.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-11 16:09+0000\n"
+"POT-Creation-Date: 2026-11-12 20:15+0000\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -19,7 +19,7 @@ msgstr ""
 msgid "necesită WooCommerce pentru a funcționa. Vă rugăm să activați WooCommerce."
 msgstr ""
 
-#: uninstall.php:41
+#: uninstall.php:43
 msgid "Dezinstalarea a fost oprită deoarece fișierele sau tabelele pluginului nu "
 "au putut fi șterse în siguranță."
 msgstr ""
@@ -33,11 +33,11 @@ msgstr ""
 msgid "Mai multe informații"
 msgstr ""
 
-#: includes/admin/class-adc-admin-help.php:157 includes/admin/class-adc-admin-tab-events.php:126
+#: includes/admin/class-adc-admin-help.php:157 includes/admin/class-adc-admin-tab-events.php:126 includes/admin/class-adc-admin-tab-feeds.php:393
 msgid "Setări avansate"
 msgstr ""
 
-#: includes/admin/class-adc-admin-help.php:185 includes/admin/class-adc-admin-tab-custom-events.php:199 includes/admin/class-adc-admin-tab-custom-events.php:373 includes/admin/class-adc-admin-tab-custom-events.php:416 includes/admin/class-adc-admin-tab-dashboard.php:908 includes/admin/class-adc-admin-tab-feeds.php:279 includes/admin/class-adc-admin-tab-feeds.php:315 includes/admin/class-adc-admin-tab-gtm.php:101 includes/admin/class-adc-admin-tab-platforms.php:193 includes/admin/class-adc-admin-tab-platforms.php:337 includes/admin/class-adc-admin-tab-settings.php:248
+#: includes/admin/class-adc-admin-help.php:185 includes/admin/class-adc-admin-tab-custom-events.php:199 includes/admin/class-adc-admin-tab-custom-events.php:373 includes/admin/class-adc-admin-tab-custom-events.php:416 includes/admin/class-adc-admin-tab-dashboard.php:908 includes/admin/class-adc-admin-tab-feeds.php:278 includes/admin/class-adc-admin-tab-feeds.php:314 includes/admin/class-adc-admin-tab-gtm.php:101 includes/admin/class-adc-admin-tab-platforms.php:193 includes/admin/class-adc-admin-tab-platforms.php:337 includes/admin/class-adc-admin-tab-settings.php:248
 msgid "Activ"
 msgstr ""
 
@@ -223,7 +223,7 @@ msgstr ""
 msgid "Platforme"
 msgstr ""
 
-#: includes/admin/class-adc-admin-shell.php:764 includes/admin/class-adc-admin-tab-feeds.php:52 includes/admin/class-adc-admin-tab-feeds.php:291
+#: includes/admin/class-adc-admin-shell.php:764 includes/admin/class-adc-admin-tab-feeds.php:52 includes/admin/class-adc-admin-tab-feeds.php:290
 msgid "Catalog"
 msgstr ""
 
@@ -613,7 +613,7 @@ msgid "Butoanele „Acceptă tot” și „Acceptă doar cele necesare” au ace
 "dezactivează categoriile opționale."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-banner.php:537 includes/admin/class-adc-admin-tab-feeds.php:337 includes/admin/class-adc-admin-tab-feeds.php:469 includes/feeds/class-adc-feed-params.php:36
+#: includes/admin/class-adc-admin-tab-banner.php:537 includes/admin/class-adc-admin-tab-feeds.php:336 includes/admin/class-adc-admin-tab-feeds.php:482 includes/feeds/class-adc-feed-params.php:36
 msgid "Categorii"
 msgstr ""
 
@@ -1014,7 +1014,7 @@ msgstr ""
 msgid "Ignorate"
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-cookies.php:67 includes/admin/class-adc-admin-tab-feeds.php:318 includes/admin/class-adc-admin-tab-feeds.php:458 includes/feeds/class-adc-feed-params.php:22 templates/consent/cookie-list.php:25 templates/consent/cookie-policy-table.php:25
+#: includes/admin/class-adc-admin-tab-cookies.php:67 includes/admin/class-adc-admin-tab-feeds.php:317 includes/admin/class-adc-admin-tab-feeds.php:471 includes/feeds/class-adc-feed-params.php:22 templates/consent/cookie-list.php:25 templates/consent/cookie-policy-table.php:25
 msgid "Nume"
 msgstr ""
 
@@ -1034,7 +1034,7 @@ msgstr ""
 msgid "Furnizor"
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-cookies.php:67 includes/admin/class-adc-admin-tab-feeds.php:460 includes/feeds/class-adc-feed-field-registry.php:173 includes/feeds/class-adc-feed-field-registry.php:553 includes/feeds/class-adc-feed-field-registry.php:777 includes/feeds/class-adc-feed-params.php:23
+#: includes/admin/class-adc-admin-tab-cookies.php:67 includes/admin/class-adc-admin-tab-feeds.php:473 includes/feeds/class-adc-feed-field-registry.php:173 includes/feeds/class-adc-feed-field-registry.php:553 includes/feeds/class-adc-feed-field-registry.php:777 includes/feeds/class-adc-feed-params.php:23
 msgid "Descriere"
 msgstr ""
 
@@ -1468,7 +1468,7 @@ msgstr ""
 msgid "Destinații"
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-custom-events.php:362 includes/admin/class-adc-admin-tab-logs.php:200 includes/admin/class-adc-admin-tab-logs.php:300 includes/admin/class-adc-admin-tab-platforms.php:317 includes/admin/class-adc-admin-tab-settings.php:208 includes/feeds/class-adc-feed-field-registry.php:661 templates/admin/analytics-dashboard.php:987
+#: includes/admin/class-adc-admin-tab-custom-events.php:362 includes/admin/class-adc-admin-tab-feeds.php:404 includes/admin/class-adc-admin-tab-logs.php:200 includes/admin/class-adc-admin-tab-logs.php:300 includes/admin/class-adc-admin-tab-platforms.php:317 includes/admin/class-adc-admin-tab-settings.php:208 includes/feeds/class-adc-feed-field-registry.php:661 templates/admin/analytics-dashboard.php:987
 msgid "Stare"
 msgstr ""
 
@@ -1593,7 +1593,7 @@ msgstr ""
 msgid "Introdu maximum 10 căi, câte una pe linie, fără parametri."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-custom-events.php:434 includes/admin/class-adc-admin-tab-feeds.php:324
+#: includes/admin/class-adc-admin-tab-custom-events.php:434 includes/admin/class-adc-admin-tab-feeds.php:323
 msgid "Parametri"
 msgstr ""
 
@@ -1870,7 +1870,7 @@ msgstr ""
 msgid "Potrivire avansată"
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-dashboard.php:457 includes/admin/class-adc-admin-tab-feeds.php:280 includes/admin/class-adc-admin-tab-gtm.php:94 includes/admin/class-adc-admin-tab-logs.php:258 includes/admin/class-adc-admin-tab-platforms.php:191 includes/admin/class-adc-admin-tab-platforms.php:392 includes/admin/class-adc-admin-tab-settings.php:249
+#: includes/admin/class-adc-admin-tab-dashboard.php:457 includes/admin/class-adc-admin-tab-feeds.php:279 includes/admin/class-adc-admin-tab-gtm.php:94 includes/admin/class-adc-admin-tab-logs.php:258 includes/admin/class-adc-admin-tab-platforms.php:191 includes/admin/class-adc-admin-tab-platforms.php:392 includes/admin/class-adc-admin-tab-settings.php:249
 msgid "Dezactivat"
 msgstr ""
 
@@ -2321,7 +2321,7 @@ msgstr ""
 msgid "ID produs WooCommerce"
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-events.php:136 includes/admin/class-adc-admin-tab-feeds.php:457 includes/admin/trait-adc-admin-help-content.php:276 includes/feeds/class-adc-feed-field-registry.php:769 includes/feeds/class-adc-feed-params.php:25
+#: includes/admin/class-adc-admin-tab-events.php:136 includes/admin/class-adc-admin-tab-feeds.php:470 includes/admin/trait-adc-admin-help-content.php:276 includes/feeds/class-adc-feed-field-registry.php:769 includes/feeds/class-adc-feed-params.php:25
 msgid "SKU"
 msgstr ""
 
@@ -2496,7 +2496,7 @@ msgstr ""
 msgid "A apărut o eroare. Încearcă din nou."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:187 includes/feeds/class-adc-feed-rest.php:300
+#: includes/admin/class-adc-admin-tab-feeds.php:187 includes/feeds/class-adc-feed-rest.php:307
 msgid "Sesiunea a expirat. Reîncarcă pagina și încearcă din nou."
 msgstr ""
 
@@ -2556,7 +2556,7 @@ msgstr ""
 msgid "Alege un format disponibil pentru destinația aleasă."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:203 includes/feeds/class-adc-feed-rest.php:1336
+#: includes/admin/class-adc-admin-tab-feeds.php:203 includes/feeds/class-adc-feed-rest.php:1408
 msgid "Numele feedului trebuie să aibă între 1 și 120 de caractere."
 msgstr ""
 
@@ -2806,1125 +2806,1210 @@ msgid "Folosită pentru produsele fără categorie mapată mai jos."
 msgstr ""
 
 #: includes/admin/class-adc-admin-tab-feeds.php:271
-msgid "Nu există categorii de produse în WooCommerce; folosește categoria "
-"implicită."
-msgstr ""
-
-#: includes/admin/class-adc-admin-tab-feeds.php:272
 msgid " · doar produse în stoc"
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:273
+#: includes/admin/class-adc-admin-tab-feeds.php:272
 msgid " · validare strictă"
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:274
+#: includes/admin/class-adc-admin-tab-feeds.php:273
 msgid "Feedul se generează în fundal. Adresa publică funcționează după prima "
 "generare reușită."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:275 includes/admin/class-adc-admin-tab-feeds.php:517
+#: includes/admin/class-adc-admin-tab-feeds.php:274 includes/admin/class-adc-admin-tab-feeds.php:530
 msgid "Format personalizat"
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:276
+#: includes/admin/class-adc-admin-tab-feeds.php:275
 msgid "Nou"
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:277
+#: includes/admin/class-adc-admin-tab-feeds.php:276
 msgid "Second-hand"
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:278
+#: includes/admin/class-adc-admin-tab-feeds.php:277
 msgid "Produse"
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:281
+#: includes/admin/class-adc-admin-tab-feeds.php:280
 msgid "Diagnostic necunoscut (%s)"
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:282
+#: includes/admin/class-adc-admin-tab-feeds.php:281
 msgid "Erori"
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:283
+#: includes/admin/class-adc-admin-tab-feeds.php:282
 msgid "Avertismente"
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:284
+#: includes/admin/class-adc-admin-tab-feeds.php:283
 msgid " caz"
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:285
+#: includes/admin/class-adc-admin-tab-feeds.php:284
 msgid " cazuri"
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:286
+#: includes/admin/class-adc-admin-tab-feeds.php:285
 msgid "Ultima rulare: "
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:287
+#: includes/admin/class-adc-admin-tab-feeds.php:286
 msgid " din "
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:288
+#: includes/admin/class-adc-admin-tab-feeds.php:287
 msgid " produse exportate"
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:289
+#: includes/admin/class-adc-admin-tab-feeds.php:288
 msgid "Feedul a fost actualizat."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:290
+#: includes/admin/class-adc-admin-tab-feeds.php:289
 msgid "Feedul a fost creat."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:292
+#: includes/admin/class-adc-admin-tab-feeds.php:291
 msgid "Feed nou"
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:293
+#: includes/admin/class-adc-admin-tab-feeds.php:292
 msgid " · Actualizat: "
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:294
+#: includes/admin/class-adc-admin-tab-feeds.php:293
 msgid "Transformarea pentru „"
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:295
+#: includes/admin/class-adc-admin-tab-feeds.php:294
 msgid "Parametrul „"
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:296
+#: includes/admin/class-adc-admin-tab-feeds.php:295
 msgid "” este obligatoriu."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:297
+#: includes/admin/class-adc-admin-tab-feeds.php:296
 msgid "Tipul sursei pentru „"
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:298
+#: includes/admin/class-adc-admin-tab-feeds.php:297
 msgid "” nu este valid."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:299
+#: includes/admin/class-adc-admin-tab-feeds.php:298
 msgid "Alege sursa pentru „"
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:300
+#: includes/admin/class-adc-admin-tab-feeds.php:299
 msgid "Produse incluse"
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:301
+#: includes/admin/class-adc-admin-tab-feeds.php:300
 msgid "Nume feed"
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:302
+#: includes/admin/class-adc-admin-tab-feeds.php:301
 msgid "Toate produsele publicate"
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:303
+#: includes/admin/class-adc-admin-tab-feeds.php:302
 msgid "Doar anumite categorii"
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:304
+#: includes/admin/class-adc-admin-tab-feeds.php:303
 msgid "incaltaminte, accesorii"
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:305
+#: includes/admin/class-adc-admin-tab-feeds.php:304
 msgid "Omite produsele invalide"
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:306
+#: includes/admin/class-adc-admin-tab-feeds.php:305
 msgid "Serviciu de livrare"
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:307 includes/feeds/class-adc-feed-field-registry.php:665
+#: includes/admin/class-adc-admin-tab-feeds.php:306 includes/feeds/class-adc-feed-field-registry.php:665
 msgid "Etichete interne"
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:308
+#: includes/admin/class-adc-admin-tab-feeds.php:307
 msgid "vara, promo"
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:309
+#: includes/admin/class-adc-admin-tab-feeds.php:308
 msgid "Export CSV compatibil cu Excel"
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:310
+#: includes/admin/class-adc-admin-tab-feeds.php:309
 msgid "Valoarea sursei"
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:311
+#: includes/admin/class-adc-admin-tab-feeds.php:310
 msgid "— alege —"
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:312
+#: includes/admin/class-adc-admin-tab-feeds.php:311
 msgid "Argument"
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:313
+#: includes/admin/class-adc-admin-tab-feeds.php:312
 msgid "Obligatoriu"
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:314
+#: includes/admin/class-adc-admin-tab-feeds.php:313
 msgid "Parametru"
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:316
+#: includes/admin/class-adc-admin-tab-feeds.php:315
 msgid "Parametru nou"
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:317
+#: includes/admin/class-adc-admin-tab-feeds.php:316
 msgid "Parametri feed"
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:319
+#: includes/admin/class-adc-admin-tab-feeds.php:318
 msgid "Format"
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:320 includes/analytics/class-adc-analytics-csv.php:384 includes/feeds/class-adc-feed-field-registry.php:469 includes/feeds/class-adc-feed-field-registry.php:716 includes/feeds/class-adc-feed-field-registry.php:853
+#: includes/admin/class-adc-admin-tab-feeds.php:319 includes/admin/class-adc-admin-tab-feeds.php:373 includes/analytics/class-adc-analytics-csv.php:384 includes/feeds/class-adc-feed-field-registry.php:469 includes/feeds/class-adc-feed-field-registry.php:716 includes/feeds/class-adc-feed-field-registry.php:853
 msgid "Livrare"
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:321
+#: includes/admin/class-adc-admin-tab-feeds.php:320
 msgid "CSV compatibil Excel"
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:322 includes/class-adc-consent-admin.php:127 includes/class-adc-consent-admin.php:180 includes/class-adc-consent-admin.php:191 includes/class-adc-consent-admin.php:202 includes/class-adc-gdpr-compliance.php:364
+#: includes/admin/class-adc-admin-tab-feeds.php:321 includes/class-adc-consent-admin.php:127 includes/class-adc-consent-admin.php:180 includes/class-adc-consent-admin.php:191 includes/class-adc-consent-admin.php:202 includes/class-adc-gdpr-compliance.php:364
 msgid "Da"
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:323 includes/class-adc-consent-admin.php:127 includes/class-adc-consent-admin.php:179 includes/class-adc-consent-admin.php:190 includes/class-adc-consent-admin.php:201 includes/class-adc-gdpr-compliance.php:367
+#: includes/admin/class-adc-admin-tab-feeds.php:322 includes/class-adc-consent-admin.php:127 includes/class-adc-consent-admin.php:179 includes/class-adc-consent-admin.php:190 includes/class-adc-consent-admin.php:201 includes/class-adc-gdpr-compliance.php:367
 msgid "Nu"
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:325
+#: includes/admin/class-adc-admin-tab-feeds.php:324
 msgid " activi"
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:326
+#: includes/admin/class-adc-admin-tab-feeds.php:325
 msgid "Categorii mapate"
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:327
+#: includes/admin/class-adc-admin-tab-feeds.php:326
 msgid "Categorii: "
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:328
+#: includes/admin/class-adc-admin-tab-feeds.php:327
 msgid " · omit produsele invalide"
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:329
+#: includes/admin/class-adc-admin-tab-feeds.php:328
 msgid "Pentru categoria „%s”"
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:330 includes/feeds/class-adc-feed-rest.php:1759 includes/feeds/class-adc-feed-rest.php:1865
+#: includes/admin/class-adc-admin-tab-feeds.php:329 includes/feeds/class-adc-feed-rest.php:1831 includes/feeds/class-adc-feed-rest.php:1937
 msgid "Motorul de feeduri nu este disponibil."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:331
+#: includes/admin/class-adc-admin-tab-feeds.php:330
 msgid "Atribut WooCommerce"
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:332
+#: includes/admin/class-adc-admin-tab-feeds.php:331
 msgid "Taxonomie"
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:333
+#: includes/admin/class-adc-admin-tab-feeds.php:332
 msgid "Maparea categoriilor"
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:334
+#: includes/admin/class-adc-admin-tab-feeds.php:333
 msgid "Majuscule"
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:335
+#: includes/admin/class-adc-admin-tab-feeds.php:334
 msgid "Minuscule"
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:336
+#: includes/admin/class-adc-admin-tab-feeds.php:335
 msgid "Mapare valori"
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:338
+#: includes/admin/class-adc-admin-tab-feeds.php:337
 msgid "Ștergi feedul „%s”? Adresa publică nu va mai funcționa."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:339
+#: includes/admin/class-adc-admin-tab-feeds.php:338
 msgid "Selectare inteligentă (statistici)"
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:340
+#: includes/admin/class-adc-admin-tab-feeds.php:339
 msgid "Statisticile per produs sunt dezactivate. Selectarea inteligentă nu va "
 "afișa produse până la activarea statisticilor."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:341
+#: includes/admin/class-adc-admin-tab-feeds.php:340
 msgid "Deschide setările statisticilor"
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:342
+#: includes/admin/class-adc-admin-tab-feeds.php:341
 msgid "Reîmprospătare automată"
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:343
+#: includes/admin/class-adc-admin-tab-feeds.php:342
 msgid "Alege intervalul de reîmprospătare."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:344
+#: includes/admin/class-adc-admin-tab-feeds.php:343
 msgid "Regula inteligentă nu este validă."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:345
+#: includes/admin/class-adc-admin-tab-feeds.php:344
 msgid "Manual"
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:346
+#: includes/admin/class-adc-admin-tab-feeds.php:345
 msgid "La fiecare oră"
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:347
+#: includes/admin/class-adc-admin-tab-feeds.php:346
 msgid "Zilnic"
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:348
+#: includes/admin/class-adc-admin-tab-feeds.php:347
 msgid "Săptămânal"
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:349
+#: includes/admin/class-adc-admin-tab-feeds.php:348
 msgid "Achiziții"
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:350
+#: includes/admin/class-adc-admin-tab-feeds.php:349
 msgid "Vizualizări"
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:351
+#: includes/admin/class-adc-admin-tab-feeds.php:350
 msgid "Adăugări în coș"
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:352
+#: includes/admin/class-adc-admin-tab-feeds.php:351
 msgid "Începuturi de finalizare a comenzii"
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:353
+#: includes/admin/class-adc-admin-tab-feeds.php:352
 msgid "Regulă de selectare"
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:354 templates/admin/analytics-dashboard.php:976
+#: includes/admin/class-adc-admin-tab-feeds.php:353 templates/admin/analytics-dashboard.php:976
 msgid "Top produse"
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:355
+#: includes/admin/class-adc-admin-tab-feeds.php:354
 msgid "Prag minim al valorii"
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:356
+#: includes/admin/class-adc-admin-tab-feeds.php:355
 msgid "Conversie scăzută (maximum 2%)"
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:357
+#: includes/admin/class-adc-admin-tab-feeds.php:356
 msgid "Metrică"
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:358
+#: includes/admin/class-adc-admin-tab-feeds.php:357
 msgid "Perioadă"
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:359
+#: includes/admin/class-adc-admin-tab-feeds.php:358
 msgid "zile"
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:360
+#: includes/admin/class-adc-admin-tab-feeds.php:359
 msgid "Număr maxim de produse (1–500)"
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:361
+#: includes/admin/class-adc-admin-tab-feeds.php:360
 msgid "Valoare minimă"
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:362
+#: includes/admin/class-adc-admin-tab-feeds.php:361
 msgid "Cele mai vândute · 30 zile"
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:363
+#: includes/admin/class-adc-admin-tab-feeds.php:362
 msgid "Cele mai vizualizate · 14 zile"
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:364
+#: includes/admin/class-adc-admin-tab-feeds.php:363
 msgid "Conversie scăzută · 30 zile"
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:365
+#: includes/admin/class-adc-admin-tab-feeds.php:364
 msgid "Adăugate în coș · 30 zile"
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:366
+#: includes/admin/class-adc-admin-tab-feeds.php:365
 msgid "„Conversie scăzută” selectează produsele cu cel mult 2% achiziții raportate "
 "la vizualizări. Celulele de achiziții suprimate de prag sunt tratate ca "
 "zero; apartenența la feed poate dezvălui indirect această limită."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:367
+#: includes/admin/class-adc-admin-tab-feeds.php:366
 msgid "Reguli inteligente"
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:368
+#: includes/admin/class-adc-admin-tab-feeds.php:367
 msgid "Valoare statistică"
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:369
+#: includes/admin/class-adc-admin-tab-feeds.php:368
 msgid "Opțional: limitează produsele selectate la aceste categorii."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:370
+#: includes/admin/class-adc-admin-tab-feeds.php:369
 msgid "Feedul a fost salvat, dar reîmprospătarea recurentă nu a putut fi "
 "programată. Verifică Action Scheduler."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:371
+#: includes/admin/class-adc-admin-tab-feeds.php:370
 msgid "Procent maxim de conversie (0–100)"
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:372
+#: includes/admin/class-adc-admin-tab-feeds.php:371
 msgid "Smart: %s · %s · %s zile · reîmprospătare %s"
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:373
+#: includes/admin/class-adc-admin-tab-feeds.php:372
 msgid "categorii: %s"
 msgstr ""
 
 #: includes/admin/class-adc-admin-tab-feeds.php:374
-msgid "Taxonomia Google"
+msgid "Categorii Google"
 msgstr ""
 
 #: includes/admin/class-adc-admin-tab-feeds.php:375
-msgid "Importă fișierul oficial .txt al taxonomiei Google. Fișierul rămâne pe "
-"acest site; nu se trimite nimic către Google."
+msgid "Alege, pentru fiecare categorie din magazin, categoria Google potrivită. "
+"Subcategoriile nealese o preiau pe a părintelui."
 msgstr ""
 
 #: includes/admin/class-adc-admin-tab-feeds.php:376
-msgid "Fișier taxonomie (.txt)"
+msgid "%1$s mapate · %2$s moștenite · %3$s nemapate"
 msgstr ""
 
 #: includes/admin/class-adc-admin-tab-feeds.php:377
-msgid "Importă taxonomia"
+msgid "Categorie implicită (opțional)"
 msgstr ""
 
 #: includes/admin/class-adc-admin-tab-feeds.php:378
-msgid "Alege mai întâi un fișier .txt."
+msgid "Se folosește pentru produsele din categorii nemapate."
 msgstr ""
 
 #: includes/admin/class-adc-admin-tab-feeds.php:379
-msgid "Fișierul depășește 2 MB și nu poate fi importat."
+msgid "Caută în categoriile magazinului"
 msgstr ""
 
 #: includes/admin/class-adc-admin-tab-feeds.php:380
-msgid "Acest browser nu poate citi fișiere local. Folosește un browser actualizat."
+msgid "Doar nemapate"
 msgstr ""
 
 #: includes/admin/class-adc-admin-tab-feeds.php:381
-msgid "Taxonomia a fost importată: versiunea %s, %s categorii."
+msgid "Alege categoria Google…"
 msgstr ""
 
 #: includes/admin/class-adc-admin-tab-feeds.php:382
-msgid "Caută în taxonomie"
+msgid "Sugerat"
 msgstr ""
 
 #: includes/admin/class-adc-admin-tab-feeds.php:383
-msgid "Aplică selecția la"
+msgid "Acceptă"
 msgstr ""
 
 #: includes/admin/class-adc-admin-tab-feeds.php:384
-msgid "Alege %s"
+msgid "Acceptă toate sugestiile (%s)"
 msgstr ""
 
 #: includes/admin/class-adc-admin-tab-feeds.php:385
-msgid "Nu există nicio taxonomie importată. Importă fișierul oficial mai întâi."
+msgid "Preluat de la „%s”"
 msgstr ""
 
 #: includes/admin/class-adc-admin-tab-feeds.php:386
-msgid "Nicio categorie nu corespunde căutării."
+msgid "Nemapat: se folosește categoria implicită"
 msgstr ""
 
 #: includes/admin/class-adc-admin-tab-feeds.php:387
-msgid "Selectat: %s — %s"
+msgid "Nemapat: produsele vor fi trimise fără categorie Google"
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:388 includes/admin/class-adc-admin-tab-logs.php:714
-msgid "Se caută…"
+#: includes/admin/class-adc-admin-tab-feeds.php:388
+msgid "Golește"
 msgstr ""
 
 #: includes/admin/class-adc-admin-tab-feeds.php:389
-msgid "Rezultate taxonomie"
+msgid "%s rezultate"
 msgstr ""
 
 #: includes/admin/class-adc-admin-tab-feeds.php:390
+msgid "Nicio categorie Google nu se potrivește."
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-feeds.php:391
+msgid "Lista categoriilor Google nu a putut fi încărcată. Reîncarcă pagina."
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-feeds.php:392
+msgid "Valoare veche: „%s”. Alege o categorie din listă pentru a o înlocui."
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-feeds.php:394
+msgid "Parametri: valori implicite"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-feeds.php:395
+msgid "Parametri: %s modificați"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-feeds.php:396
+msgid "Revino la valorile implicite"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-feeds.php:397
+msgid "Parametrii feedului revin la valorile implicite. Continui?"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-feeds.php:398
+msgid "%s produse"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-feeds.php:399 includes/feeds/class-adc-feed-rest.php:414
+msgid "Magazinul are peste 5000 de categorii; sunt afișate primele 5000."
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-feeds.php:400
+msgid "Caută în categoriile Google"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-feeds.php:401
+msgid "Se încarcă categoriile Google…"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-feeds.php:402
+msgid "Categorie în magazin"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-feeds.php:403 includes/feeds/class-adc-feed-field-registry.php:264 includes/feeds/class-adc-feed-field-registry.php:593 includes/feeds/class-adc-feed-field-registry.php:807
+msgid "Categorie Google"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-feeds.php:405
+msgid "Produse variabile"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-feeds.php:406
+msgid "Include doar produsul principal (fără variabile)"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-feeds.php:407
+msgid "Prețul din variații"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-feeds.php:408
+msgid "Cel mai mic"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-feeds.php:409
+msgid "Cel mai mare"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-feeds.php:410
+msgid "Feedul conține un singur rând pentru fiecare produs variabil, fără mărimi "
+"sau culori. Prețul este cel mai mic sau cel mai mare dintre variații, după "
+"alegerea ta."
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-feeds.php:411
+msgid "Toate variațiile"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-feeds.php:412
+msgid "Doar produsul principal, la prețul cel mai mic"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-feeds.php:413
+msgid "Doar produsul principal, la prețul cel mai mare"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-feeds.php:414
 msgid "în curând"
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:399
+#: includes/admin/class-adc-admin-tab-feeds.php:423
 msgid "Feedurile trimit catalogul de produse către Google, Meta, TikTok, OLX sau "
 "către un format personalizat. Sunt disponibile feedurile pentru Google "
 "Shopping, Meta și TikTok; OLX și formatul personalizat urmează."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:416
+#: includes/admin/class-adc-admin-tab-feeds.php:442
 msgid "Se încarcă feedurile…"
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:417
+#: includes/admin/class-adc-admin-tab-feeds.php:443
 msgid "Activează JavaScript pentru a gestiona feedurile."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:456 includes/analytics/class-adc-analytics-csv.php:569 includes/feeds/class-adc-feed-field-registry.php:159 includes/feeds/class-adc-feed-field-registry.php:543 includes/feeds/class-adc-feed-params.php:37
+#: includes/admin/class-adc-admin-tab-feeds.php:469 includes/analytics/class-adc-analytics-csv.php:569 includes/feeds/class-adc-feed-field-registry.php:159 includes/feeds/class-adc-feed-field-registry.php:543 includes/feeds/class-adc-feed-params.php:37
 msgid "ID produs"
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:459 includes/feeds/class-adc-feed-params.php:24
+#: includes/admin/class-adc-admin-tab-feeds.php:472 includes/feeds/class-adc-feed-params.php:24
 msgid "Descriere scurtă"
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:461 includes/feeds/class-adc-feed-params.php:26
+#: includes/admin/class-adc-admin-tab-feeds.php:474 includes/feeds/class-adc-feed-params.php:26
 msgid "Adresă produs"
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:462 includes/feeds/class-adc-feed-field-registry.php:186 includes/feeds/class-adc-feed-field-registry.php:580 includes/feeds/class-adc-feed-field-registry.php:799 includes/feeds/class-adc-feed-params.php:30
+#: includes/admin/class-adc-admin-tab-feeds.php:475 includes/feeds/class-adc-feed-field-registry.php:186 includes/feeds/class-adc-feed-field-registry.php:580 includes/feeds/class-adc-feed-field-registry.php:799 includes/feeds/class-adc-feed-params.php:30
 msgid "Imagine principală"
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:463 includes/feeds/class-adc-feed-params.php:31
+#: includes/admin/class-adc-admin-tab-feeds.php:476 includes/feeds/class-adc-feed-params.php:31
 msgid "Galerie"
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:464 includes/feeds/class-adc-feed-params.php:27
+#: includes/admin/class-adc-admin-tab-feeds.php:477 includes/feeds/class-adc-feed-params.php:27
 msgid "Preț normal"
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:465 includes/feeds/class-adc-feed-field-registry.php:229 includes/feeds/class-adc-feed-field-registry.php:644 includes/feeds/class-adc-feed-field-registry.php:846 includes/feeds/class-adc-feed-params.php:28
+#: includes/admin/class-adc-admin-tab-feeds.php:478 includes/feeds/class-adc-feed-field-registry.php:229 includes/feeds/class-adc-feed-field-registry.php:644 includes/feeds/class-adc-feed-field-registry.php:846 includes/feeds/class-adc-feed-params.php:28
 msgid "Preț redus"
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:466 includes/feeds/class-adc-feed-params.php:33
+#: includes/admin/class-adc-admin-tab-feeds.php:479 includes/feeds/class-adc-feed-params.php:33
 msgid "Stare stoc"
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:467 includes/feeds/class-adc-feed-params.php:34
+#: includes/admin/class-adc-admin-tab-feeds.php:480 includes/feeds/class-adc-feed-params.php:34
 msgid "Cantitate în stoc"
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:468 includes/feeds/class-adc-feed-params.php:35
+#: includes/admin/class-adc-admin-tab-feeds.php:481 includes/feeds/class-adc-feed-params.php:35
 msgid "Greutate"
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:546
+#: includes/admin/class-adc-admin-tab-feeds.php:559
 msgid "Progresul rulării nu a putut fi salvat, deci rularea s-a oprit. Reîncearcă "
 "regenerarea."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:547
+#: includes/admin/class-adc-admin-tab-feeds.php:560
 msgid "Statisticile per produs sunt dezactivate; activează-le pentru a folosi "
 "selectarea inteligentă."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:548
+#: includes/admin/class-adc-admin-tab-feeds.php:561
 msgid "Statistica produselor nu este disponibilă în acest moment."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:549
+#: includes/admin/class-adc-admin-tab-feeds.php:562
 msgid "Nu există suficiente date agregate pentru această regulă."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:550
+#: includes/admin/class-adc-admin-tab-feeds.php:563
 msgid "Rezultatele sunt limitate la maximum 500 de produse de API-ul "
 "statisticilor."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:551
+#: includes/admin/class-adc-admin-tab-feeds.php:564
 msgid "Regula de selectare inteligentă nu este validă."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:552
+#: includes/admin/class-adc-admin-tab-feeds.php:565
 msgid "Selectarea inteligentă a ajuns la limita de 2.000 de variații exportate."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:553
+#: includes/admin/class-adc-admin-tab-feeds.php:566
 msgid "Regula inteligentă nu a găsit produse eligibile; feedul gol nu a fost "
 "publicat."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:554
+#: includes/admin/class-adc-admin-tab-feeds.php:567
 msgid "Nu există produse valide pentru publicarea feedului."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:555
+#: includes/admin/class-adc-admin-tab-feeds.php:568
 msgid "%d produse omise: nu respectă cerințele destinației."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:556
+#: includes/admin/class-adc-admin-tab-feeds.php:569
 msgid "ID-ul feedului nu este valid."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:557
+#: includes/admin/class-adc-admin-tab-feeds.php:570
 msgid "Feedul nu a fost găsit."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:558
+#: includes/admin/class-adc-admin-tab-feeds.php:571
 msgid "Feedul este dezactivat."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:559
+#: includes/admin/class-adc-admin-tab-feeds.php:572
 msgid "Profilul feedului nu este acceptat."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:560
+#: includes/admin/class-adc-admin-tab-feeds.php:573
 msgid "Feedul este deja în curs de generare."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:561
+#: includes/admin/class-adc-admin-tab-feeds.php:574
 msgid "Nu s-a putut programa o nouă încercare pentru feedul ocupat."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:562
+#: includes/admin/class-adc-admin-tab-feeds.php:575
 msgid "Numărul de încercări pentru feedul ocupat a fost epuizat."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:563
+#: includes/admin/class-adc-admin-tab-feeds.php:576
 msgid "Nu s-a putut programa regenerarea după o modificare."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:564
+#: includes/admin/class-adc-admin-tab-feeds.php:577
 msgid "Numărul de încercări pentru regenerare a fost epuizat."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:565
+#: includes/admin/class-adc-admin-tab-feeds.php:578
 msgid "Indexul produselor din feed nu a putut fi construit."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:566
+#: includes/admin/class-adc-admin-tab-feeds.php:579
 msgid "Generarea feedului a eșuat dintr-un motiv neidentificat."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:567
+#: includes/admin/class-adc-admin-tab-feeds.php:580
 msgid "ID-ul de urmărire nu este compatibil cu formatul feedului."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:568
+#: includes/admin/class-adc-admin-tab-feeds.php:581
 msgid "Același ID de produs apare de mai multe ori."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:569
+#: includes/admin/class-adc-admin-tab-feeds.php:582
 msgid "Validatorul Google nu este disponibil pe acest site."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:570
+#: includes/admin/class-adc-admin-tab-feeds.php:583
 msgid "Validarea Google nu a putut fi finalizată."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:572
+#: includes/admin/class-adc-admin-tab-feeds.php:585
 msgid "Pentru România este necesară configurarea livrării."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:573
+#: includes/admin/class-adc-admin-tab-feeds.php:586
 msgid "Lipsește țara de livrare."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:574
+#: includes/admin/class-adc-admin-tab-feeds.php:587
 msgid "Țara de livrare nu este validă."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:575
+#: includes/admin/class-adc-admin-tab-feeds.php:588
 msgid "Prețul de livrare nu este valid."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:576
+#: includes/admin/class-adc-admin-tab-feeds.php:589
 msgid "Lipsește certificarea obligatorie a produsului."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:577
+#: includes/admin/class-adc-admin-tab-feeds.php:590
 msgid "Certificarea produsului este incompletă."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:578
+#: includes/admin/class-adc-admin-tab-feeds.php:591
 msgid "Lipsește prețul pe unitate, obligatoriu pentru această categorie."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:579
+#: includes/admin/class-adc-admin-tab-feeds.php:592
 msgid "Prețul pe unitate este incomplet."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:581
+#: includes/admin/class-adc-admin-tab-feeds.php:594
 msgid "Lipsește ID-ul produsului."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:582
+#: includes/admin/class-adc-admin-tab-feeds.php:595
 msgid "ID-ul produsului este prea lung."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:583
+#: includes/admin/class-adc-admin-tab-feeds.php:596
 msgid "ID-ul grupului de variante este prea lung."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:584
+#: includes/admin/class-adc-admin-tab-feeds.php:597
 msgid "Lipsește titlul produsului."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:585
+#: includes/admin/class-adc-admin-tab-feeds.php:598
 msgid "Titlul produsului este prea lung."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:586
+#: includes/admin/class-adc-admin-tab-feeds.php:599
 msgid "Titlul conține HTML sau text formatat."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:587
+#: includes/admin/class-adc-admin-tab-feeds.php:600
 msgid "Lipsește descrierea produsului."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:588
+#: includes/admin/class-adc-admin-tab-feeds.php:601
 msgid "Descrierea produsului este prea lungă."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:589
+#: includes/admin/class-adc-admin-tab-feeds.php:602
 msgid "Descrierea conține HTML sau text formatat."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:590
+#: includes/admin/class-adc-admin-tab-feeds.php:603
 msgid "Lipsește adresa produsului."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:591
+#: includes/admin/class-adc-admin-tab-feeds.php:604
 msgid "Adresa produsului nu este validă."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:592
+#: includes/admin/class-adc-admin-tab-feeds.php:605
 msgid "Se recomandă o adresă HTTPS pentru produs."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:593
+#: includes/admin/class-adc-admin-tab-feeds.php:606
 msgid "Lipsește imaginea principală."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:594
+#: includes/admin/class-adc-admin-tab-feeds.php:607
 msgid "Adresa imaginii principale nu este validă."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:595
+#: includes/admin/class-adc-admin-tab-feeds.php:608
 msgid "Imaginea principală este prea mică."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:596
+#: includes/admin/class-adc-admin-tab-feeds.php:609
 msgid "Imaginea este sub dimensiunea minimă care va fi cerută."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:597
+#: includes/admin/class-adc-admin-tab-feeds.php:610
 msgid "Imaginile suplimentare nu sunt valide."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:598
+#: includes/admin/class-adc-admin-tab-feeds.php:611
 msgid "Sunt prea multe imagini suplimentare."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:599
+#: includes/admin/class-adc-admin-tab-feeds.php:612
 msgid "O imagine suplimentară nu este validă."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:600
+#: includes/admin/class-adc-admin-tab-feeds.php:613
 msgid "Adresa unei imagini suplimentare este prea lungă."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:601
+#: includes/admin/class-adc-admin-tab-feeds.php:614
 msgid "Lipsește prețul produsului."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:602
+#: includes/admin/class-adc-admin-tab-feeds.php:615
 msgid "Prețul produsului nu este valid."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:603
+#: includes/admin/class-adc-admin-tab-feeds.php:616
 msgid "Prețul promoțional nu este valid."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:604
+#: includes/admin/class-adc-admin-tab-feeds.php:617
 msgid "Prețul promoțional este mai mare decât prețul normal."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:605
+#: includes/admin/class-adc-admin-tab-feeds.php:618
 msgid "Prețul promoțional este egal cu prețul normal."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:606 includes/tracking/class-adc-custom-event-rule.php:255
+#: includes/admin/class-adc-admin-tab-feeds.php:619 includes/tracking/class-adc-custom-event-rule.php:255
 msgid "Moneda nu este validă."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:607
+#: includes/admin/class-adc-admin-tab-feeds.php:620
 msgid "Lipsește disponibilitatea produsului."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:608
+#: includes/admin/class-adc-admin-tab-feeds.php:621
 msgid "Disponibilitatea produsului nu este validă."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:609
+#: includes/admin/class-adc-admin-tab-feeds.php:622
 msgid "Pentru precomandă este necesară data de disponibilitate."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:610
+#: includes/admin/class-adc-admin-tab-feeds.php:623
 msgid "Data de disponibilitate nu este validă."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:611 includes/feeds/class-adc-feed-rest.php:1037 includes/feeds/class-adc-feed-rest.php:1072 includes/feeds/class-adc-feed-rest.php:1282
+#: includes/admin/class-adc-admin-tab-feeds.php:624 includes/feeds/class-adc-feed-rest.php:1072 includes/feeds/class-adc-feed-rest.php:1107 includes/feeds/class-adc-feed-rest.php:1354
 msgid "Condiția produsului nu este validă."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:612
+#: includes/admin/class-adc-admin-tab-feeds.php:625
 msgid "Valoarea identificatorilor nu este validă."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:613
+#: includes/admin/class-adc-admin-tab-feeds.php:626
 msgid "Lipsește GTIN-ul sau identificatorul produsului."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:614
+#: includes/admin/class-adc-admin-tab-feeds.php:627
 msgid "Lipsește marca produsului."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:615
+#: includes/admin/class-adc-admin-tab-feeds.php:628
 msgid "Marca produsului este prea lungă."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:616
+#: includes/admin/class-adc-admin-tab-feeds.php:629
 msgid "Codul MPN este prea lung."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:617
+#: includes/admin/class-adc-admin-tab-feeds.php:630
 msgid "Codul MPN conține caractere care nu sunt alfanumerice."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:618
+#: includes/admin/class-adc-admin-tab-feeds.php:631
 msgid "GTIN-ul este prea lung."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:619 includes/feeds/class-adc-feed-validator-google.php:797
+#: includes/admin/class-adc-admin-tab-feeds.php:632 includes/feeds/class-adc-feed-validator-google.php:797
 msgid "GTIN-ul trebuie să conțină doar cifre."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:620 includes/admin/class-adc-admin-tab-feeds.php:669
+#: includes/admin/class-adc-admin-tab-feeds.php:633 includes/admin/class-adc-admin-tab-feeds.php:682
 msgid "GTIN-ul are o lungime nevalidă."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:621
+#: includes/admin/class-adc-admin-tab-feeds.php:634
 msgid "GTIN-ul are cifra de control greșită."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:622
+#: includes/admin/class-adc-admin-tab-feeds.php:635
 msgid "Lipsește categoria de produs Google."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:623
+#: includes/admin/class-adc-admin-tab-feeds.php:636
 msgid "Categoria de produs Google nu are formatul corect."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:624
+#: includes/admin/class-adc-admin-tab-feeds.php:637
 msgid "Tipul de produs este prea lung."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:625
+#: includes/admin/class-adc-admin-tab-feeds.php:638
 msgid "Tipul de produs nu are formatul corect."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:626
+#: includes/admin/class-adc-admin-tab-feeds.php:639
 msgid "Configurația livrării nu este validă."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:627
+#: includes/admin/class-adc-admin-tab-feeds.php:640
 msgid "Livrarea este obligatorie pentru acest produs."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:628
+#: includes/admin/class-adc-admin-tab-feeds.php:641
 msgid "Lipsește țara pentru livrare."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:629
+#: includes/admin/class-adc-admin-tab-feeds.php:642
 msgid "Lipsește prețul de livrare."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:630
+#: includes/admin/class-adc-admin-tab-feeds.php:643
 msgid "Prețul de livrare este în afara intervalului acceptat."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:631
+#: includes/admin/class-adc-admin-tab-feeds.php:644
 msgid "Etichetele personalizate nu sunt valide."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:632
+#: includes/admin/class-adc-admin-tab-feeds.php:645
 msgid "Sunt prea multe etichete personalizate."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:633
+#: includes/admin/class-adc-admin-tab-feeds.php:646
 msgid "O etichetă personalizată nu este validă."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:634
+#: includes/admin/class-adc-admin-tab-feeds.php:647
 msgid "O etichetă personalizată este prea lungă."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:635
+#: includes/admin/class-adc-admin-tab-feeds.php:648
 msgid "Greutatea nu este validă."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:637
+#: includes/admin/class-adc-admin-tab-feeds.php:650
 msgid "Valoarea unui parametru nu are tipul așteptat pentru câmpul său; verifică "
 "sursa sau transformarea."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:638
+#: includes/admin/class-adc-admin-tab-feeds.php:651
 msgid "Un element al feedului nu este valid; verifică setările."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:639
+#: includes/admin/class-adc-admin-tab-feeds.php:652
 msgid "Registrul câmpurilor feedului nu este disponibil."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:640
+#: includes/admin/class-adc-admin-tab-feeds.php:653
 msgid "Starea „activ” a unui parametru nu este validă."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:641 includes/feeds/class-adc-feed-rest.php:1570
+#: includes/admin/class-adc-admin-tab-feeds.php:654 includes/feeds/class-adc-feed-rest.php:1642
 msgid "Același parametru apare de două ori."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:642
+#: includes/admin/class-adc-admin-tab-feeds.php:655
 msgid "Parametrul nu este acceptat pentru această destinație."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:643
+#: includes/admin/class-adc-admin-tab-feeds.php:656
 msgid "Lipsește un parametru obligatoriu."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:644
+#: includes/admin/class-adc-admin-tab-feeds.php:657
 msgid "Un rând de parametri nu este valid."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:645
+#: includes/admin/class-adc-admin-tab-feeds.php:658
 msgid "Sursa unui parametru nu este validă."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:646
+#: includes/admin/class-adc-admin-tab-feeds.php:659
 msgid "O transformare nu este validă."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:647
+#: includes/admin/class-adc-admin-tab-feeds.php:660
 msgid "Transformările unui parametru nu sunt valide."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:648
+#: includes/admin/class-adc-admin-tab-feeds.php:661
 msgid "Destinația nu este acceptată."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:649
+#: includes/admin/class-adc-admin-tab-feeds.php:662
 msgid "Parametrii feedului nu sunt valizi; previzualizarea nu a fost generată."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:650
+#: includes/admin/class-adc-admin-tab-feeds.php:663
 msgid "Eligibilitatea TikTok pe piața ta trebuie confirmată înainte de publicare."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:651
+#: includes/admin/class-adc-admin-tab-feeds.php:664
 msgid "Limita de dimensiune a fișierului Meta nu a putut fi verificată; verifică "
 "manual înainte de publicare."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:652
+#: includes/admin/class-adc-admin-tab-feeds.php:665
 msgid "ID-ul produsului nu este compatibil cu formatul canalului."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:653
+#: includes/admin/class-adc-admin-tab-feeds.php:666
 msgid "Fișierul generat nu este valid."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:655
+#: includes/admin/class-adc-admin-tab-feeds.php:668
 msgid "O imagine suplimentară nu are un format acceptat (JPG sau PNG)."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:656
+#: includes/admin/class-adc-admin-tab-feeds.php:669
 msgid "Lipsesc imaginile suplimentare, cerute de canal."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:657
+#: includes/admin/class-adc-admin-tab-feeds.php:670
 msgid "Grupa de vârstă nu are o valoare acceptată."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:658
+#: includes/admin/class-adc-admin-tab-feeds.php:671
 msgid "Disponibilitatea trebuie mapată la o valoare acceptată de canal."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:659
+#: includes/admin/class-adc-admin-tab-feeds.php:672
 msgid "Lipsește categoria produsului."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:660
+#: includes/admin/class-adc-admin-tab-feeds.php:673
 msgid "Culoarea este prea lungă pentru acest canal."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:661
+#: includes/admin/class-adc-admin-tab-feeds.php:674
 msgid "Lipsește condiția produsului."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:662
+#: includes/admin/class-adc-admin-tab-feeds.php:675
 msgid "Lipsește moneda prețului."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:663
+#: includes/admin/class-adc-admin-tab-feeds.php:676
 msgid "Descrierea este scrisă în întregime cu majuscule."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:664
+#: includes/admin/class-adc-admin-tab-feeds.php:677
 msgid "Descrierea conține HTML; canalul acceptă doar text simplu."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:665
+#: includes/admin/class-adc-admin-tab-feeds.php:678
 msgid "Descrierea conține linkuri, nepermise pentru acest canal."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:666
+#: includes/admin/class-adc-admin-tab-feeds.php:679
 msgid "Genul nu are o valoare acceptată."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:667
+#: includes/admin/class-adc-admin-tab-feeds.php:680
 msgid "Categoria Google are prea multe niveluri (maximum 3 acceptate)."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:668
+#: includes/admin/class-adc-admin-tab-feeds.php:681
 msgid "GTIN-ul nu are un format acceptat."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:670
+#: includes/admin/class-adc-admin-tab-feeds.php:683
 msgid "Imaginea principală nu are un format acceptat (JPG sau PNG)."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:671
+#: includes/admin/class-adc-admin-tab-feeds.php:684
 msgid "Imaginea este găzduită pe un serviciu nepermis de canal."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:672
+#: includes/admin/class-adc-admin-tab-feeds.php:685
 msgid "O etichetă internă nu este validă."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:673
+#: includes/admin/class-adc-admin-tab-feeds.php:686
 msgid "Etichetele interne trebuie scrise cu litere mici."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:674
+#: includes/admin/class-adc-admin-tab-feeds.php:687
 msgid "Eticheta internă conține un separator nepermis."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:675
+#: includes/admin/class-adc-admin-tab-feeds.php:688
 msgid "O etichetă internă depășește lungimea maximă."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:676
+#: includes/admin/class-adc-admin-tab-feeds.php:689
 msgid "Lista de etichete interne nu este validă."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:677
+#: includes/admin/class-adc-admin-tab-feeds.php:690
 msgid "Sunt prea multe etichete interne pentru un produs."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:678
+#: includes/admin/class-adc-admin-tab-feeds.php:691
 msgid "Adresa produsului nu aparține domeniului magazinului."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:679
+#: includes/admin/class-adc-admin-tab-feeds.php:692
 msgid "Materialul este prea lung pentru acest canal."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:680
+#: includes/admin/class-adc-admin-tab-feeds.php:693
 msgid "Modelul este prea lung pentru acest canal."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:681
+#: includes/admin/class-adc-admin-tab-feeds.php:694
 msgid "Prețul nu are formatul cerut (număr cu punct zecimal)."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:682
+#: includes/admin/class-adc-admin-tab-feeds.php:695
 msgid "Tipul de produs are prea multe niveluri (maximum 3 acceptate)."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:683
+#: includes/admin/class-adc-admin-tab-feeds.php:696
 msgid "Perioada de reducere nu este validă."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:684
+#: includes/admin/class-adc-admin-tab-feeds.php:697
 msgid "Lipsește perioada de valabilitate a reducerii."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:685
+#: includes/admin/class-adc-admin-tab-feeds.php:698
 msgid "Prețul redus trebuie să fie mai mic decât prețul normal."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:686
+#: includes/admin/class-adc-admin-tab-feeds.php:699
 msgid "Greutatea de livrare nu are un format acceptat (ex. 0.3 lb)."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:687
+#: includes/admin/class-adc-admin-tab-feeds.php:700
 msgid "Zona de livrare este incompletă."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:688
+#: includes/admin/class-adc-admin-tab-feeds.php:701
 msgid "Zona de livrare nu este validă."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:689
+#: includes/admin/class-adc-admin-tab-feeds.php:702
 msgid "Mărimea este prea lungă pentru acest canal."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:690
+#: includes/admin/class-adc-admin-tab-feeds.php:703
 msgid "ID-ul SKU conține caractere nevalide."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:691
+#: includes/admin/class-adc-admin-tab-feeds.php:704
 msgid "Lipsește ID-ul SKU al produsului."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:692
+#: includes/admin/class-adc-admin-tab-feeds.php:705
 msgid "Starea produsului nu are o valoare acceptată."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:693
+#: includes/admin/class-adc-admin-tab-feeds.php:706
 msgid "Taxa nu are o valoare validă."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:694
+#: includes/admin/class-adc-admin-tab-feeds.php:707
 msgid "Titlul depășește lungimea recomandată."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:695
+#: includes/admin/class-adc-admin-tab-feeds.php:708
 msgid "Titlul conține emoji, nepermise pentru acest canal."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:696
+#: includes/admin/class-adc-admin-tab-feeds.php:709
 msgid "Titlul conține text promoțional, nepermis pentru acest canal."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:697
+#: includes/admin/class-adc-admin-tab-feeds.php:710
 msgid "Adresa videoclipului nu este validă."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:698
+#: includes/admin/class-adc-admin-tab-feeds.php:711
 msgid "Adresa videoclipului nu este acceptată de platformă."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:699
+#: includes/admin/class-adc-admin-tab-feeds.php:712
 msgid "Lipsește unitatea de măsură pentru greutate."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:722
+#: includes/admin/class-adc-admin-tab-feeds.php:735
 msgid "Cerințe Catalog lipsă: %s."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-feeds.php:723
+#: includes/admin/class-adc-admin-tab-feeds.php:736
 msgid "Vezi detaliile în Jurnale."
 msgstr ""
 
@@ -4709,6 +4794,10 @@ msgstr ""
 
 #: includes/admin/class-adc-admin-tab-logs.php:713
 msgid "Se trimite…"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-logs.php:714
+msgid "Se caută…"
 msgstr ""
 
 #: includes/admin/class-adc-admin-tab-logs.php:715
@@ -7775,10 +7864,6 @@ msgstr ""
 msgid "Leasing"
 msgstr ""
 
-#: includes/feeds/class-adc-feed-field-registry.php:264 includes/feeds/class-adc-feed-field-registry.php:593 includes/feeds/class-adc-feed-field-registry.php:807
-msgid "Categorie Google"
-msgstr ""
-
 #: includes/feeds/class-adc-feed-field-registry.php:265
 msgid "ID numeric sau cale din taxonomia Google; recomandat pentru aprobare."
 msgstr ""
@@ -8724,176 +8809,176 @@ msgstr ""
 msgid "Marcă"
 msgstr ""
 
-#: includes/feeds/class-adc-feed-rest.php:291
+#: includes/feeds/class-adc-feed-rest.php:298
 msgid "Nu ai permisiunea necesară pentru feeduri."
 msgstr ""
 
-#: includes/feeds/class-adc-feed-rest.php:379
-msgid "Fișierul taxonomiei nu este valid."
-msgstr ""
-
-#: includes/feeds/class-adc-feed-rest.php:383
-msgid "Taxonomia nu a putut fi validată."
-msgstr ""
-
-#: includes/feeds/class-adc-feed-rest.php:408
+#: includes/feeds/class-adc-feed-rest.php:430
 msgid "Termenul de căutare nu este valid."
 msgstr ""
 
-#: includes/feeds/class-adc-feed-rest.php:413
+#: includes/feeds/class-adc-feed-rest.php:435
 msgid "Limita rezultatelor nu este validă."
 msgstr ""
 
-#: includes/feeds/class-adc-feed-rest.php:433 includes/feeds/class-adc-feed-rest.php:477 includes/feeds/class-adc-feed-rest.php:754
+#: includes/feeds/class-adc-feed-rest.php:455 includes/feeds/class-adc-feed-rest.php:499 includes/feeds/class-adc-feed-rest.php:777
 msgid "Destinația feedului nu este validă."
 msgstr ""
 
-#: includes/feeds/class-adc-feed-rest.php:486 includes/feeds/class-adc-feed-rest.php:775
+#: includes/feeds/class-adc-feed-rest.php:508 includes/feeds/class-adc-feed-rest.php:798
 msgid "Formatul nu este disponibil pentru această destinație."
 msgstr ""
 
-#: includes/feeds/class-adc-feed-rest.php:507
+#: includes/feeds/class-adc-feed-rest.php:529
 msgid "Previzualizarea poate afișa între 1 și 10 produse."
 msgstr ""
 
-#: includes/feeds/class-adc-feed-rest.php:510
+#: includes/feeds/class-adc-feed-rest.php:532
 msgid "Ai făcut prea multe previzualizări. Așteaptă un minut și încearcă din nou."
 msgstr ""
 
-#: includes/feeds/class-adc-feed-rest.php:556
+#: includes/feeds/class-adc-feed-rest.php:578
 msgid "Feedul nu a putut fi creat. Încearcă din nou."
 msgstr ""
 
-#: includes/feeds/class-adc-feed-rest.php:626
+#: includes/feeds/class-adc-feed-rest.php:649
 msgid "Nu ai trimis nicio modificare."
 msgstr ""
 
-#: includes/feeds/class-adc-feed-rest.php:693
+#: includes/feeds/class-adc-feed-rest.php:716
 msgid "Regenerarea nu a putut fi pusă în coadă."
 msgstr ""
 
-#: includes/feeds/class-adc-feed-rest.php:760 includes/feeds/class-adc-feed-rest.php:1764
+#: includes/feeds/class-adc-feed-rest.php:783 includes/feeds/class-adc-feed-rest.php:1836
 msgid "Această destinație va fi disponibilă în curând."
 msgstr ""
 
-#: includes/feeds/class-adc-feed-rest.php:767
+#: includes/feeds/class-adc-feed-rest.php:790
 msgid "Tipul feedului nu este valid."
 msgstr ""
 
-#: includes/feeds/class-adc-feed-rest.php:829
+#: includes/feeds/class-adc-feed-rest.php:852
 msgid "Starea feedului nu este validă."
 msgstr ""
 
-#: includes/feeds/class-adc-feed-rest.php:1104 includes/feeds/class-adc-feed-rest.php:1110
+#: includes/feeds/class-adc-feed-rest.php:1146 includes/feeds/class-adc-feed-rest.php:1156
 msgid "Maparea categoriilor nu este validă."
 msgstr ""
 
-#: includes/feeds/class-adc-feed-rest.php:1128
+#: includes/feeds/class-adc-feed-rest.php:1149
+msgid "Poți mapa cel mult 2500 de categorii."
+msgstr ""
+
+#: includes/feeds/class-adc-feed-rest.php:1192
+msgid "Categoria Google „%s” nu există în taxonomia inclusă (versiunea %s)."
+msgstr ""
+
+#: includes/feeds/class-adc-feed-rest.php:1200
 msgid "Categoria trebuie să fie text."
 msgstr ""
 
-#: includes/feeds/class-adc-feed-rest.php:1134
+#: includes/feeds/class-adc-feed-rest.php:1206
 msgid "Categoria poate avea cel mult 750 de caractere."
 msgstr ""
 
-#: includes/feeds/class-adc-feed-rest.php:1144
+#: includes/feeds/class-adc-feed-rest.php:1216
 msgid "Marca implicită este obligatorie."
 msgstr ""
 
-#: includes/feeds/class-adc-feed-rest.php:1150
+#: includes/feeds/class-adc-feed-rest.php:1222
 msgid "Marca trebuie să aibă între 1 și 100 de caractere."
 msgstr ""
 
-#: includes/feeds/class-adc-feed-rest.php:1166
+#: includes/feeds/class-adc-feed-rest.php:1238
 msgid "Etichetele interne trebuie să fie o listă de cel mult 5 valori."
 msgstr ""
 
-#: includes/feeds/class-adc-feed-rest.php:1177
+#: includes/feeds/class-adc-feed-rest.php:1249
 msgid "Eticheta internă nu este validă: 1 până la 110 de caractere, litere, cifre, "
 "spații sau # _ : -."
 msgstr ""
 
-#: includes/feeds/class-adc-feed-rest.php:1267
+#: includes/feeds/class-adc-feed-rest.php:1339
 msgid "Codul țării de livrare nu este valid (ex. RO)."
 msgstr ""
 
-#: includes/feeds/class-adc-feed-rest.php:1272
+#: includes/feeds/class-adc-feed-rest.php:1344
 msgid "Prețul de livrare nu este valid (ex. 15.00)."
 msgstr ""
 
-#: includes/feeds/class-adc-feed-rest.php:1277
+#: includes/feeds/class-adc-feed-rest.php:1349
 msgid "Serviciul de livrare nu este valid."
 msgstr ""
 
-#: includes/feeds/class-adc-feed-rest.php:1329
+#: includes/feeds/class-adc-feed-rest.php:1401
 msgid "Numele feedului este obligatoriu."
 msgstr ""
 
-#: includes/feeds/class-adc-feed-rest.php:1512
+#: includes/feeds/class-adc-feed-rest.php:1584
 msgid "Parametrii feedului nu sunt valizi."
 msgstr ""
 
-#: includes/feeds/class-adc-feed-rest.php:1559
+#: includes/feeds/class-adc-feed-rest.php:1631
 msgid "Lista de parametri nu este validă."
 msgstr ""
 
-#: includes/feeds/class-adc-feed-rest.php:1583
+#: includes/feeds/class-adc-feed-rest.php:1655
 msgid "Un parametru nu are o structură validă."
 msgstr ""
 
-#: includes/feeds/class-adc-feed-rest.php:1588
+#: includes/feeds/class-adc-feed-rest.php:1660
 msgid "Numele parametrului nu este valid."
 msgstr ""
 
-#: includes/feeds/class-adc-feed-rest.php:1598
+#: includes/feeds/class-adc-feed-rest.php:1670
 msgid "Transformările parametrului nu sunt valide."
 msgstr ""
 
-#: includes/feeds/class-adc-feed-rest.php:1611
+#: includes/feeds/class-adc-feed-rest.php:1683
 msgid "Un parametru nu are o stare validă."
 msgstr ""
 
-#: includes/feeds/class-adc-feed-rest.php:1621
+#: includes/feeds/class-adc-feed-rest.php:1693
 msgid "Sursa parametrului nu este validă."
 msgstr ""
 
-#: includes/feeds/class-adc-feed-rest.php:1630
+#: includes/feeds/class-adc-feed-rest.php:1702
 msgid "Tipul sursei nu este valid."
 msgstr ""
 
-#: includes/feeds/class-adc-feed-rest.php:1638
+#: includes/feeds/class-adc-feed-rest.php:1710
 msgid "Valoarea sursei nu este validă."
 msgstr ""
 
-#: includes/feeds/class-adc-feed-rest.php:1648
+#: includes/feeds/class-adc-feed-rest.php:1720
 msgid "Transformarea nu este validă."
 msgstr ""
 
-#: includes/feeds/class-adc-feed-rest.php:1653
+#: includes/feeds/class-adc-feed-rest.php:1725
 msgid "Operația de transformare nu este validă."
 msgstr ""
 
-#: includes/feeds/class-adc-feed-rest.php:1661
+#: includes/feeds/class-adc-feed-rest.php:1733
 msgid "Argumentul transformării nu este valid."
 msgstr ""
 
-#: includes/feeds/class-adc-feed-rest.php:1813
+#: includes/feeds/class-adc-feed-rest.php:1885
 msgid "Ai făcut prea multe regenerări. Așteaptă un minut și încearcă din nou."
 msgstr ""
 
-#: includes/feeds/class-adc-feed-rest.php:1903
+#: includes/feeds/class-adc-feed-rest.php:1975
 msgid "Câmp necunoscut în cerere."
 msgstr ""
 
-#: includes/feeds/class-adc-feed-rest.php:1917
+#: includes/feeds/class-adc-feed-rest.php:1989
 msgid "Configurația feedului nu este validă."
 msgstr ""
 
-#: includes/feeds/class-adc-feed-rest.php:1922
+#: includes/feeds/class-adc-feed-rest.php:1994
 msgid "Feedul nu există."
 msgstr ""
 
-#: includes/feeds/class-adc-feed-rest.php:1927
+#: includes/feeds/class-adc-feed-rest.php:1999
 msgid "Modificarea nu a putut fi salvată."
 msgstr ""
 

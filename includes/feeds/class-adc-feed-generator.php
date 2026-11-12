@@ -66,7 +66,7 @@ final class ADC_Feed_Generator
             if ('' !== $selection['warning']) {
                 $warnings[] = $selection['warning'];
             }
-            $config['smart_product_ids'] = self::smart_product_ids($selection['items']);
+            $config['smart_product_ids'] = self::smart_product_ids($selection['items'], 'parent' === ($config['variants'] ?? 'all'));
             if (self::$smart_variations_truncated) {
                 $warnings[] = 'smart_variations_limit_reached';
             }
@@ -277,7 +277,7 @@ final class ADC_Feed_Generator
                 if ('' !== $selection['warning']) {
                     self::add_diagnostic($result, 'warnings', $selection['warning']);
                 }
-                $config['smart_product_ids'] = self::smart_product_ids($selection['items']);
+                $config['smart_product_ids'] = self::smart_product_ids($selection['items'], 'parent' === ($config['variants'] ?? 'all'));
                 if (self::$smart_variations_truncated) {
                     self::add_diagnostic($result, 'warnings', 'smart_variations_limit_reached');
                 }
@@ -495,10 +495,20 @@ final class ADC_Feed_Generator
     }
 
     /** Expand selected variable-product IDs to bounded variation IDs; aggregate labels remain parent-scoped. */
-    private static function smart_product_ids(array $selection): array
+    private static function smart_product_ids(array $selection, bool $parents_only = false): array
     {
         self::$smart_variations_truncated = false;
         $ids = array();
+        if ($parents_only) {
+            // Parent-only feeds list the selected parents themselves; variations are never expanded.
+            foreach ($selection as $selected) {
+                $id = (int) ($selected['product_id'] ?? 0);
+                if ($id > 0) {
+                    $ids[$id] = $id;
+                }
+            }
+            return array_values($ids);
+        }
         foreach ($selection as $selected) {
             $id = (int) ($selected['product_id'] ?? 0);
             if ($id <= 0) {

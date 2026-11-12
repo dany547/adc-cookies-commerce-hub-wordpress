@@ -12,6 +12,8 @@ final class ADC_Feed_Catalog
     private static int $last_examined = 0;
     private static bool $last_has_more = false;
     private static array $parent_cache = array();
+    /** @var array<int,int[]> Nearest ancestor first, keyed by term ID; cleared per run. */
+    private static array $ancestor_cache = array();
 
     /**
      * Return one normalized, eligible page of product/feed-variation rows.
@@ -34,7 +36,7 @@ final class ADC_Feed_Catalog
         $limit = max(1, min(500, $limit));
         $query = array(
             'status'   => 'publish',
-            'type'     => array('simple', 'variation', 'external'),
+            'type'     => 'parent' === ($config['variants'] ?? 'all') ? array('simple', 'variable', 'external') : array('simple', 'variation', 'external'),
             'limit'    => $limit,
             'offset'   => $offset,
             'paginate' => true,
@@ -82,7 +84,7 @@ final class ADC_Feed_Catalog
 
         $items = array();
         foreach ($products as $product) {
-            if (!self::eligible($product)) {
+            if (!self::eligible($product, $config)) {
                 continue;
             }
             $item = self::normalize($product, $config);
@@ -94,10 +96,11 @@ final class ADC_Feed_Catalog
         return $items;
     }
 
-    /** Clear parent-product lookups at the start of a feed generation or preview. */
+    /** Clear parent-product and ancestor-term lookups at the start of a feed generation or preview. */
     public static function reset_parent_cache(): void
     {
         self::$parent_cache = array();
+        self::$ancestor_cache = array();
     }
 
     /** Raw source row count read by the last items() call. */
@@ -112,7 +115,7 @@ final class ADC_Feed_Catalog
         return self::$last_has_more;
     }
 
-    private static function eligible(mixed $product): bool
+    private static function eligible(mixed $product, array $config = array()): bool
     {
         if (!is_object($product) || !method_exists($product, 'get_id') || !method_exists($product, 'get_price')) {
             return false;
@@ -123,8 +126,15 @@ final class ADC_Feed_Catalog
         if (method_exists($product, 'get_catalog_visibility') && 'hidden' === $product->get_catalog_visibility()) {
             return false;
         }
-        if (method_exists($product, 'is_type') && $product->is_type(array('variable', 'grouped'))) {
+        $parent_row = self::is_parent_row($product, $config);
+        if (!$parent_row && method_exists($product, 'is_type') && $product->is_type(array('variable', 'grouped'))) {
             return false; // Variable parents are not sellable feed rows; variations are queried separately.
+        }
+        if (method_exists($product, 'is_type') && $product->is_type('grouped')) {
+            return false;
+        }
+        if ($parent_row) {
+            return null !== self::parent_prices($product, $config);
         }
 
         $price = $product->get_price();
@@ -144,6 +154,60 @@ final class ADC_Feed_Catalog
         }
 
         return true;
+    }
+
+    /** Whether this product is a variable parent that becomes one row (variants = parent). */
+    private static function is_parent_row(object $product, array $config): bool
+    {
+        return 'parent' === ($config['variants'] ?? 'all')
+            && method_exists($product, 'is_type') && $product->is_type('variable');
+    }
+
+    /**
+     * Min/max variation prices of a variable parent, read from one source so price, regular and sale agree.
+     *
+     * @return array{price: float, regular: float, sale: ?float}|null Null when no usable price exists.
+     */
+    private static function parent_prices(object $product, array $config): ?array
+    {
+        if (!method_exists($product, 'get_variation_price')) {
+            return null;
+        }
+        $which = 'max' === ($config['parent_price'] ?? 'min') ? 'max' : 'min';
+        $price = $product->get_variation_price($which, true);
+        if ('' === (string) $price || !is_numeric($price) || !is_finite((float) $price)) {
+            return null;
+        }
+        $regular = method_exists($product, 'get_variation_regular_price') ? $product->get_variation_regular_price($which, true) : $price;
+        if ('' === (string) $regular || !is_numeric($regular)) {
+            $regular = $price;
+        }
+        $sale = method_exists($product, 'get_variation_sale_price') ? $product->get_variation_sale_price($which, true) : '';
+        $sale_value = '' !== (string) $sale && is_numeric($sale) && (float) $sale >= 0 && (float) $sale < (float) $regular ? (float) $sale : null;
+        // Values already include the display tax context (include_taxes = true).
+        return array('price' => max(0.0, (float) $price), 'regular' => max(0.0, (float) $regular), 'sale' => $sale_value);
+    }
+
+    /** Aggregate stock of a variable parent: in stock if any variation is, else backorder if any is, else out of stock. */
+    private static function parent_availability(object $product): string
+    {
+        $statuses = array();
+        if (method_exists($product, 'get_children') && function_exists('wc_get_product')) {
+            foreach ((array) $product->get_children() as $child_id) {
+                $child = wc_get_product((int) $child_id);
+                if (is_object($child) && method_exists($child, 'get_stock_status')
+                    && (!method_exists($child, 'get_status') || 'publish' === $child->get_status())) {
+                    $statuses[] = (string) $child->get_stock_status();
+                }
+            }
+        }
+        if ($statuses === [] && method_exists($product, 'get_stock_status')) {
+            $statuses[] = (string) $product->get_stock_status();
+        }
+        if (in_array('instock', $statuses, true)) {
+            return 'in_stock';
+        }
+        return in_array('onbackorder', $statuses, true) ? 'backorder' : 'out_of_stock';
     }
 
     /** Return a WooCommerce parent once per generation/preview run. */
@@ -173,11 +237,23 @@ final class ADC_Feed_Catalog
             return null;
         }
 
-        $price = self::public_price($product, (float) $product->get_price());
+        $parent_row = self::is_parent_row($product, $config);
+        $parent_prices = $parent_row ? self::parent_prices($product, $config) : null;
+        if ($parent_row && null === $parent_prices) {
+            return null;
+        }
+        $price = $parent_row ? $parent_prices['price'] : self::public_price($product, (float) $product->get_price());
         $regular = method_exists($product, 'get_regular_price') ? $product->get_regular_price() : '';
         $sale = method_exists($product, 'get_sale_price') ? $product->get_sale_price() : '';
         $sale_price = null;
         $sale_is_active = method_exists($product, 'is_on_sale') && $product->is_on_sale();
+        if ($parent_row) {
+            $sale_is_active = false;
+            if (null !== $parent_prices['sale']) {
+                $price = $parent_prices['regular'];
+                $sale_price = $parent_prices['sale'];
+            }
+        }
         if ($sale_is_active && '' !== (string) $sale && is_numeric($sale) && (float) $sale >= 0
             && '' !== (string) $regular && is_numeric($regular) && (float) $regular > (float) $sale) {
             // Both values use WooCommerce's same display/tax context.
@@ -193,6 +269,9 @@ final class ADC_Feed_Catalog
             'onbackorder' => 'backorder',
                 default => 'in_stock',
             };
+        if ($parent_row) {
+            $availability = self::parent_availability($product);
+        }
         if (method_exists($product, 'get_meta') && 'preorder' === (string) $product->get_meta('_adc_feed_availability')) {
             $availability = 'preorder';
         }
@@ -201,7 +280,8 @@ final class ADC_Feed_Catalog
         $category_path = self::category_path($category_product);
         $taxonomy = (string) ADC_Settings::get('events', 'brand_taxonomy', 'product_brand');
         $brand = self::term_name($category_product, $taxonomy);
-        $product_attributes = self::attributes($product);
+        // A parent row never invents size/color: its attribute options span many variations.
+        $product_attributes = $parent_row ? array() : self::attributes($product);
 
         $images = self::images($product);
         $google_category = self::meta($product, array('_adc_feed_google_product_category'));
@@ -430,7 +510,7 @@ final class ADC_Feed_Catalog
             return array();
         }
         $term = reset($terms);
-        $ids = function_exists('get_ancestors') ? array_reverse(get_ancestors((int) $term->term_id, 'product_cat', 'taxonomy')) : array();
+        $ids = array_reverse(self::ancestors((int) $term->term_id));
         $ids[] = (int) $term->term_id;
         $path = array();
         foreach ($ids as $term_id) {
@@ -442,20 +522,54 @@ final class ADC_Feed_Catalog
         return $path;
     }
 
-    /** Resolve configured category mapping using product category term IDs. */
+    /**
+     * Resolve the configured Google category for a product's own WooCommerce terms.
+     * Order: the product's own terms, then the nearest mapped ancestor of each term (F9).
+     */
     private static function mapped_category(object $product, array $config): string
     {
         $map = is_array($config['category_map'] ?? null) ? $config['category_map'] : array();
         if (empty($map) || !method_exists($product, 'get_category_ids')) {
             return '';
         }
-        foreach ($product->get_category_ids() as $term_id) {
-            $value = $map[(string) (int) $term_id] ?? $map[(int) $term_id] ?? '';
-            if ('' !== self::text($value)) {
-                return self::text($value);
+        $term_ids = array_map('intval', (array) $product->get_category_ids());
+        foreach ($term_ids as $term_id) {
+            $value = self::mapped_value($map, $term_id);
+            if ('' !== $value) {
+                return $value;
+            }
+        }
+        // Unmapped terms inherit from their nearest mapped ancestor; ancestors are nearest first.
+        foreach ($term_ids as $term_id) {
+            foreach (self::ancestors($term_id) as $ancestor_id) {
+                $value = self::mapped_value($map, $ancestor_id);
+                if ('' !== $value) {
+                    return $value;
+                }
             }
         }
         return '';
+    }
+
+    /** @param array<int|string,mixed> $map */
+    private static function mapped_value(array $map, int $term_id): string
+    {
+        return self::text($map[(string) $term_id] ?? $map[$term_id] ?? '');
+    }
+
+    /**
+     * Ancestor term IDs, nearest first. Looked up once per term per run (memoized until reset_parent_cache()).
+     *
+     * @return int[]
+     */
+    private static function ancestors(int $term_id): array
+    {
+        if (!array_key_exists($term_id, self::$ancestor_cache)) {
+            self::$ancestor_cache[$term_id] = function_exists('get_ancestors')
+                ? array_map('intval', (array) get_ancestors($term_id, 'product_cat', 'taxonomy'))
+                : array();
+        }
+        return self::$ancestor_cache[$term_id];
     }
 
     private static function term_name(object $product, string $taxonomy): string

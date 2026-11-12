@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ADC Marketing 2.2.1\n"
 "Report-Msgid-Bugs-To: \n"
-"PO-Revision-Date: 2026-11-11 16:09+0000\n"
+"PO-Revision-Date: 2026-11-12 20:15+0000\n"
 "Last-Translator: ADC Marketing build\n"
 "Language-Team: English\n"
 "Language: en_GB\n"
@@ -9320,3 +9320,133 @@ msgid "Butonul flotant a fost eliminat. Pentru ca vizitatorii să poată redesch
 msgstr "The floating button has been removed. So that visitors can reopen their "
 "preferences after making a choice, add [adc_cookie_preferences] to a "
 "visible area of the site. Available alias: [adc_consent_settings]."
+
+msgid "Caută în categoriile Google"
+msgstr "Search Google categories"
+
+msgid "Se încarcă categoriile Google…"
+msgstr "Loading Google categories…"
+
+msgid "Categorie în magazin"
+msgstr "Store category"
+
+msgid "Categorie Google"
+msgstr "Google category"
+
+msgid "Stare"
+msgstr "Status"
+
+msgid "Categorii Google"
+msgstr "Google categories"
+
+msgid "Alege, pentru fiecare categorie din magazin, categoria Google potrivită. "
+"Subcategoriile nealese o preiau pe a părintelui."
+msgstr "For each store category, choose the matching Google category. Subcategories "
+"left empty inherit their parent's."
+
+msgid "%1$s mapate · %2$s moștenite · %3$s nemapate"
+msgstr "%1$s mapped · %2$s inherited · %3$s unmapped"
+
+msgid "Categorie implicită (opțional)"
+msgstr "Default category (optional)"
+
+msgid "Se folosește pentru produsele din categorii nemapate."
+msgstr "Used for products in unmapped categories."
+
+msgid "Caută în categoriile magazinului"
+msgstr "Search store categories"
+
+msgid "Doar nemapate"
+msgstr "Unmapped only"
+
+msgid "Alege categoria Google…"
+msgstr "Choose a Google category…"
+
+msgid "Sugerat"
+msgstr "Suggested"
+
+msgid "Acceptă"
+msgstr "Accept"
+
+msgid "Acceptă toate sugestiile (%s)"
+msgstr "Accept all suggestions (%s)"
+
+msgid "Preluat de la „%s”"
+msgstr "Inherited from “%s”"
+
+msgid "Nemapat: se folosește categoria implicită"
+msgstr "Unmapped: the default category is used"
+
+msgid "Nemapat: produsele vor fi trimise fără categorie Google"
+msgstr "Unmapped: products will be sent without a Google category"
+
+msgid "Golește"
+msgstr "Clear"
+
+msgid "%s rezultate"
+msgstr "%s results"
+
+msgid "Nicio categorie Google nu se potrivește."
+msgstr "No Google category matches."
+
+msgid "Lista categoriilor Google nu a putut fi încărcată. Reîncarcă pagina."
+msgstr "The Google category list could not be loaded. Reload the page."
+
+msgid "Valoare veche: „%s”. Alege o categorie din listă pentru a o înlocui."
+msgstr "Old value: “%s”. Choose a category from the list to replace it."
+
+msgid "Parametri: valori implicite"
+msgstr "Parameters: default values"
+
+msgid "Parametri: %s modificați"
+msgstr "Parameters: %s changed"
+
+msgid "Revino la valorile implicite"
+msgstr "Reset to defaults"
+
+msgid "Parametrii feedului revin la valorile implicite. Continui?"
+msgstr "The feed parameters will return to their defaults. Continue?"
+
+msgid "%s produse"
+msgstr "%s products"
+
+msgid "Magazinul are peste 5000 de categorii; sunt afișate primele 5000."
+msgstr "The store has more than 5000 categories; the first 5000 are shown."
+
+msgid "Poți mapa cel mult 2500 de categorii."
+msgstr "You can map at most 2500 categories."
+
+msgid "Categoria Google „%s” nu există în taxonomia inclusă (versiunea %s)."
+msgstr "The Google category “%s” does not exist in the bundled taxonomy (version "
+"%s)."
+
+msgid "Produse variabile"
+msgstr "Variable products"
+
+msgid "Include doar produsul principal (fără variabile)"
+msgstr "Include only the main product (no variations)"
+
+msgid "Prețul din variații"
+msgstr "Price taken from variations"
+
+msgid "Cel mai mic"
+msgstr "Lowest"
+
+msgid "Cel mai mare"
+msgstr "Highest"
+
+msgid "Feedul conține un singur rând pentru fiecare produs variabil, fără mărimi "
+"sau culori. Prețul este cel mai mic sau cel mai mare dintre variații, după "
+"alegerea ta."
+msgstr "The feed contains a single row for each variable product, without sizes or "
+"colours. The price is the lowest or the highest among its variations, as "
+"you choose."
+
+msgid "Toate variațiile"
+msgstr "All variations"
+
+msgid "Doar produsul principal, la prețul cel mai mic"
+msgstr "Main product only, at the lowest price"
+
+msgid "Doar produsul principal, la prețul cel mai mare"
+msgstr "Main product only, at the highest price"

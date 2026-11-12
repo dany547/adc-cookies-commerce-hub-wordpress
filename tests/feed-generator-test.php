@@ -562,6 +562,10 @@ generator_check(count($aggregated['warnings']) <= 100
     && (int) array_values(array_filter($stored_aggregate['warnings'], static fn(array $row): bool => $row['code'] === 'repeated_warning'))[0]['count'] === 60
     && generator_has_diag($stored_aggregate['warnings'] ?? array(), 'late_warning'), 'generator aggregates duplicates before capping, preserves late codes, and bounds distinct diagnostic memory through Store');
 
+$expand_ids = new ReflectionMethod(ADC_Feed_Generator::class, 'smart_product_ids');
+$expand_ids->setAccessible(true);
+generator_check($expand_ids->invoke(null, array(array('product_id' => 90), array('product_id' => 90), array('product_id' => 0), array('product_id' => 7)), true) === array(90, 7),
+    'variants=parent keeps selected parent IDs and never expands them into variations');
 $GLOBALS['generator_product_count'] = 1;
 $GLOBALS['generator_stats_enabled'] = true;
 $GLOBALS['generator_stats'] = array('purchases' => array(array('product_id' => 1, 'value' => 12)));

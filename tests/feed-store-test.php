@@ -112,6 +112,16 @@ function store_check(bool $condition, string $message): void
     if (!$condition) { fwrite(STDERR, "FAIL: $message\n"); exit(1); }
 }
 
+$sanitize_config = new ReflectionMethod(ADC_Feed_Store::class, 'sanitize_config');
+$large_category_map = array_fill_keys(range(1, ADC_Feed_Store::MAP_KEYS_MAX), '2271');
+$sanitized_map_config = $sanitize_config->invoke(null, array('google' => array('category_map' => $large_category_map)));
+store_check(count($sanitized_map_config['google']['category_map'] ?? array()) === 2500,
+    'category_map keeps all 2500 allowed keys during config sanitization');
+$ordinary_keys = array_combine(array_map(static fn(int $index): string => 'setting_' . $index, range(1, 201)), range(1, 201));
+$sanitized_ordinary = $sanitize_config->invoke(null, $ordinary_keys);
+store_check(count($sanitized_ordinary) === 200,
+    'ordinary config levels remain capped at 200 keys');
+
 $id = ADC_Feed_Store::create(array(
     'name' => '  <b>Demo Feed</b>  ',
     'type' => 'standard',
@@ -163,6 +173,15 @@ $GLOBALS['wpdb']->tables['wp_adc_feeds'][0]['config_json'] = json_encode(array('
 $legacy_config = ADC_Feed_Store::get($id)['config'];
 store_check(($legacy_config['refresh'] ?? '') === 'manual' && ($legacy_config['scope'] ?? '') === 'all'
     && !array_key_exists('schema_version', $legacy_config), 'version-2 feed config hydrates safely with manual refresh defaults');
+$GLOBALS['wpdb']->tables['wp_adc_feeds'][0]['config_json'] = $version_three;
+$old_config = ADC_Feed_Store::get($id)['config'];
+store_check(!array_key_exists('variants', $old_config) && !array_key_exists('parent_price', $old_config), 'a config saved before the variants option hydrates unchanged (no keys added)');
+$GLOBALS['wpdb']->tables['wp_adc_feeds'][0]['config_json'] = json_encode(array('schema_version' => 3, 'scope' => 'all', 'categories' => array(), 'refresh' => 'manual', 'variants' => 'parent', 'parent_price' => 'max'));
+$parent_config = ADC_Feed_Store::get($id)['config'];
+store_check(($parent_config['variants'] ?? '') === 'parent' && ($parent_config['parent_price'] ?? '') === 'max', 'variants/parent_price survive sanitization');
+$GLOBALS['wpdb']->tables['wp_adc_feeds'][0]['config_json'] = json_encode(array('schema_version' => 3, 'scope' => 'all', 'categories' => array(), 'refresh' => 'manual', 'variants' => 'junk', 'parent_price' => 'avg'));
+$junk_config = ADC_Feed_Store::get($id)['config'];
+store_check(($junk_config['variants'] ?? '') === 'all' && ($junk_config['parent_price'] ?? '') === 'min', 'invalid stored variants/parent_price fall back to all/min');
 $GLOBALS['wpdb']->tables['wp_adc_feeds'][0]['config_json'] = $version_three;
 $GLOBALS['wpdb']->tables['wp_adc_feeds'][0]['config_json'] = '{invalid';
 $invalid_hydrated = ADC_Feed_Store::get($id);

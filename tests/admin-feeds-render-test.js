@@ -24,8 +24,10 @@ class Node {
     if (key === 'checked') this.checked = true;
   }
   getAttribute(key) { return Object.prototype.hasOwnProperty.call(this.attributes, key) ? this.attributes[key] : null; }
+  removeAttribute(key) { delete this.attributes[key]; }
   addEventListener(type, callback) { (this.listeners[type] ||= []).push(callback); }
-  appendChild(child) { child.parentNode = this; this.children.push(child); return child; }
+  appendChild(child) { if (child.parentNode) child.parentNode.removeChild(child); child.parentNode = this; this.children.push(child); return child; }
+  removeChild(child) { this.children = this.children.filter((item) => item !== child); child.parentNode = null; return child; }
   focus() {}
   querySelector(selector) {
     if (selector.charAt(0) === '#') return this.find((node) => node.getAttribute('id') === selector.slice(1));
@@ -69,7 +71,11 @@ for (const [key, value] of Object.entries({
 })) root.setAttribute(key, value);
 
 global.document = documentStub;
-global.window = { fetch: async () => ({ ok: true, status: 200, json: async () => ({ items: [] }) }) };
+global.window = {
+  fetch: async () => ({ ok: true, status: 200, json: async () => ({ items: [] }) }),
+  setTimeout: (fn) => setImmediate(fn),
+  clearTimeout: (id) => clearImmediate(id)
+};
 
 const by = (predicate) => root.find(predicate);
 const all = (predicate) => root.all(predicate);
@@ -111,6 +117,23 @@ for (const scope of scopes) {
   input('adc-feeds-scope', 'smart').change('smart');
   assert(root.children.length > 0, 'switching to Smart keeps the root mounted');
 
+  // Variable products: the price select exists only while the parent-only box is checked.
+  const parentBox = all((node) => node.tagName === 'INPUT' && node.getAttribute('type') === 'checkbox'
+    && node.parentNode && node.parentNode.textContent === 'Include doar produsul principal (fără variabile)')[0];
+  assert(parentBox, 'parent-only checkbox rendered in step 2');
+  assert.strictEqual(select('parentPrice'), null, 'price select hidden while the box is unchecked');
+  parentBox.checked = true;
+  parentBox.listeners.change[0]({ target: parentBox });
+  assert(select('parentPrice'), 'price select appears when the box is checked');
+  assert.deepStrictEqual(select('parentPrice').children.map((node) => node.textContent), ['Cel mai mic', 'Cel mai mare'], 'price select offers lowest and highest');
+  select('parentPrice').change('max');
+  assert.strictEqual(feeds.buildPayload({ name: 'x', channel: 'google', format: 'xml', scope: 'all', parentOnly: true, parentPrice: 'max', country: 'RO', price: '0', service: 's', condition: 'new' }).config.parent_price, 'max', 'chosen price reaches the payload');
+  const unchecked = all((node) => node.tagName === 'INPUT' && node.getAttribute('type') === 'checkbox'
+    && node.parentNode && node.parentNode.textContent === 'Include doar produsul principal (fără variabile)')[0];
+  unchecked.checked = false;
+  unchecked.listeners.change[0]({ target: unchecked });
+  assert.strictEqual(select('parentPrice'), null, 'price select disappears when the box is cleared');
+
   const metric = select('smartMetric');
   assert(metric, 'metric select rendered');
   for (const value of ['purchases', 'views', 'add_to_cart', 'begin_checkout']) {
@@ -125,197 +148,97 @@ for (const scope of scopes) {
     select('smartMode').change(value);
     assert(root.children.length > 0 && select('smartMode'), 'mode ' + value + ' renders without clearing the wizard');
   }
-  // --- Google taxonomy picker: debounce, escaping, selection, import outcomes ---
+  // --- Bundled taxonomy picker and WooCommerce category mapping ---------------
   const flushAll = async () => { for (let i = 0; i < 6; i++) await new Promise((resolve) => setImmediate(resolve)); };
-  const timers = new Map();
-  let timerSeq = 0;
-  const runTimers = () => { for (const [id, fn] of [...timers]) { timers.delete(id); fn(); } };
   const fetchCalls = [];
-  let reply = () => ({ ok: true, status: 200, json: async () => ({ items: [], defaults: [] }) });
-  const json = (status, body) => ({ ok: status >= 200 && status < 300, status, json: async () => body });
-  global.window.setTimeout = (fn) => { const id = ++timerSeq; timers.set(id, fn); return id; };
-  global.window.clearTimeout = (id) => { timers.delete(id); };
-  global.window.fetch = async (url, init) => { fetchCalls.push({ url, init }); return reply(url, init); };
-  const SAFE_ITEM = { id: '3917', path: 'Apparel & Accessories > <img src=x onerror=alert(1)> $& Clothing' };
-
-  const taxRoot = new Node('div');
+  const taxonomyRoot = new Node('div');
   for (const [key, value] of Object.entries({
     'data-rest-url': '/wp-json/adc/v1/feeds',
     'data-nonce': 'test-nonce',
     'data-channels': JSON.stringify([{ id: 'google', label: 'Google', formats: ['xml'], available: true }]),
-    'data-categories': JSON.stringify([{ id: 15, name: 'Rochii' }]),
+    'data-categories-url': '/wp-json/adc/v1/feeds/categories',
+    'data-taxonomy-url': '/data/taxonomy-ro.json',
+    'data-taxonomy-fallback-url': '/data/taxonomy-en.json',
     'data-stats-enabled': '1',
     'data-stats-settings-url': '/wp-admin/admin.php?page=adc-marketing&tab=analytics'
-  })) taxRoot.setAttribute(key, value);
-  const byId = (id) => taxRoot.find((node) => node.getAttribute('id') === id);
-  const buttonNamed = (label) => taxRoot.find((node) => node.tagName === 'BUTTON' && node.textContent === label);
-  const hasText = (fragment) => taxRoot.all((node) => node.tagName === '#TEXT' || node.children.length === 0)
-    .some((node) => node.textContent.includes(fragment));
-  const resultButtons = () => taxRoot.all((node) => node.tagName === 'BUTTON' && /^3917 — /.test(node.textContent));
-
-  reply = (url, init) => {
-    if (init && init.method === 'POST') return json(200, { imported: true, version: '2021-09-21', count: 2 });
-    if (url.indexOf('/taxonomy?q=') !== -1) return json(200, { version: '2021-09-21', items: [SAFE_ITEM] });
-    return json(200, { items: [], defaults: [] });
+  })) taxonomyRoot.setAttribute(key, value);
+  const taxonomyData = { version: '2021-09-21', items: [['212', '0', 'Cămăși și tricouri'], ['3917', '0', '<img src=x onerror=alert(1)>']] };
+  global.window.fetch = async (url, init) => {
+    fetchCalls.push({ url, init });
+    const body = url.includes('taxonomy-') ? taxonomyData : { items: [{ id: 15, parent: 0, name: 'Tricouri', count: 2 }, { id: 16, parent: 15, name: 'Bluze', count: 1 }] };
+    return { ok: true, status: 200, json: async () => body };
   };
-  feeds.mount(taxRoot);
+  const byId = (id) => taxonomyRoot.find((node) => node.getAttribute('id') === id);
+  const buttonNamed = (label) => taxonomyRoot.find((node) => node.tagName === 'BUTTON' && node.textContent === label);
+  feeds.mount(taxonomyRoot);
   await flushAll();
   buttonNamed('Feed nou').click();
-  const taxName = taxRoot.find((node) => node.tagName === 'INPUT' && node.getAttribute('name') === 'name');
-  taxName.value = 'Taxonomy feed test';
+  const taxName = taxonomyRoot.find((node) => node.tagName === 'INPUT' && node.getAttribute('name') === 'name');
+  taxName.value = 'Category mapping test';
   taxName.listeners.input[0]({ target: taxName });
   buttonNamed('Continuă').click();
   await flushAll();
   buttonNamed('Continuă').click();
   await flushAll();
+  await flushAll();
 
-  await (async () => {
-    assert(byId('adc-feeds-taxonomy-q'), 'taxonomy search box renders for Google');
-    assert(byId('adc-feeds-taxonomy-file'), 'file input renders');
-    assert(byId('adc-feeds-taxonomy-target'), 'target select renders');
-    assert.strictEqual(byId('adc-feeds-taxonomy-target').children.length, 2, 'default plus one WooCommerce category');
-    assert.strictEqual(byId('adc-feeds-taxonomy-q').getAttribute('type'), 'search', 'native search control');
-    console.log('OK   taxonomy panel renders with native controls and a target choice');
-  })();
+  const mappedInput = byId('adc-feeds-cat-input-15');
+  assert(mappedInput, 'WooCommerce category row renders');
+  assert.strictEqual(mappedInput.tagName, 'BUTTON', 'mapping control is a select-style trigger, not a text input');
+  assert.strictEqual(taxonomyRoot.all((node) => node.tagName === 'INPUT' && String(node.getAttribute('class')).includes('adc-gtax')).length, 0, 'no free-text Google category input');
+  assert.strictEqual(mappedInput.getAttribute('aria-haspopup'), 'listbox', 'trigger announces a listbox popup');
+  assert.strictEqual(mappedInput.getAttribute('aria-expanded'), 'false', 'dropdown starts closed');
+  assert(mappedInput.getAttribute('aria-labelledby').startsWith('adc-feeds-cat-label-15 '), 'trigger is named by the store category label');
+  assert.strictEqual(taxonomyRoot.all((node) => node.getAttribute('role') === 'listbox').length, 0, 'popup is not in the DOM until opened');
+  assert(taxonomyRoot.all((node) => node.getAttribute('data-category-id')).length === 2, 'every store category has its own row');
+  assert.strictEqual(taxonomyRoot.all((node) => node.className === 'adc-feeds-cat__head').length, 1, 'column header row renders');
+  assert(taxonomyRoot.all((node) => node.className === 'adc-feeds-cat__summary').some((node) => node.textContent === '0 mapate · 0 moștenite · 2 nemapate'), 'mapping summary substitutes all positional counts');
+  const categorySearch = taxonomyRoot.find((node) => node.tagName === 'INPUT' && node.getAttribute('type') === 'search');
+  categorySearch.value = 'bluze';
+  categorySearch.listeners.input[0]({ target: categorySearch });
+  const visibleRows = taxonomyRoot.all((node) => node.getAttribute('data-category-id'));
+  assert.strictEqual(visibleRows.length, 2, 'filter retains a matching category and its ancestor context');
+  assert(visibleRows.every((node) => node.hidden === false), 'matching row and ancestor remain visible');
+  categorySearch.value = '';
+  categorySearch.listeners.input[0]({ target: categorySearch });
+  assert(fetchCalls.some((call) => call.url.startsWith('/wp-json/adc/v1/feeds/categories')), 'WooCommerce categories use the shared loader');
 
-  await (async () => {
-    const q = byId('adc-feeds-taxonomy-q');
-    q.value = 'ap'; q.listeners.input[0]({ target: q });
-    q.value = 'apparel'; q.listeners.input[0]({ target: q });
-    assert.strictEqual(timers.size, 1, 'rapid input leaves exactly one pending search');
-    runTimers();
-    await flushAll();
-    const searches = fetchCalls.filter((call) => call.url.indexOf('/taxonomy?q=') !== -1);
-    assert.strictEqual(searches.length, 1, 'debounce sends one request for the last query');
-    assert(searches[0].url.includes('q=apparel') && searches[0].url.includes('limit=50'), 'URL carries q and limit=50');
-    const buttons = resultButtons();
-    assert.strictEqual(buttons.length, 1, 'one result button rendered');
-    assert.strictEqual(buttons[0].children.length, 0, 'path is text, not child markup');
-    assert(buttons[0].textContent.includes('<img src=x onerror=alert(1)>'), 'markup shown literally');
-    assert.strictEqual(taxRoot.all((node) => node.tagName === 'IMG').length, 0, 'no IMG element created');
-    console.log('OK   search is debounced, sends q and limit=50, and escapes path text');
-  })();
-
-  await (async () => {
-    resultButtons()[0].click();
-    await flushAll();
-    assert.strictEqual(byId('adc-feeds-defaultCategory').getAttribute('value'), '3917', 'picked numeric ID stored in default category');
-    assert(byId('adc-feeds-taxonomy-selected').textContent.startsWith('Selectat: 3917 — '), 'selection shows ID and path as text');
-    assert.strictEqual(byId('adc-feeds-taxonomy-q').getAttribute('value'), 'apparel', 'search query survives the redraw');
-    console.log('OK   picking a result stores the numeric ID in the default category');
-  })();
-
-  await (async () => {
-    const select = byId('adc-feeds-taxonomy-target');
-    select.change('map:15');
-    resultButtons()[0].click();
-    await flushAll();
-    assert.strictEqual(byId('adc-feeds-map-15').getAttribute('value'), '3917', 'ID stored in the chosen WooCommerce category map');
-    console.log('OK   target choice writes the ID into that category map only');
-  })();
-
-  await (async () => {
-    const def = byId('adc-feeds-defaultCategory');
-    def.value = 'Legacy > Rochii'; def.listeners.input[0]({ target: def });
-    const q = byId('adc-feeds-taxonomy-q');
-    q.value = 'vest'; q.listeners.input[0]({ target: q });
-    runTimers();
-    await flushAll();
-    assert.strictEqual(def.value, 'Legacy > Rochii', 'legacy free text kept while only searching');
-    assert.strictEqual(byId('adc-feeds-taxonomy-q').value, 'vest', 'search text reflected in the box');
-    console.log('OK   legacy free text is kept when only searching');
-  })();
-
-  await (async () => {
-    const before = fetchCalls.length;
-    buttonNamed('Importă taxonomia').click();
-    await flushAll();
-    assert(hasText('Alege mai întâi un fișier .txt.'), 'import without a file asks for one');
-    assert.strictEqual(fetchCalls.length, before, 'no request without a file');
-    console.log('OK   import without a file makes no request');
-  })();
-
-  await (async () => {
-    const before = fetchCalls.length;
-    const fileInput = byId('adc-feeds-taxonomy-file');
-    fileInput.files = [{ name: 'big.txt', size: 2097153 }];
-    fileInput.listeners.change[0]({ target: fileInput });
-    buttonNamed('Importă taxonomia').click();
-    await flushAll();
-    assert(hasText('Fișierul depășește 2 MB'), 'oversized file is refused with the Romanian message');
-    assert.strictEqual(fetchCalls.length, before, 'oversized file is never sent');
-    console.log('OK   oversized file is refused before reading or uploading');
-  })();
-
-  await (async () => {
-    const before = fetchCalls.length;
-    const saved = global.window.FileReader;
-    global.window.FileReader = undefined;
-    const fileInput = byId('adc-feeds-taxonomy-file');
-    fileInput.files = [{ name: 'ok.txt', size: 10 }];
-    fileInput.listeners.change[0]({ target: fileInput });
-    buttonNamed('Importă taxonomia').click();
-    await flushAll();
-    global.window.FileReader = saved;
-    assert(hasText('Acest browser nu poate citi fișiere local'), 'missing FileReader is reported, not a success');
-    assert.strictEqual(fetchCalls.length, before, 'no upload when the browser cannot read the file');
-    console.log('OK   unsupported browser reports unavailable without uploading');
-  })();
-
-  await (async () => {
-    class FakeReader {
-      readAsText() { this.result = 'taxonomy text'; setImmediate(() => this.onload()); }
-    }
-    global.window.FileReader = FakeReader;
-    const fileInput = byId('adc-feeds-taxonomy-file');
-    fileInput.files = [{ name: 'taxonomy.txt', size: 12 }];
-    fileInput.listeners.change[0]({ target: fileInput });
-    const before = fetchCalls.length;
-    buttonNamed('Importă taxonomia').click();
-    await flushAll();
-    const post = fetchCalls.slice(before).find((call) => call.init && call.init.method === 'POST');
-    assert(post && post.url.endsWith('/feeds/taxonomy'), 'import POSTs to the protected taxonomy endpoint');
-    assert.deepStrictEqual(JSON.parse(post.init.body), { content: 'taxonomy text' }, 'body is JSON with the file text');
-    assert(hasText('Taxonomia a fost importată: versiunea 2021-09-21, 2 categorii.'), 'success is reported only after imported=true');
-    console.log('OK   successful import POSTs JSON and reports success only on imported=true');
-  })();
-
-  await (async () => {
-    class FakeReader {
-      readAsText() { this.result = 'x'; setImmediate(() => this.onload()); }
-    }
-    global.window.FileReader = FakeReader;
-    const saved = reply;
-    reply = (url, init) => (init && init.method === 'POST' ? json(503, {}) : saved(url, init));
-    const fileInput = byId('adc-feeds-taxonomy-file');
-    fileInput.files = [{ name: 'taxonomy.txt', size: 1 }];
-    fileInput.listeners.change[0]({ target: fileInput });
-    buttonNamed('Importă taxonomia').click();
-    await flushAll();
-    reply = saved;
-    assert(!hasText('Taxonomia a fost importată'), 'unavailable endpoint never shows a success message');
-    console.log('OK   unavailable import (503) shows no false success');
-  })();
-
-  await (async () => {
-    const saved = reply;
-    reply = (url) => (url.indexOf('/taxonomy?q=') !== -1 ? json(200, { version: null, items: [] }) : saved(url));
-    const q = byId('adc-feeds-taxonomy-q');
-    q.value = 'none'; q.listeners.input[0]({ target: q });
-    runTimers();
-    await flushAll();
-    assert(hasText('Nu există nicio taxonomie importată'), 'no imported taxonomy is reported as empty');
-    reply = (url) => (url.indexOf('/taxonomy?q=') !== -1 ? json(500, { message: 'Eroare de test' }) : saved(url));
-    q.value = 'boom'; q.listeners.input[0]({ target: q });
-    runTimers();
-    await flushAll();
-    reply = saved;
-    assert(hasText('Eroare de test'), 'search failure shows the server message');
-    assert.strictEqual(resultButtons().length, 0, 'failed search shows no results');
-    console.log('OK   empty taxonomy and failed search are reported, not shown as results');
-  })();
-
-  assert.strictEqual(timers.size, 0, 'no taxonomy timer left behind');
+  // The taxonomy loads lazily: on first open at the latest (the idle fallback may already have fetched it).
+  await flushAll();
+  assert(fetchCalls.some((call) => call.url === '/data/taxonomy-ro.json'), 'bundled taxonomy is fetched from the locale URL');
+  assert.strictEqual(fetchCalls.filter((call) => call.url === '/data/taxonomy-ro.json').length, 1, 'taxonomy is fetched once');
+  const trigger = byId('adc-feeds-cat-input-15');
+  trigger.click();
+  assert.strictEqual(trigger.getAttribute('aria-expanded'), 'true', 'click opens the dropdown');
+  assert.strictEqual(taxonomyRoot.all((node) => node.getAttribute('role') === 'listbox').length, 1, 'all dropdowns share one listbox');
+  assert.strictEqual(trigger.getAttribute('aria-controls'), 'adc-gtax-listbox', 'trigger controls the shared listbox');
+  const searchBox = byId('adc-gtax-search');
+  assert(searchBox, 'popup has its own search field');
+  assert.strictEqual(searchBox.getAttribute('aria-label'), 'Caută în categoriile Google', 'search field is labelled');
+  const arrowEvent = { key: 'ArrowDown', preventDefault() { this.prevented = true; } };
+  searchBox.listeners.keydown[0](arrowEvent);
+  assert.strictEqual(searchBox.getAttribute('aria-activedescendant'), 'adc-gtax-opt-212', 'keyboard navigation updates the active option');
+  assert.strictEqual(arrowEvent.prevented, true, 'search field consumes the navigation key');
+  searchBox.value = 'camasa';
+  searchBox.listeners.input[0]({ target: searchBox });
+  const options = taxonomyRoot.all((node) => node.getAttribute('role') === 'option');
+  assert.strictEqual(options.length, 1, 'search returns the matching taxonomy result');
+  assert.strictEqual(options[0].getAttribute('aria-setsize'), '1', 'option exposes the full result count');
+  assert(options[0].textContent.includes('Cămăși și tricouri'), 'option label is visible as text');
+  assert.strictEqual(taxonomyRoot.all((node) => node.tagName === 'IMG').length, 0, 'taxonomy labels cannot inject markup');
+  const escapeEvent = { key: 'Escape' };
+  searchBox.listeners.keydown[0](escapeEvent);
+  assert.strictEqual(trigger.getAttribute('aria-expanded'), 'false', 'Escape closes the dropdown');
+  byId('adc-feeds-cat-input-15').click();
+  byId('adc-gtax-search').value = 'camasa';
+  byId('adc-gtax-search').listeners.input[0]({ target: byId('adc-gtax-search') });
+  taxonomyRoot.all((node) => node.getAttribute('role') === 'option')[0].click();
+  await flushAll();
+  const rendered = byId('adc-feeds-cat-input-15');
+  assert.strictEqual(rendered.textContent, 'Cămăși și tricouri', 'selection displays the taxonomy path');
+  assert.strictEqual(rendered.getAttribute('data-value'), '212', 'selection stores the stable taxonomy ID on the control');
+  assert.strictEqual(taxonomyRoot.all((node) => node.className === 'adc-feeds-cat__badge').length, 0, 'accepted suggestion is no longer pending');
+  assert(taxonomyRoot.all((node) => node.tagName === 'BUTTON' && node.getAttribute('aria-label') === 'Golește').length >= 1, 'clear button appears once a value is set');
 
   console.log('admin-feeds-render-test: PASS (all/categories/Smart summaries RO+EN; Smart selectors render; taxonomy picker)');
 })().catch((error) => {
