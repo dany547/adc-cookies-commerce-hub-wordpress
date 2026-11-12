@@ -248,6 +248,7 @@
         "feed_ui_253": "Toate variațiile",
         "feed_ui_254": "Doar produsul principal, la prețul cel mai mic",
         "feed_ui_255": "Doar produsul principal, la prețul cel mai mare",
+        "feed_ui_256": "%1$s din %2$s produse procesate (%3$s%)",
         "feed_ui_099": "în curând"
     };
     var FEED_STRINGS = Object.assign({}, FEED_STRINGS_DEFAULT,
@@ -1033,6 +1034,7 @@
             startedAt: shortDate(run.started_at),
             examined: Number(run.examined) || 0,
             exported: Number(run.exported) || 0,
+            total: Number(run.total) || 0,
             errors: errors.shown,
             errorsHidden: errors.hidden,
             warnings: warnings.shown,
@@ -1144,8 +1146,17 @@
             ])
         ];
         if (run.status === 'running') {
-            // Indeterminate on purpose: the run reports counts, not a total, so no percentage is shown.
-            children.push(el('progress', { className: 'adc-feeds__progress', 'aria-label': t('feed_ui_007') }));
+            if (view.total > 0) {
+                // Determinate: percentage is computed here, capped at 100 even if the source grew mid-run.
+                var shown = Math.min(view.examined, view.total);
+                var percent = Math.min(100, Math.round(shown * 100 / view.total));
+                var progressText = t('feed_ui_256').replace('%1$s', String(shown)).replace('%2$s', String(view.total)).replace('%3$s', String(percent));
+                children.push(el('progress', { className: 'adc-feeds__progress', 'aria-label': t('feed_ui_007'), value: String(shown), max: String(view.total) }));
+                children.push(el('p', { className: 'adc-feeds__note adc-feeds__progress-text', text: progressText }));
+            } else {
+                // No total known (older run row): keep the indeterminate bar.
+                children.push(el('progress', { className: 'adc-feeds__progress', 'aria-label': t('feed_ui_007') }));
+            }
         }
         if (view.errors.length || view.errorsHidden) {
             children.push(messageList('error', t('feed_ui_107'), view.errors, view.errorsHidden));
@@ -1678,7 +1689,7 @@
         function signature(feeds) {
             return feeds.map(function (feed) {
                 var run = feed.last_run || {};
-                return [feed.id, run.status, run.started_at, run.examined, run.exported].join('|');
+                return [feed.id, run.status, run.started_at, run.examined, run.exported, run.total].join('|');
             }).join('\n');
         }
 
@@ -3205,6 +3216,7 @@
         limitItems: limitItems,
         runStatusLabel: runStatusLabel,
         formatRun: formatRun,
+        runNode: runNode,
         diagnosticLabel: diagnosticLabel,
         diagnosticRows: diagnosticRows,
         parseLabels: parseLabels,

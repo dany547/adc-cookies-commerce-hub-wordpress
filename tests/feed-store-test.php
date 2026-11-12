@@ -189,14 +189,14 @@ store_check(($invalid_hydrated['config']['scope'] ?? '') === 'invalid', 'unreada
 $GLOBALS['wpdb']->tables['wp_adc_feeds'][0]['config_json'] = $version_three;
 $GLOBALS['wpdb']->tables['wp_adc_feed_runs'][] = array(
     'id' => 3, 'feed_id' => $id, 'status' => 'complete', 'started_at' => '2026-11-07 10:00:00',
-    'finished_at' => '2026-11-07 10:01:00', 'products_examined' => 12, 'products_exported' => 10,
+    'finished_at' => '2026-11-07 10:01:00', 'products_examined' => 12, 'products_exported' => 10, 'products_total' => 40,
     'error_summary' => '["feed_busy","feed_busy",{"code":"late_code","count":4}]', 'warning_summary' => '["missing_brand","missing_brand"]', 'snapshot_hash' => str_repeat('a', 64),
 );
 $last_run = ADC_Feed_Store::last_run($id);
 store_check(is_array($last_run) && $last_run['status'] === 'complete'
     && $last_run['errors'] === array(array('code' => 'feed_busy', 'count' => 2), array('code' => 'late_code', 'count' => 4))
     && $last_run['warnings'] === array(array('code' => 'missing_brand', 'count' => 2))
-    && $last_run['examined'] === 12 && $last_run['exported'] === 10, 'last_run aggregates legacy and structured summaries before REST delivery');
+    && $last_run['examined'] === 12 && $last_run['exported'] === 10 && $last_run['total'] === 40, 'last_run aggregates legacy and structured summaries before REST delivery');
 store_check(ADC_Feed_Store::update($id, array('slug' => 'changed', 'name' => 'Renamed')), 'editable fields update successfully');
 store_check(ADC_Feed_Store::get($id)['slug'] === $feed['slug'], 'update does not mass-assign slug');
 store_check(ADC_Feed_Store::set_status($id, 'disabled'), 'known status can be changed');

@@ -9,7 +9,7 @@ if (!defined('ABSPATH')) {
 /** Owns only the catalog-feed tables; analytics schema remains separate. */
 final class ADC_Feed_Schema
 {
-    public const DB_VERSION = '2';
+    public const DB_VERSION = '3';
     public const OPTION_DB_VERSION = 'adc_feed_db_version';
     public const FEEDS = 'adc_feeds';
     public const RUNS = 'adc_feed_runs';
@@ -87,6 +87,7 @@ finished_at datetime NULL,
 status varchar(16) NOT NULL DEFAULT 'pending',
 products_examined bigint(20) unsigned NOT NULL DEFAULT 0,
 products_exported bigint(20) unsigned NOT NULL DEFAULT 0,
+products_total bigint(20) unsigned NOT NULL DEFAULT 0,
 error_summary text NULL,
 warning_summary text NULL,
 snapshot_hash char(64) NOT NULL DEFAULT '',
@@ -124,7 +125,7 @@ KEY created_at (created_at)",
         }
         $required = array(
             self::FEEDS => array('id', 'slug', 'name', 'type', 'channel', 'format', 'config_json', 'status', 'created_at', 'updated_at'),
-            self::RUNS => array('id', 'feed_id', 'started_at', 'finished_at', 'status', 'products_examined', 'products_exported', 'error_summary', 'warning_summary', 'snapshot_hash'),
+            self::RUNS => array('id', 'feed_id', 'started_at', 'finished_at', 'status', 'products_examined', 'products_exported', 'products_total', 'error_summary', 'warning_summary', 'snapshot_hash'),
             self::SNAPSHOTS => array('id', 'feed_id', 'file_path', 'bytes', 'checksum', 'created_at', 'is_current'),
         );
         foreach ($required as $key => $columns) {

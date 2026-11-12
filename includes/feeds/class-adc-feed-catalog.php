@@ -34,39 +34,9 @@ final class ADC_Feed_Catalog
 
         $offset = max(0, $offset);
         $limit = max(1, min(500, $limit));
-        $query = array(
-            'status'   => 'publish',
-            'type'     => 'parent' === ($config['variants'] ?? 'all') ? array('simple', 'variable', 'external') : array('simple', 'variation', 'external'),
-            'limit'    => $limit,
-            'offset'   => $offset,
-            'paginate' => true,
-            'orderby'  => 'ID',
-            'order'    => 'ASC',
-            'return'   => 'objects',
-        );
-        if ('smart' === ($config['scope'] ?? '')) {
-            $ids = is_array($config['smart_product_ids'] ?? null)
-                ? array_values(array_unique(array_filter(array_map('intval', $config['smart_product_ids']), static fn(int $id): bool => $id > 0)))
-                : array();
-            if ($ids === []) {
-                return array();
-            }
-            $query['include'] = $ids;
-            $query['orderby'] = 'include';
-        }
-        if (in_array(($config['scope'] ?? ''), array('filtered', 'smart'), true) && !empty($config['categories'])) {
-            $categories = is_array($config['categories'])
-                ? array_values(array_filter($config['categories'], 'is_string'))
-                : array();
-            if ('filtered' === $config['scope'] && empty($categories)) {
-                return array(); // A filtered feed with no categories is never an all-products query.
-            }
-            if ($categories !== []) {
-                $query['category'] = $categories;
-            }
-        }
-        if (!empty($config['in_stock_only'])) {
-            $query['stock_status'] = 'instock';
+        $query = self::build_query($config, $limit, $offset);
+        if (null === $query) {
+            return array();
         }
         $result = wc_get_products($query);
 
@@ -94,6 +64,71 @@ final class ADC_Feed_Catalog
         }
 
         return $items;
+    }
+
+    /**
+     * WooCommerce query shared by items() and count(); null when the config selects nothing.
+     *
+     * @return array<string,mixed>|null
+     */
+    private static function build_query(array $config, int $limit, int $offset): ?array
+    {
+        if ('filtered' === ($config['scope'] ?? '') && empty($config['categories'])) {
+            return null; // A filtered feed with no categories is never an all-products query.
+        }
+        $query = array(
+            'status'   => 'publish',
+            'type'     => 'parent' === ($config['variants'] ?? 'all') ? array('simple', 'variable', 'external') : array('simple', 'variation', 'external'),
+            'limit'    => $limit,
+            'offset'   => $offset,
+            'paginate' => true,
+            'orderby'  => 'ID',
+            'order'    => 'ASC',
+            'return'   => 'objects',
+        );
+        if ('smart' === ($config['scope'] ?? '')) {
+            $ids = is_array($config['smart_product_ids'] ?? null)
+                ? array_values(array_unique(array_filter(array_map('intval', $config['smart_product_ids']), static fn(int $id): bool => $id > 0)))
+                : array();
+            if ($ids === []) {
+                return null;
+            }
+            $query['include'] = $ids;
+            $query['orderby'] = 'include';
+        }
+        if (in_array(($config['scope'] ?? ''), array('filtered', 'smart'), true) && !empty($config['categories'])) {
+            $categories = is_array($config['categories'])
+                ? array_values(array_filter($config['categories'], 'is_string'))
+                : array();
+            if ('filtered' === $config['scope'] && empty($categories)) {
+                return null; // A filtered feed with no categories is never an all-products query.
+            }
+            if ($categories !== []) {
+                $query['category'] = $categories;
+            }
+        }
+        if (!empty($config['in_stock_only'])) {
+            $query['stock_status'] = 'instock';
+        }
+        return $query;
+    }
+
+    /** Total source rows the same query would read (one cheap paginated call); 0 when WooCommerce is missing. */
+    public static function count(array $config): int
+    {
+        if (!function_exists('wc_get_products')) {
+            return 0;
+        }
+        $query = self::build_query($config, 1, 0);
+        if (null === $query) {
+            return 0;
+        }
+        $query['return'] = 'ids';
+        $result = wc_get_products($query);
+        if (is_object($result) && isset($result->total)) {
+            return max(0, (int) $result->total);
+        }
+        return is_array($result) ? count($result) : 0;
     }
 
     /** Clear parent-product and ancestor-term lookups at the start of a feed generation or preview. */

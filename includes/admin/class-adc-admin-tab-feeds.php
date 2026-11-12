@@ -411,6 +411,7 @@ final class ADC_Admin_Tab_Feeds implements ADC_Admin_Tab_Interface
             "feed_ui_253" => __('Toate variațiile', 'adc-marketing'),
             "feed_ui_254" => __('Doar produsul principal, la prețul cel mai mic', 'adc-marketing'),
             "feed_ui_255" => __('Doar produsul principal, la prețul cel mai mare', 'adc-marketing'),
+            "feed_ui_256" => __('%1$s din %2$s produse procesate (%3$s%)', 'adc-marketing'),
             "feed_ui_099" => __('în curând', 'adc-marketing')
         );
     }

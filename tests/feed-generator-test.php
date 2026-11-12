@@ -416,6 +416,7 @@ $storage = dirname($snapshots[0]['file_path']);
 generator_check(is_file($storage . '/index.php') && !file_exists($storage . '/.htaccess') && !file_exists($storage . '/web.config'), 'snapshot storage does not create server configuration sidecars');
 $runs = $GLOBALS['wpdb']->tables['wp_adc_feed_runs'];
 generator_check(($runs[0]['status'] ?? '') === 'complete' && (int) $runs[0]['products_exported'] === 250, 'generation run is finalized with its counts');
+generator_check((int) $runs[0]['products_total'] === 250 && (int) $runs[0]['products_exported'] === 250, 'run stores the source total once and keeps it after finishing');
 generator_check(is_string($xml) && str_contains($xml, '<g:id>1</g:id>') && str_contains($xml, '<g:shipping>'), 'published RSS contains Google attributes and shipping');
 // Simulate the snapshot DB write failing after the candidate file is complete.
 $GLOBALS['generator_product_count'] = 2;

@@ -72,7 +72,7 @@ final class ADC_Feed_Store
     /**
      * Return the latest run in the UI/REST contract shape.
      *
-     * @return array{status:string,started_at:string,finished_at:string,examined:int,exported:int,errors:array,warnings:array}|null
+     * @return array{status:string,started_at:string,finished_at:string,examined:int,exported:int,total:int,errors:array,warnings:array}|null
      */
     public static function last_run(int $feed_id): ?array
     {
@@ -96,6 +96,7 @@ final class ADC_Feed_Store
             'finished_at' => (string) ($row['finished_at'] ?? ''),
             'examined' => (int) ($row['products_examined'] ?? 0),
             'exported' => (int) ($row['products_exported'] ?? 0),
+            'total' => (int) ($row['products_total'] ?? 0),
             'errors' => self::decode_summary($row['error_summary'] ?? ''),
             'warnings' => self::decode_summary($row['warning_summary'] ?? ''),
         );

@@ -31,12 +31,14 @@ final class FakeFeedSchemaDb
     public array $queries = array();
     public int $show_columns_calls = 0;
     public bool $columns_ready = true;
+    public bool $legacy_runs = false;
     public function get_charset_collate(): string { return 'DEFAULT CHARACTER SET utf8mb4'; }
     public function get_results(string $sql, mixed $output = null): array
     {
         if (str_starts_with($sql, 'SHOW COLUMNS')) { ++$this->show_columns_calls; }
         if (!$this->columns_ready) { return array(); }
-        $columns = array('id', 'feed_id', 'started_at', 'finished_at', 'status', 'products_examined', 'products_exported', 'error_summary', 'warning_summary', 'snapshot_hash');
+        $columns = array('id', 'feed_id', 'started_at', 'finished_at', 'status', 'products_examined', 'products_exported', 'products_total', 'error_summary', 'warning_summary', 'snapshot_hash');
+        if ($this->legacy_runs) { $columns = array_values(array_diff($columns, array('products_total'))); }
         if (str_contains($sql, 'wp_adc_feeds')) { $columns = array('id', 'slug', 'name', 'type', 'channel', 'format', 'config_json', 'status', 'created_at', 'updated_at'); }
         if (str_contains($sql, 'wp_adc_feed_snapshots')) { $columns = array('id', 'feed_id', 'file_path', 'bytes', 'checksum', 'created_at', 'is_current'); }
         return array_map(static fn(string $column): array => array('Field' => $column), $columns);
@@ -61,6 +63,8 @@ foreach (array('wp_adc_feeds', 'wp_adc_feed_runs', 'wp_adc_feed_snapshots') as $
     check((bool) array_filter($ddl, static fn(string $sql): bool => str_contains($sql, 'CREATE TABLE ' . $table . ' ')), 'creates ' . $table);
 }
 check(str_contains($ddl[0], 'UNIQUE KEY slug (slug)'), 'feed slug is unique');
+check(ADC_Feed_Schema::DB_VERSION === '3', 'schema version is 3 (runs carry products_total)');
+check(str_contains($ddl[1], 'products_total bigint(20) unsigned NOT NULL DEFAULT 0'), 'feed runs persist the source total for the progress bar');
 check(str_contains($ddl[1], 'warning_summary text NULL'), 'feed runs persist warning summaries');
 check(str_contains($ddl[0], "enum('standard','smart')") && str_contains($ddl[0], "enum('google','meta','tiktok','olx','custom')") && str_contains($ddl[0], "enum('draft','active','disabled')"), 'feed type, channel and status values are constrained');
 check(get_option(ADC_Feed_Schema::OPTION_DB_VERSION) === ADC_Feed_Schema::DB_VERSION, 'schema version recorded');
@@ -68,11 +72,21 @@ $GLOBALS['feed_test_ddl'] = array();
 update_option(ADC_Feed_Schema::OPTION_DB_VERSION, '1');
 $GLOBALS['wpdb']->columns_ready = false;
 ADC_Feed_Schema::maybe_upgrade();
-check(count($GLOBALS['feed_test_ddl']) === 3 && get_option(ADC_Feed_Schema::OPTION_DB_VERSION) !== '2', 'failed column verification leaves the schema version unrecorded');
+check(count($GLOBALS['feed_test_ddl']) === 3 && get_option(ADC_Feed_Schema::OPTION_DB_VERSION) !== ADC_Feed_Schema::DB_VERSION, 'failed column verification leaves the schema version unrecorded');
 $GLOBALS['feed_test_ddl'] = array();
 $GLOBALS['wpdb']->columns_ready = true;
 ADC_Feed_Schema::maybe_upgrade();
-check(count($GLOBALS['feed_test_ddl']) === 3 && get_option(ADC_Feed_Schema::OPTION_DB_VERSION) === '2', 'schema migration retries and records v2 after verification');
+check(count($GLOBALS['feed_test_ddl']) === 3 && get_option(ADC_Feed_Schema::OPTION_DB_VERSION) === ADC_Feed_Schema::DB_VERSION, 'schema migration retries and records the current version after verification');
+// A v2 site whose runs table still lacks products_total must not be recorded as upgraded.
+$GLOBALS['feed_test_ddl'] = array();
+update_option(ADC_Feed_Schema::OPTION_DB_VERSION, '2');
+$GLOBALS['wpdb']->legacy_runs = true;
+ADC_Feed_Schema::maybe_upgrade();
+check(count($GLOBALS['feed_test_ddl']) === 3 && get_option(ADC_Feed_Schema::OPTION_DB_VERSION) === '2', 'v2 to v3 upgrade requires the products_total column before recording the version');
+$GLOBALS['wpdb']->legacy_runs = false;
+ADC_Feed_Schema::maybe_upgrade();
+check(get_option(ADC_Feed_Schema::OPTION_DB_VERSION) === '3', 'v2 to v3 upgrade is recorded once the column exists');
+$GLOBALS['feed_test_ddl'] = $ddl; // Restore the baseline the next assertion counts against.
 $GLOBALS['wpdb']->show_columns_calls = 0;
 $GLOBALS['feed_test_get_option_calls'] = 0;
 ADC_Feed_Schema::maybe_upgrade();

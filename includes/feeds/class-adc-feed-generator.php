@@ -298,6 +298,10 @@ final class ADC_Feed_Generator
             if ('filtered' === ($config['scope'] ?? '') && empty($config['categories'])) {
                 throw new RuntimeException('filtered_scope_requires_categories');
             }
+            // Source total for the progress bar; fixed for the whole run.
+            if (method_exists('ADC_Feed_Catalog', 'count')) {
+                $wpdb->update($runs_table, array('products_total' => ADC_Feed_Catalog::count($config)), array('id' => $run_id), array('%d'), array('%d'));
+            }
             if ('google' === $channel && method_exists($profile_class, 'validate_config')) {
                 $profile_errors = $profile_class::validate_config($config);
                 if (!empty($profile_errors)) {

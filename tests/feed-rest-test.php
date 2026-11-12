@@ -573,6 +573,7 @@ ADC_Feed_Store::$runs[$run_feed] = array(
     'finished_at' => '2026-11-07 10:00:09',
     'examined'    => 12,
     'exported'    => 9,
+    'total'       => 40,
     'errors'      => array(
         array('code' => 'feed_busy', 'count' => 2),
         array('code' => 'Bad Path /var/x'),
@@ -586,7 +587,7 @@ ADC_Feed_Store::$runs[$run_feed] = array(
 );
 $with_run = ADC_Feed_Rest::handle_get(req(array('id' => (string) $run_feed)));
 $lr = $with_run->data['feed']['last_run'] ?? null;
-check(is_array($lr) && $lr['status'] === 'failed' && $lr['examined'] === 12 && $lr['exported'] === 9, 'get: last_run carries status and counters');
+check(is_array($lr) && $lr['status'] === 'failed' && $lr['examined'] === 12 && $lr['exported'] === 9 && $lr['total'] === 40, 'get: last_run carries status, counters and the source total');
 check(is_array($lr) && $lr['errors'] === array(
     array('code' => 'feed_busy', 'count' => 3),
     array('code' => 'unknown_diagnostic', 'count' => 2),

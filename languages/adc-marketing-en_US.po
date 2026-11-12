@@ -9399,3 +9399,7 @@ msgstr "Main product only, at the highest price"
 
 msgid "Feedurile de produse pentru Google Shopping, Meta și TikTok, construite din catalogul WooCommerce."
 msgstr "Product feeds for Google Shopping, Meta, and TikTok, built from the WooCommerce catalog."
+
+#, php-format
+msgid "%1$s din %2$s produse procesate (%3$s%)"
+msgstr "%1$s of %2$s products processed (%3$s%)"

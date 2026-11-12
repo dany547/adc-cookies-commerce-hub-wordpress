@@ -1494,6 +1494,7 @@ final class ADC_Feed_Rest
             'finished_at' => self::clip((string) ($run['finished_at'] ?? ''), 40),
             'examined'    => max(0, (int) ($run['examined'] ?? 0)),
             'exported'    => max(0, (int) ($run['exported'] ?? 0)),
+            'total'       => max(0, (int) ($run['total'] ?? 0)),
             'errors'      => self::diagnostics($run['errors'] ?? array()),
             'warnings'    => self::diagnostics($run['warnings'] ?? array()),
         );

@@ -266,6 +266,18 @@ for (const scope of scopes) {
   assert(failText.includes('Sesiunea a expirat'), 'a 403 on categories shows the session-expired message, got: ' + failText);
   delete global.__categoriesStatus;
 
+  // Deterministic generation progress: value/max and a percentage line when the run knows its total.
+  const progressOf = (run) => feeds.runNode(run, {}).all((node) => node.tagName === 'PROGRESS')[0];
+  const running = feeds.runNode({ status: 'running', started_at: '2026-11-12 10:00:00', examined: 50, exported: 48, total: 200, errors: [], warnings: [] }, {});
+  const bar = running.all((node) => node.tagName === 'PROGRESS')[0];
+  assert(bar && bar.getAttribute('value') === '50' && bar.getAttribute('max') === '200', 'running run with a total renders a determinate progress bar');
+  assert(running.textContent.includes('50 din 200 produse procesate (25%)'), 'progress text shows processed, total and percentage');
+  const overshoot = feeds.runNode({ status: 'running', examined: 260, exported: 260, total: 250, errors: [], warnings: [] }, {});
+  assert(overshoot.textContent.includes('250 din 250 produse procesate (100%)'), 'percentage never exceeds 100');
+  const noTotal = progressOf({ status: 'running', examined: 10, exported: 10, errors: [], warnings: [] });
+  assert(noTotal && noTotal.getAttribute('value') === null && noTotal.getAttribute('max') === null, 'running run without a total keeps the indeterminate bar');
+  assert.strictEqual(progressOf({ status: 'complete', examined: 250, exported: 250, total: 250, errors: [], warnings: [] }), undefined, 'no progress bar once the run has finished');
+
   console.log('admin-feeds-render-test: PASS (all/categories/Smart summaries RO+EN; Smart selectors render; taxonomy picker)');
 })().catch((error) => {
   console.error(error.stack || error.message);

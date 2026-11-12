@@ -272,4 +272,22 @@ catalog_check(ADC_Feed_Catalog::items(array('scope' => 'all', 'variants' => 'par
 $GLOBALS['catalog_products'] = null;
 $GLOBALS['catalog_parents'] = array();
 
+
+// --- count(): the progress-bar total uses the same query as items() --------------------------------
+$GLOBALS['catalog_products'] = array(new CatalogTestProduct(), new CatalogTestProduct(), new CatalogTestProduct());
+$examined_before = ADC_Feed_Catalog::last_examined();
+$calls_before = $GLOBALS['catalog_calls'];
+catalog_check(ADC_Feed_Catalog::count(array('scope' => 'all')) === 3, 'count() returns the WooCommerce total for the same query');
+catalog_check($GLOBALS['catalog_calls'] === $calls_before + 1 && ADC_Feed_Catalog::last_examined() === $examined_before, 'count() issues one query and leaves items() pagination state alone');
+catalog_check($GLOBALS['catalog_query']['limit'] === 1 && $GLOBALS['catalog_query']['paginate'] === true && $GLOBALS['catalog_query']['return'] === 'ids', 'count() reads one cheap paginated page of IDs');
+ADC_Feed_Catalog::count(array('scope' => 'filtered', 'categories' => array('tea'), 'in_stock_only' => true, 'variants' => 'parent'));
+catalog_check($GLOBALS['catalog_query']['category'] === array('tea') && $GLOBALS['catalog_query']['stock_status'] === 'instock'
+    && $GLOBALS['catalog_query']['type'] === array('simple', 'variable', 'external'), 'count() applies scope, categories, stock and variants like items()');
+$calls_before = $GLOBALS['catalog_calls'];
+catalog_check(ADC_Feed_Catalog::count(array('scope' => 'filtered', 'categories' => array())) === 0 && $GLOBALS['catalog_calls'] === $calls_before, 'count() of a filtered feed without categories is 0 and never queries');
+catalog_check(ADC_Feed_Catalog::count(array('scope' => 'smart', 'smart_product_ids' => array())) === 0 && $GLOBALS['catalog_calls'] === $calls_before, 'count() of an empty smart selection is 0 and never queries');
+ADC_Feed_Catalog::count(array('scope' => 'smart', 'smart_product_ids' => array(5, '5', 0, 9)));
+catalog_check($GLOBALS['catalog_query']['include'] === array(5, 9), 'count() of a smart selection counts the valid unique IDs');
+$GLOBALS['catalog_products'] = null;
+
 echo "feed-catalog-test: PASS\n";

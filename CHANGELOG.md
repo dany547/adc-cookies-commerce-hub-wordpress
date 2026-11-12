@@ -16,6 +16,11 @@ commit/tag de release — workflow-ul `version-bump.yml` nu rescrie dată; o fac
 responsabilul de release înainte de tag. Intrările viitoare `în lucru` rămân
 neatinse până la publicare.
 
+## [2.7.5] - în lucru
+
+### Adăugat
+- Feed: bara de progres arată câte produse au fost procesate din total, cu procent, la generarea feedului. Totalul se salvează o dată la începutul rulării (`products_total`, versiunea schemei 3); rulările vechi, fără total, păstrează bara nedeterminată.
+
 ## [2.7.4] - în lucru
 
 ### Modificat
