@@ -16,6 +16,11 @@ commit/tag de release — workflow-ul `version-bump.yml` nu rescrie dată; o fac
 responsabilul de release înainte de tag. Intrările viitoare `în lucru` rămân
 neatinse până la publicare.
 
+## [2.7.3] - în lucru
+
+### Reparat
+- Feed, pasul 3: categoriile magazinului nu se puteau încărca pe site-urile cu verificare de nonce pe header. Cererea REST de categorii trimite acum `X-WP-Nonce`, iar nonce-ul nu mai apare în query string. La 401/403 apare mesajul de sesiune expirată în loc de eroarea generică.
+
 ## [2.7.2] - în lucru
 
 ### Adăugat

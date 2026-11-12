@@ -1351,10 +1351,18 @@
     }
 
     /** Fetch WooCommerce categories once per URL and validate the response envelope. */
-    function loadCategories(url) {
+    function loadCategories(url, nonce) {
         if (!categoryPromises.has(url)) {
-            categoryPromises.set(url, window.fetch(url, { credentials: 'same-origin' }).then(function (response) {
-                if (!response.ok) { throw new Error('categories_load_failed'); }
+            // The REST permission check reads only the X-WP-Nonce header, never a query argument.
+            categoryPromises.set(url, window.fetch(url, {
+                credentials: 'same-origin',
+                headers: { 'X-WP-Nonce': nonce || '', Accept: 'application/json' }
+            }).then(function (response) {
+                if (!response.ok) {
+                    var failure = new Error('categories_load_failed');
+                    failure.status = response.status;
+                    throw failure;
+                }
                 return response.json();
             }).then(function (data) {
                 var items = data && Array.isArray(data.items) ? data.items : [];
@@ -1792,7 +1800,6 @@
         var labels = parseLabels(root.getAttribute('data-diagnostic-labels'));
         var channels = parseChannels(root.getAttribute('data-channels')) || DEFAULT_CHANNELS;
         var categoriesUrl = root.getAttribute('data-categories-url') || '';
-        if (categoriesUrl) { categoriesUrl += (categoriesUrl.indexOf('?') === -1 ? '?' : '&') + '_wpnonce=' + encodeURIComponent(nonce); }
         var taxonomyUrls = [root.getAttribute('data-taxonomy-url') || '', root.getAttribute('data-taxonomy-fallback-url') || ''];
         var sources = parseSourceLists(root.getAttribute('data-sources'));
         var statsEnabled = root.getAttribute('data-stats-enabled') === '1';
@@ -1819,6 +1826,7 @@
             taxonomyStatus: 'idle',
             pendingRedraw: false,
             categoriesStatus: 'idle',
+            categoriesErrorStatus: 0,
             categoryFilter: '',
             unmappedOnly: false,
             suggestions: {},
@@ -1925,7 +1933,7 @@
         function ensureCategoryData() {
             if (app.categoriesStatus !== 'idle') { return; }
             app.categoriesStatus = 'loading';
-            loadCategories(categoriesUrl).then(function (items) {
+            loadCategories(categoriesUrl, nonce).then(function (items) {
                 app.categories = items;
                 app.categoriesTruncated = !!items.truncated;
                 app.categoryTree = buildCategoryTree(items);
@@ -1933,7 +1941,7 @@
                 prepareCategoryState();
                 draw();
                 scheduleTaxonomy();
-            }).catch(function () { app.categoriesStatus = 'error'; draw(); });
+            }).catch(function (error) { app.categoriesStatus = 'error'; app.categoriesErrorStatus = error && error.status ? error.status : 0; draw(); });
         }
 
         /** The bundled taxonomy is fetched on the first dropdown open or when the browser is idle after render. */
@@ -2871,7 +2879,7 @@
                 ]);
             }
             if (app.categoriesStatus === 'error') {
-                return el('section', { className: 'adc-feeds-cat', role: 'alert' }, [el('p', { className: 'adc-feeds__notice adc-feeds__notice--error', text: t('feed_ui_233') })]);
+                return el('section', { className: 'adc-feeds-cat', role: 'alert' }, [el('p', { className: 'adc-feeds__notice adc-feeds__notice--error', text: app.categoriesErrorStatus === 401 || app.categoriesErrorStatus === 403 ? MSG_EXPIRED : t('feed_ui_233') })]);
             }
             var mapped = effectiveMapping(app.categoryTree, w.categoryMap, w.defaultCategory);
             var ownCount = 0; var inheritedCount = 0; var unmappedCount = 0;

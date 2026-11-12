@@ -165,6 +165,11 @@ for (const scope of scopes) {
   const taxonomyData = { version: '2021-09-21', items: [['212', '0', 'Cămăși și tricouri'], ['3917', '0', '<img src=x onerror=alert(1)>']] };
   global.window.fetch = async (url, init) => {
     fetchCalls.push({ url, init });
+    if (url.includes('/feeds/categories')) {
+      assert.strictEqual(init && init.headers && init.headers['X-WP-Nonce'], 'test-nonce', 'categories request carries the X-WP-Nonce header');
+      assert(!url.includes('_wpnonce'), 'nonce is not placed in the query string');
+      if (global.__categoriesStatus) return { ok: false, status: global.__categoriesStatus, json: async () => ({ code: 'adc_feed_bad_nonce' }) };
+    }
     const body = url.includes('taxonomy-') ? taxonomyData : { items: [{ id: 15, parent: 0, name: 'Tricouri', count: 2 }, { id: 16, parent: 15, name: 'Bluze', count: 1 }] };
     return { ok: true, status: 200, json: async () => body };
   };
@@ -201,7 +206,7 @@ for (const scope of scopes) {
   assert(visibleRows.every((node) => node.hidden === false), 'matching row and ancestor remain visible');
   categorySearch.value = '';
   categorySearch.listeners.input[0]({ target: categorySearch });
-  assert(fetchCalls.some((call) => call.url.startsWith('/wp-json/adc/v1/feeds/categories')), 'WooCommerce categories use the shared loader');
+  assert(fetchCalls.some((call) => call.url.startsWith('/wp-json/adc/v1/feeds/categories') && !call.url.includes('_wpnonce')), 'WooCommerce categories use the shared loader');
 
   // The taxonomy loads lazily: on first open at the latest (the idle fallback may already have fetched it).
   await flushAll();
@@ -239,6 +244,27 @@ for (const scope of scopes) {
   assert.strictEqual(rendered.getAttribute('data-value'), '212', 'selection stores the stable taxonomy ID on the control');
   assert.strictEqual(taxonomyRoot.all((node) => node.className === 'adc-feeds-cat__badge').length, 0, 'accepted suggestion is no longer pending');
   assert(taxonomyRoot.all((node) => node.tagName === 'BUTTON' && node.getAttribute('aria-label') === 'Golește').length >= 1, 'clear button appears once a value is set');
+
+  // A 403 on the categories route shows the expired-session message, not the generic load failure.
+  global.__categoriesStatus = 403;
+  const failRoot = new Node('div');
+  for (const [key, value] of Object.entries(taxonomyRoot.attributes)) failRoot.setAttribute(key, value);
+  failRoot.setAttribute('data-categories-url', '/wp-json/adc/v1/feeds/categories?fail=1');
+  feeds.mount(failRoot);
+  await flushAll();
+  const failButton = (label) => failRoot.find((node) => node.tagName === 'BUTTON' && node.textContent === label);
+  failButton('Feed nou').click();
+  const failName = failRoot.find((node) => node.tagName === 'INPUT' && node.getAttribute('name') === 'name');
+  failName.value = 'Fail';
+  failName.listeners.input[0]({ target: failName });
+  failButton('Continuă').click();
+  await flushAll();
+  failButton('Continuă').click();
+  await flushAll();
+  await flushAll();
+  const failText = failRoot.all((node) => node.className === 'adc-feeds__notice adc-feeds__notice--error').map((node) => node.textContent).join('|');
+  assert(failText.includes('Sesiunea a expirat'), 'a 403 on categories shows the session-expired message, got: ' + failText);
+  delete global.__categoriesStatus;
 
   console.log('admin-feeds-render-test: PASS (all/categories/Smart summaries RO+EN; Smart selectors render; taxonomy picker)');
 })().catch((error) => {
