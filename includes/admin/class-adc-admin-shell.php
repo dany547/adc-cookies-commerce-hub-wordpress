@@ -700,7 +700,7 @@ final class ADC_Admin_Shell implements ADC_Module_Interface
             'custom-events' => __('Definește evenimente proprii (click-uri, formulare, scroll) fără cod și trimite-le în dataLayer și pe server.', 'adc-marketing'),
             'matching'  => __('Trimite platformelor e-mailul și telefonul clienților doar ca hash, ca să atribuie mai multe comenzi campaniilor.', 'adc-marketing'),
             'platforms' => __('Starea fiecărei platforme dintr-o privire: ce se încarcă în browser, ce pleacă de pe server și ce trebuie verificat.', 'adc-marketing'),
-            'feeds'     => __('Feedurile de produse pentru Google, Meta, TikTok și OLX, construite din catalogul WooCommerce.', 'adc-marketing'),
+            'feeds'     => __('Feedurile de produse pentru Google Shopping, Meta și TikTok, construite din catalogul WooCommerce.', 'adc-marketing'),
             'meta'      => __('Trimite către Meta (Facebook și Instagram) evenimentele magazinului, pentru optimizarea reclamelor și publicuri.', 'adc-marketing'),
             'ga4'       => __('Trimite evenimentele de pe server către Google Analytics 4, mai fiabil decât o etichetă din browser.', 'adc-marketing'),
             'tiktok'    => __('Trimite către TikTok evenimentele magazinului, pentru optimizarea reclamelor și publicuri.', 'adc-marketing'),

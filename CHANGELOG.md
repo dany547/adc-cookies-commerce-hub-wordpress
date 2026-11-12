@@ -16,6 +16,11 @@ commit/tag de release — workflow-ul `version-bump.yml` nu rescrie dată; o fac
 responsabilul de release înainte de tag. Intrările viitoare `în lucru` rămân
 neatinse până la publicare.
 
+## [2.7.4] - în lucru
+
+### Modificat
+- Tabul Feeduri: textul introductiv duplicat a fost eliminat, iar descrierea tabului enumeră doar destinațiile disponibile (Google Shopping, Meta și TikTok).
+
 ## [2.7.3] - în lucru
 
 ### Reparat

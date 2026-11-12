@@ -201,9 +201,12 @@ switch ($state) {
             check(str_contains($all, 'Cerințe Catalog lipsă: XMLWriter') && str_contains($all, 'tab=logs'), "[{$state}] compact critical-requirement warning links to Logs");
             check(!str_contains($all, 'Protecția snapshot-urilor a fost verificată automat.') && !str_contains($all, 'Verificarea automată nu a putut fi finalizată.'), "[{$state}] HTTP probe details stay out of Catalog");
         }
-        foreach (array('Google', 'Meta', 'TikTok', 'OLX', 'personalizat') as $platform) {
-            check(str_contains($all, $platform), "[active] description mentions {$platform}");
+        check(!str_contains($all, 'adc-feeds__text') && !str_contains($all, 'Feedurile trimit catalogul'), "[{$state}] the redundant intro paragraph is gone");
+        $tab_description = ADC_Admin_Shell::page_intro('feeds');
+        foreach (array('Google Shopping', 'Meta', 'TikTok') as $platform) {
+            check(str_contains($tab_description, $platform), "[{$state}] tab description names {$platform}");
         }
+        check(!str_contains($tab_description, 'OLX'), "[{$state}] tab description does not promise OLX");
         check(str_contains($all, 'data-adc-feeds'), '[active] JS mount point present');
         $localized = $GLOBALS['adc_feeds_inline_scripts'][0] ?? array();
         check(($localized['handle'] ?? '') === 'adc-admin-feeds' && ($localized['position'] ?? '') === 'before', '[active] PHP gettext strings are attached before the feed script');
@@ -222,8 +225,6 @@ switch ($state) {
         check(str_contains($all, 'data-taxonomy-url="https://example.test/plugins/adc-marketing/data/google-product-taxonomy.en-US.json?ver=2.7.2"'), "[{$state}] bundled locale taxonomy URL is versioned");
         check(str_contains($all, 'data-taxonomy-fallback-url="https://example.test/plugins/adc-marketing/data/google-product-taxonomy.en-US.json?ver=2.7.2"'), "[{$state}] English taxonomy fallback URL is versioned");
         check(!str_contains($all, 'data-categories='), "[{$state}] categories are not serialized into the page markup");
-        check(!str_contains($all, 'Deocamdată este disponibil'), "[{$state}] the availability sentence is current");
-        check(str_contains($all, 'Sunt disponibile feedurile pentru Google Shopping, Meta și TikTok'), "[{$state}] the availability sentence names Google, Meta and TikTok");
         check(preg_match('/data-sources="([^"]*)"/', $all, $sm) === 1, "[{$state}] parameter source attribute present");
         $sources = json_decode(html_entity_decode($sm[1] ?? '', ENT_QUOTES, 'UTF-8'), true);
         check(is_array($sources) && in_array(array('value' => 'name', 'label' => 'Nume'), $sources['native'] ?? array(), true), "[{$state}] native sources include the product name");

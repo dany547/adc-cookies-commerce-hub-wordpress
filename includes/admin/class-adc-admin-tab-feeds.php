@@ -420,7 +420,6 @@ final class ADC_Admin_Tab_Feeds implements ADC_Admin_Tab_Interface
      */
     private function render_active(): void
     {
-        echo '<p class="adc-feeds__text">' . esc_html__('Feedurile trimit catalogul de produse către Google, Meta, TikTok, OLX sau către un format personalizat. Sunt disponibile feedurile pentru Google Shopping, Meta și TikTok; OLX și formatul personalizat urmează.', 'adc-marketing') . '</p>';
         $strings = wp_json_encode(self::frontend_strings());
         if (is_string($strings) && '' !== $strings && function_exists('wp_add_inline_script')) {
             wp_add_inline_script('adc-admin-feeds', 'window.ADC_FEEDS_STRINGS = ' . $strings . ';', 'before');

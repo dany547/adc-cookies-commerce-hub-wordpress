@@ -5231,11 +5231,6 @@ msgid "Registrul conține ID-uri interne de comandă pentru a preveni dublarea; 
 msgstr "The ledger stores internal order IDs to prevent duplicates. Its retention "
 "period cannot be shorter than that of the financial aggregates."
 
-msgid "Feedurile de produse pentru Google, Meta, TikTok și OLX, construite din "
-"catalogul WooCommerce."
-msgstr "Product feeds for Google, Meta, TikTok, and OLX, built from the WooCommerce "
-"catalog."
-
 msgid "Catalog"
 msgstr "Catalog"
 
@@ -5293,18 +5288,6 @@ msgstr "Ask an administrator with permission to activate plugins to activate "
 
 msgid "Nu ai creat încă niciun feed"
 msgstr "You haven't created any feeds yet"
-
-msgid "Feedurile trimit catalogul de produse către Google, Meta, TikTok, OLX sau "
-"către un format personalizat. Configurarea feedurilor urmează în etapele "
-"următoare."
-msgstr "Feeds send your product catalog to Google, Meta, TikTok, OLX, or a custom "
-"format. Feed configuration will be available in a later stage."
-
-msgid "Feedurile trimit catalogul de produse către Google, Meta, TikTok, OLX sau "
-"către un format personalizat. Deocamdată este disponibil feedul pentru "
-"Google."
-msgstr "Feeds send your product catalogue to Google, Meta, TikTok, OLX, or a custom "
-"format. Google feeds are currently available."
 
 msgid "Se încarcă feedurile…"
 msgstr "Loading feeds…"
@@ -6499,13 +6482,6 @@ msgid "Nu există imagini secundare; Google le recomandă pentru prezentarea "
 "produsului."
 msgstr "There are no additional images; Google recommends them to showcase the "
 "product."
-
-msgid "Feedurile trimit catalogul de produse către Google, Meta, TikTok, OLX sau "
-"către un format personalizat. Sunt disponibile feedurile pentru Google "
-"Shopping, Meta și TikTok; OLX și formatul personalizat urmează."
-msgstr "Feeds send the product catalog to Google, Meta, TikTok, OLX, or a custom "
-"format. Google Shopping, Meta, and TikTok feeds are available; OLX and the "
-"custom format are coming later."
 
 msgid "Descriere scurtă"
 msgstr "Short description"
@@ -9420,3 +9396,6 @@ msgstr "Main product only, at the lowest price"
 
 msgid "Doar produsul principal, la prețul cel mai mare"
 msgstr "Main product only, at the highest price"
+
+msgid "Feedurile de produse pentru Google Shopping, Meta și TikTok, construite din catalogul WooCommerce."
+msgstr "Product feeds for Google Shopping, Meta, and TikTok, built from the WooCommerce catalog."
