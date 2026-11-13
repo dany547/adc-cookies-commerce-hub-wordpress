@@ -617,10 +617,10 @@ final class ADC_Tracking_Rest implements ADC_Module_Interface
     }
 
     /**
-     * Validated same-site source URL.
+     * Return the explicit port or the scheme default (443/80), otherwise 0.
      *
-     * @param string $raw Client URL.
-     * @return string
+     * @param array<string, mixed> $parts URL parts.
+     * @return int
      */
     private static function origin_port(array $parts): int
     {
@@ -635,6 +635,12 @@ final class ADC_Tracking_Rest implements ADC_Module_Interface
         };
     }
 
+    /**
+     * Validated same-site source URL.
+     *
+     * @param string $raw Client URL.
+     * @return string
+     */
     private static function source_url(string $raw): string
     {
         $raw = substr(trim($raw), 0, 500);

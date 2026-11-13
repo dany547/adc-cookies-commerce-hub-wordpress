@@ -11,6 +11,7 @@ $GLOBALS['feed_module_scheduled_events'] = array();
 $GLOBALS['feed_module_probe_calls'] = 0;
 $GLOBALS['feed_module_prepare_calls'] = 0;
 $GLOBALS['feed_module_storage_inspect'] = '';
+$GLOBALS['feed_module_can_prepare'] = false;
 function add_action(string $hook, callable|array|string $callback, int $priority = 10, int $accepted_args = 1): void
 {
     $GLOBALS['feed_module_hooks'][] = array($hook, $callback, $priority, $accepted_args);
@@ -42,6 +43,11 @@ final class ADC_Feed_Store
     {
         $path = $GLOBALS['feed_module_storage_inspect'] ?? '';
         return is_string($path) ? $path : '';
+    }
+    /** Stub: passive "can be prepared later" result controlled by the test. */
+    public static function storage_can_be_prepared(): bool
+    {
+        return (bool) ($GLOBALS['feed_module_can_prepare'] ?? false);
     }
     /** Stub: counts calls so the test can prove requirements() never runs the live HTTP probe. */
     public static function storage_autotest(): array
@@ -91,6 +97,17 @@ $not_ready = ADC_Feed_Module::requirements();
 check(!is_dir($missing_dir), 'requirements() does not create the storage directory');
 check($GLOBALS['feed_module_prepare_calls'] === 0, 'requirements() never calls prepare_storage_directory()');
 check(!$not_ready[4]['ok'], 'storage_writable is false when inspect reports storage is not prepared');
+
+// Not prepared yet but preparable: neutral and non-blocking (ok), no "critical" wording.
+$GLOBALS['feed_module_can_prepare'] = true;
+$preparable_item = ADC_Feed_Module::requirements()[4];
+check($preparable_item['code'] === 'storage_writable' && $preparable_item['ok'] === true, 'unprepared but preparable storage is not a blocking requirement');
+check(str_contains($preparable_item['label'], 'nu este încă pregătit') && str_contains($preparable_item['label'], 'verificarea zilnică'), 'unprepared storage label is neutral and names the automatic creation');
+// Not preparable: blocking.
+$GLOBALS['feed_module_can_prepare'] = false;
+$blocked_item = ADC_Feed_Module::requirements()[4];
+check($blocked_item['code'] === 'storage_writable' && $blocked_item['ok'] === false, 'storage that cannot be prepared or written is blocking');
+check(str_contains($blocked_item['label'], 'nu poate fi creat sau scris'), 'blocking storage label describes the write failure');
 
 // An existing writable directory reported by inspect makes storage_writable true.
 $GLOBALS['feed_module_storage_inspect'] = sys_get_temp_dir();

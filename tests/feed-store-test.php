@@ -248,4 +248,29 @@ foreach (glob($GLOBALS['store_test_upload_dir'] . '/.*') ?: array() as $path) { 
 @rmdir($GLOBALS['store_test_uploads'] . '/adc-feeds');
 @rmdir($GLOBALS['store_test_uploads']);
 
+// Passive storage inspection on the real functions, in an isolated temporary uploads root.
+$saved_uploads = $GLOBALS['store_test_uploads'];
+$inspect_root = sys_get_temp_dir() . '/adc-feed-inspect-' . bin2hex(random_bytes(8));
+mkdir($inspect_root, 0775, true);
+$GLOBALS['store_test_uploads'] = $inspect_root;
+$inspect_dir = $inspect_root . '/adc-feeds';
+store_check(ADC_Feed_Store::inspect_storage_directory() === '' && !is_dir($inspect_dir), 'inspect returns empty and creates nothing when storage is missing');
+store_check(ADC_Feed_Store::storage_can_be_prepared() && !is_dir($inspect_dir), 'can_be_prepared is true for writable uploads without creating storage');
+mkdir($inspect_dir, 0775);
+store_check(ADC_Feed_Store::inspect_storage_directory() === '', 'inspect rejects a directory without index.php');
+file_put_contents($inspect_dir . '/index.php', "<?php exit; ?>\n");
+store_check(ADC_Feed_Store::inspect_storage_directory() === realpath($inspect_dir), 'inspect returns the real path when the guard starts with <?php');
+file_put_contents($inspect_dir . '/index.php', 'hello');
+store_check(ADC_Feed_Store::inspect_storage_directory() === '', 'inspect rejects an index.php that does not start with <?php');
+unlink($inspect_dir . '/index.php');
+rmdir($inspect_dir);
+$link_target = $inspect_root . '-target';
+mkdir($link_target, 0775);
+symlink($link_target, $inspect_dir);
+store_check(ADC_Feed_Store::inspect_storage_directory() === '' && !ADC_Feed_Store::storage_can_be_prepared(), 'symlinked adc-feeds is rejected by inspection and preparation checks');
+unlink($inspect_dir);
+rmdir($link_target);
+rmdir($inspect_root);
+$GLOBALS['store_test_uploads'] = $saved_uploads;
+
 echo "feed-store-test: PASS\n";

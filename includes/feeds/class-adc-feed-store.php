@@ -264,6 +264,10 @@ final class ADC_Feed_Store
      * Returns the real path only when the directory already exists, is not a symlink,
      * is writable, and its index.php guard is a regular readable file starting with "<?php".
      * Returns '' otherwise, including when storage has not been prepared yet.
+     *
+     * The "<?php" requirement on index.php is intentional: a missing or altered guard is
+     * reported as not prepared until the cron probe rewrites it, so storage without a
+     * verified guard is never reported as safe.
      */
     public static function inspect_storage_directory(): string
     {
@@ -284,6 +288,32 @@ final class ADC_Feed_Store
             return '';
         }
         return $real;
+    }
+
+    /**
+     * Passively check whether storage could be created later: never creates or writes anything.
+     *
+     * True when the uploads base exists, is a real writable directory, and the adc-feeds
+     * path is either absent or already a real writable directory (not a symlink or file).
+     */
+    public static function storage_can_be_prepared(): bool
+    {
+        if (!function_exists('wp_upload_dir')) {
+            return false;
+        }
+        $uploads = wp_upload_dir(null, false);
+        if (!is_array($uploads) || !empty($uploads['error']) || empty($uploads['basedir'])) {
+            return false;
+        }
+        $base = rtrim((string) $uploads['basedir'], '/\\');
+        if (is_link($base) || !is_dir($base) || !is_writable($base)) {
+            return false;
+        }
+        $directory = $base . DIRECTORY_SEPARATOR . 'adc-feeds';
+        if (is_link($directory) || (file_exists($directory) && !is_dir($directory))) {
+            return false;
+        }
+        return !is_dir($directory) || is_writable($directory);
     }
 
     /** Create persistent storage; guarded PHP snapshots do not depend on server config files. */

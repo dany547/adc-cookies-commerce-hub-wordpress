@@ -34,8 +34,16 @@ final class ADC_Feed_Module implements ADC_Module_Interface
      */
     public static function requirements(): array
     {
-        // Passive check only: rendering a tab must never create or write the storage directory.
+        // Passive checks only: rendering a tab must never create or write the storage directory.
         $directory = class_exists('ADC_Feed_Store') ? ADC_Feed_Store::inspect_storage_directory() : '';
+        $storage_ready = '' !== $directory;
+        $storage_preparable = !$storage_ready && class_exists('ADC_Feed_Store') && ADC_Feed_Store::storage_can_be_prepared();
+        // Not prepared yet is neutral (ok): the cron probe or the first generation creates it.
+        $storage_label = match (true) {
+            $storage_ready => __('Directorul persistent adc-feeds poate fi scris.', 'adc-marketing'),
+            $storage_preparable => __('Directorul persistent adc-feeds nu este încă pregătit. Va fi creat automat la verificarea zilnică sau la prima generare.', 'adc-marketing'),
+            default => __('Directorul persistent adc-feeds nu poate fi creat sau scris. Verifică permisiunile directorului de uploads.', 'adc-marketing'),
+        };
         $probe = class_exists('ADC_Feed_Store')
             ? self::cached_storage_probe()
             : array('status' => 'storage_unavailable', 'ok' => false, 'warning' => true, 'exposed' => false);
@@ -57,7 +65,7 @@ final class ADC_Feed_Module implements ADC_Module_Interface
             array('code' => 'woocommerce_version', 'label' => __('WooCommerce 9.5 sau o versiune mai nouă este disponibil.', 'adc-marketing'), 'ok' => '' !== $wc_version && version_compare($wc_version, '9.5', '>=')),
             array('code' => 'xmlreader', 'label' => __('Extensia PHP XMLReader este disponibilă.', 'adc-marketing'), 'ok' => class_exists('XMLReader')), 
             array('code' => 'xmlwriter', 'label' => __('Extensia PHP XMLWriter este disponibilă.', 'adc-marketing'), 'ok' => class_exists('XMLWriter')),
-            array('code' => 'storage_writable', 'label' => __('Directorul persistent adc-feeds poate fi scris.', 'adc-marketing'), 'ok' => '' !== $directory && is_writable($directory)),
+            array('code' => 'storage_writable', 'label' => $storage_label, 'ok' => $storage_ready || $storage_preparable),
             array(
                 'code' => 'storage_autotest',
                 'status' => (string) ($probe['status'] ?? 'storage_probe_unavailable'),
