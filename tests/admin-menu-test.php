@@ -50,6 +50,11 @@ ADC_Autoloader::register();
 if (!interface_exists('ADC_Module_Interface')) {
     eval('interface ADC_Module_Interface {}');
 }
+add_filter('adc_admin_tabs', static function (mixed $tabs): array {
+    $tabs = is_array($tabs) ? $tabs : array();
+    $tabs[] = 'ADC_Admin_Tab_Offers';
+    return $tabs;
+});
 
 $failed = 0;
 function check(bool $ok, string $label): void
@@ -73,6 +78,7 @@ $expected = array(
     'Măsurare'            => array(null, null), // first tab depends on which measurement tabs exist
     'Platforme'           => array('admin.php?page=adc-marketing&tab=platforms', 'platforms'),
     'Catalog'             => array('admin.php?page=adc-marketing&tab=feeds', 'feeds'),
+    'Oferte'               => array('admin.php?page=adc-marketing&tab=offers', 'offers'),
     'Jurnale'             => array('admin.php?page=adc-marketing&tab=logs', 'logs'),
 );
 
@@ -97,7 +103,7 @@ foreach ($subs as $i => $sub) {
 // Navigation membership after the IA regrouping (design review F6): GTM sits
 // with the platforms it configures; the group keys and slugs are unchanged.
 $groups = ADC_Admin_Shell::nav_groups();
-check(array_keys($groups) === array('dashboard', 'consent', 'measurement', 'integrations', 'catalog', 'logs'), 'nav group keys and order unchanged: ' . implode(' / ', array_keys($groups)));
+check(array_keys($groups) === array('dashboard', 'consent', 'measurement', 'integrations', 'catalog', 'offers', 'logs'), 'nav group keys and order includes standalone Offers: ' . implode(' / ', array_keys($groups)));
 check(in_array('gtm', $groups['integrations']['tabs'], true), 'gtm belongs to the Platforme (integrations) group');
 check(!in_array('gtm', $groups['measurement']['tabs'], true), 'gtm is no longer under Măsurare');
 check($groups['measurement']['tabs'] === array_values(array_intersect(array('analytics', 'events', 'custom-events', 'matching'), $groups['measurement']['tabs'])), 'Măsurare keeps only the measurement tabs');
@@ -136,7 +142,7 @@ foreach ($entries as $entry) {
         $tab_to_sub[$tab_slug] = $entry['slug'];
     }
 }
-check(isset($tab_to_sub['dashboard'], $tab_to_sub['settings'], $tab_to_sub['banner'], $tab_to_sub['cookies'], $tab_to_sub['marketing'], $tab_to_sub['gtm'], $tab_to_sub['events'], $tab_to_sub['matching'], $tab_to_sub['platforms'], $tab_to_sub['meta'], $tab_to_sub['ga4'], $tab_to_sub['tiktok'], $tab_to_sub['feeds'], $tab_to_sub['logs'], $tab_to_sub['conflicts']), 'all known tab slugs are reachable from a submenu group');
+check(isset($tab_to_sub['dashboard'], $tab_to_sub['settings'], $tab_to_sub['banner'], $tab_to_sub['cookies'], $tab_to_sub['marketing'], $tab_to_sub['gtm'], $tab_to_sub['events'], $tab_to_sub['matching'], $tab_to_sub['platforms'], $tab_to_sub['meta'], $tab_to_sub['ga4'], $tab_to_sub['tiktok'], $tab_to_sub['feeds'], $tab_to_sub['offers'], $tab_to_sub['logs'], $tab_to_sub['conflicts']), 'all known tab slugs are reachable from a submenu group');
 
 $group_of = array(
     'dashboard' => 'adc-marketing',
@@ -150,6 +156,7 @@ $group_of = array(
     'ga4' => 'admin.php?page=adc-marketing&tab=platforms',
     'tiktok' => 'admin.php?page=adc-marketing&tab=platforms',
     'feeds' => 'admin.php?page=adc-marketing&tab=feeds',
+    'offers' => 'admin.php?page=adc-marketing&tab=offers',
     'logs' => 'admin.php?page=adc-marketing&tab=logs',
     'conflicts' => 'admin.php?page=adc-marketing&tab=logs',
 );

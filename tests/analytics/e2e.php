@@ -1540,7 +1540,7 @@ if (in_array('ui', $groups, true)) {
     @$d->loadHTML('<?xml encoding="utf-8"?>' . $html);
     $text = preg_replace('/\s+/', ' ', $d->textContent);
     $paid_db = (int) $sum('orders_paid', 'count');
-    AdcVal::ok(1 === preg_match('/Comenzi plătite ' . $paid_db . '\b/u', $text), 'rendered KPI "Comenzi plătite" == DB', 'db=' . $paid_db);
+    AdcVal::ok(1 === preg_match('/Comenzi plătite\s*' . $paid_db . '\b/u', $text), 'rendered KPI "Comenzi plătite" == DB', 'db=' . $paid_db);
     $gross_db = $sum('order_total', 'amount');
     AdcVal::ok(str_contains($text, number_format($gross_db, 2, '.', ',')), 'rendered KPI gross revenue == DB', number_format($gross_db, 2, '.', ','));
     // --- final-recheck regressions -------------------------------------------------------------
@@ -1564,7 +1564,7 @@ if (in_array('ui', $groups, true)) {
         $t2 = $page_text($page_url . '&product=' . $pr->get_id());
         AdcVal::ok($pu >= 5 ? 1 === preg_match('/Bucăți vândute ' . $pu . '\b/u', $t2) : !preg_match('/Bucăți vândute ' . $pu . '\b/u', $t2), 'units tile with product filter ' . $pr->get_id() . ' equals products_daily (or hidden when under threshold)', 'db=' . $pu);
     }
-    AdcVal::ok(1 === preg_match('/Comenzi plătite ' . (int) $sum('orders_paid', 'count') . '\b/u', $page_text($page_url . '&product=' . $pa->get_id() . '&channel=search')), 'channel/product dimensions do not change paid-order financials (no attribution)');
+    AdcVal::ok(1 === preg_match('/Comenzi plătite\s*' . (int) $sum('orders_paid', 'count') . '\b/u', $page_text($page_url . '&product=' . $pa->get_id() . '&channel=search')), 'channel/product dimensions do not change paid-order financials (no attribution)');
     // Reconciliation collapsed, stylesheet once.
     $raw = adcval_http('GET', $page_url, array('cookie' => adcval_cookie($admin)))['body'];
     AdcVal::ok(1 === preg_match_all('#admin-analytics\.css#', $raw), 'admin-analytics.css referenced exactly once', (string) preg_match_all('#admin-analytics\.css#', $raw));

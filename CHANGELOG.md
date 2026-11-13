@@ -16,6 +16,21 @@ commit/tag de release — workflow-ul `version-bump.yml` nu rescrie dată; o fac
 responsabilul de release înainte de tag. Intrările viitoare `în lucru` rămân
 neatinse până la publicare.
 
+## [2.7.6] - 2026-11-13
+
+### Adăugat
+- Prezentare: panou „Statistici” cu grafice pentru citire rapidă — donut consimțit/neconsimțit cu procent central, bare Email/SMS pe canal și un grafic de activitate magazin (cereri estimate pe zi din trafic sau comenzi plătite + venit brut din commerce), plus KPI „Rată consimțământ”. Datele vin din preferințele utilizatorilor (cache 5 min) și din layer-ul de rapoarte; stări goale oneste când nu există date.
+- Interfață admin v3: shell cu topbar (logo Light/Dark), taburi canonice (Prezentare, Consimțământ, Cookies, Tracking, Feeduri, Oferte, Rapoarte, Instrumente, Setări), comutator de temă Luminos/Întunecat persistat per administrator și componente tokenizate (KPI, tabele, notices, chart-uri).
+- Oferte: modul de reduceri la cantitate și campanii de discount cu setări independente, bannere de campanie pe sloturi și shortcode-uri.
+
+### Modificat
+- i18n: catalogul englez (en_US/en_GB) este complet pentru toate șirurile sursă; interfața nu mai amestecă româna cu engleza pe site-urile cu altă localizare.
+
+### Reparat
+- Dark mode: taburile legacy (Feeduri/Catalog, Instrumente — Conflicte/Scanner/Jurnal, chrome-ul Banner, GTM, Platforme, Evenimente custom, Ajutor) folosesc acum tokeni de temă în loc de culori fixe deschise, deci fundalurile, cardurile, badge-urile și warning-urile urmăresc tema Întunecat. Previzualizarea live a bannerului rămâne intenționat deschisă (redă bannerul public).
+- Responsive: graficele nu mai forțează scroll orizontal la nivel de pagină pe ecrane înguste (plotul avea o lățime minimă derivată din aspect-ratio + min-height); tabelele lungi stau în zone de scroll. Verificat fără overflow la 320/375/768/1024/1440.
+- Prezentare: graficul de activitate nu mai apare pe un fundal gri în tema Luminos (resetarea stilului de casetă legacy, scoped pe chart-urile v3); sumarul de venit afișează text curat, fără HTML-ul `wc_price()`.
+
 ## [2.7.5] - în lucru
 
 ### Adăugat

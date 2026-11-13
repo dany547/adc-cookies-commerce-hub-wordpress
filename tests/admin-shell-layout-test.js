@@ -28,13 +28,23 @@ ok(/\.adc-admin-tagline \{[^}]*min-width:\s*0/.test(shell) && /\.adc-admin-tagli
 ok(/\.adc-sr-only \{/.test(shell), 'sr-only helper present');
 ok(/> :is\(\.adc-admin-header, \.adc-promo, \.adc-admin-nav[^)]*\)[\s\S]{0,200}width:\s*100%/.test(shell), 'header/promo/nav/content share the fluid width');
 const shellPhp = fs.readFileSync(path.join(__dirname, '..', 'includes', 'admin', 'class-adc-admin-shell.php'), 'utf8');
-ok(/<h1 class="adc-sr-only screen-reader-text">/.test(shellPhp) && !/<h1 class="adc-admin-title"/.test(shellPhp), 'h1 is visually hidden; no visible plugin-name title');
+ok((shellPhp.match(/<h1 /g) || []).length === 2, 'one visible h1 per render branch (tab / no-tab)');
+ok(/<h1 class="adc-hub-head__title">/.test(shellPhp) && !/<h1 class="adc-admin-title"/.test(shellPhp), 'visible page H1 is the v3 page head title');
+ok(/class="wrap adc-admin-shell adc-hub" data-theme=/.test(shellPhp), 'root keeps legacy class and carries v3 root + data-theme');
+ok(/adcelerum-commerce-hub-dark\.svg/.test(shellPhp) && /adcelerum-commerce-hub-white\.svg/.test(shellPhp), 'topbar uses both real logos (light + dark)');
+ok(/aria-pressed=/.test(shellPhp) && /THEME_META_KEY = 'adc_hub_admin_theme'/.test(shellPhp) && /check|wp_verify_nonce\(\$nonce, self::THEME_NONCE\)/.test(shellPhp) && /current_user_can\('manage_options'\)/.test(shellPhp), 'theme toggle is aria-pressed, persisted per admin behind nonce + capability');
 ok(/admin_footer_text/.test(shellPhp) && /update_footer/.test(shellPhp), 'footer text filters scoped to plugin screen');
 ok(/wp-header-end/.test(fs.readFileSync(path.join(__dirname, '..', 'includes', 'admin', 'class-adc-admin-shell.php'), 'utf8')), 'header ends notice zone');
 for (const f of fs.readdirSync(path.join(__dirname, '..', 'assets', 'css')).filter((n) => /^admin-/.test(n))) {
   ok(!/(^|[^(\w-])max-width:\s*(1[0-9]{3}|[2-9][0-9]{3})px/m.test(css(f).replace(/@(media|container)[^{]*\{/g, '')), f + ' has no page-level fixed max-width');
 }
 const js = fs.readFileSync(path.join(__dirname, '..', 'assets', 'js', 'admin-shell.js'), 'utf8');
+ok(/initThemeToggle/.test(js) && /adc-tabs__list/.test(js), 'theme toggle + v3 tab row scroll hint wired');
+const hubCss = css('adc-hub-components.css').replace(/\/\*[\s\S]*?\*\//g, '');
+ok(!/#[0-9a-fA-F]{3,8}\b/.test(hubCss), 'adc-hub-components.css has no hex literal');
+ok(!/box-shadow:\s*(?!\s|none)/.test(hubCss), 'adc-hub-components.css has no box-shadow');
+ok(!/gradient\(/.test(hubCss), 'adc-hub-components.css has no gradient');
+ok(!/!important/.test(hubCss), 'adc-hub-components.css has no !important');
 ok(/initNavScroll/.test(js) && /has-more-end/.test(js), 'nav scroll/fade script present');
 if (failed) { process.exit(1); }
 console.log('admin-shell layout structure OK');

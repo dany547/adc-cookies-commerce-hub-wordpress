@@ -1,0 +1,125 @@
+/**
+ * Adcelerum Commerce Hub — mass campaign presentation.
+ * Enqueued only when the campaign can render a notice, badge or banner.
+ * Critical declarations are repeated inline on the rendered elements, so this
+ * file is reinforcement rather than a dependency.
+ */
+
+/* ── Cart-mode notices ───────────────────────────────────────────────────── */
+
+.adc-offers-notice {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	box-sizing: border-box;
+	width: 100%;
+	margin: 0 0 14px;
+	padding: 10px 14px;
+	border: 0;
+	border-radius: 6px;
+	line-height: 1.45;
+	background-color: #f5f6f7;
+	color: #3c434a;
+}
+
+.adc-offers-notice--product {
+	margin-top: 10px;
+}
+
+.adc-offers-notice__text {
+	min-width: 0;
+}
+
+.adc-offers-notice__amount {
+	font-weight: 600;
+	white-space: nowrap;
+}
+
+/* ── Sale badge image ────────────────────────────────────────────────────── */
+
+.adc-offers-sale-badge,
+.sale-wrapper .adc-offers-sale-badge {
+	display: inline-block;
+	vertical-align: middle;
+	position: absolute;
+	top: 0.5em;
+	left: 0.5em;
+	z-index: 2;
+	max-width: 100%;
+	height: auto;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	border-radius: 0;
+	background: none;
+	box-shadow: none;
+	line-height: normal;
+	text-indent: 0;
+	color: inherit;
+	font-size: 0;
+	pointer-events: none;
+}
+
+/* Themes already position their sale wrapper; keep that decision. */
+.sale-wrapper .adc-offers-sale-badge {
+	position: static;
+}
+
+.adc-offers-sale-badge__img {
+	display: block;
+	width: 100%;
+	height: auto;
+	border: 0;
+	border-radius: 0;
+	box-shadow: none;
+}
+
+/* Neutral campaign rate label replacing the native text flash. */
+.adc-offers-sale-flash {
+	white-space: nowrap;
+}
+
+/* ── Banner shortcode ────────────────────────────────────────────────────── */
+
+.adc-offers-banner {
+	display: flex;
+	width: 100%;
+	max-width: 100%;
+	margin: 0;
+}
+
+.adc-offers-banner--align-left {
+	justify-content: flex-start;
+}
+
+.adc-offers-banner--align-center {
+	justify-content: center;
+}
+
+.adc-offers-banner--align-right {
+	justify-content: flex-end;
+}
+
+.adc-offers-banner__link {
+	display: block;
+	min-width: 0;
+	max-width: 100%;
+}
+
+.adc-offers-banner__img {
+	display: block;
+	max-width: 100%;
+	height: auto;
+	border: 0;
+	border-radius: 0;
+	box-shadow: none;
+}
+
+/* Inactive / unconfigured banner slot placeholder — intentionally invisible. */
+.adc-offers-banner-placeholder {
+	display: inline-block;
+	width: 1px;
+	height: 1px;
+	line-height: 0;
+	font-size: 0;
+}

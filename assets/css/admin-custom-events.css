@@ -338,7 +338,7 @@
 
 .adc-ce-segment:has(> input:checked) {
     background: var(--adc-accent, #3b6ea5);
-    color: #fff;
+    color: var(--adc-action-text, #fff);
     font-weight: 600;
 }
 

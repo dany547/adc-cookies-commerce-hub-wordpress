@@ -439,7 +439,7 @@ trait ADC_Admin_Analytics_Stats {
 	private function channel_statuses(): array {
 		$rows = array(
 			array( 'label' => __( 'GTM web', 'adc-marketing' ), 'group' => 'gtm', 'slug' => $this->available_tab_slug( 'gtm', 'events' ), 'enabled' => array( 'enabled', 'gtm_enabled', 'web_enabled' ), 'required' => array( 'container_id', 'gtm_id', 'id' ) ),
-			array( 'label' => __( 'Server GTM', 'adc-marketing' ), 'group' => 'sgtm', 'slug' => 'sgtm', 'enabled' => array( 'enabled' ), 'required' => array( 'server_url', 'url' ) ),
+			array( 'label' => __( 'Server GTM', 'adc-marketing' ), 'group' => 'sgtm', 'slug' => $this->available_tab_slug( 'sgtm', 'gtm' ), 'enabled' => array( 'enabled' ), 'required' => array( 'server_url', 'url' ) ),
 			array( 'label' => __( 'Meta', 'adc-marketing' ), 'group' => 'meta', 'slug' => 'meta', 'enabled' => array( 'enabled' ), 'required' => array( 'pixel_id', 'access_token' ) ),
 			array( 'label' => __( 'GA4', 'adc-marketing' ), 'group' => 'ga4', 'slug' => 'ga4', 'enabled' => array( 'enabled' ), 'required' => array( 'measurement_id' ) ),
 			array( 'label' => __( 'TikTok', 'adc-marketing' ), 'group' => 'tiktok', 'slug' => 'tiktok', 'enabled' => array( 'enabled' ), 'required' => array( 'pixel_id', 'access_token' ) ),
@@ -2220,11 +2220,1049 @@ trait ADC_Admin_Analytics_Stats {
 }
 
 /**
- * Dashboard tab: operational statistics only (read-only, no settings form).
+ * Rapoarte view (DESIGN-v3 §7): the statistics rendered with ADC_Admin_UI and
+ * the v3 classes, from the ADC_Admin_Analytics_Stats view model. Hosted by
+ * ADC_Admin_Tab_Analytics (canonical top tab "Rapoarte"); its helpers (panel,
+ * block, disclosure…) are shared with the Prezentare tab.
+ *
+ * Inside the shell's POST form: filters are plain GET links plus controls
+ * without `name` (data-adc-an-filter, read by admin-analytics.js), so nothing
+ * here can pollute a settings save.
+ */
+trait ADC_Admin_Analytics_Report {
+
+	/** Ranked lists longer than this start collapsed behind a disclosure. */
+	private const RANK_COLLAPSE = 12;
+
+	/** Headline KPIs of Rapoarte (§7: venituri, comenzi, valoare medie). */
+	private function report_headline(): array {
+		return array( __( 'Venit brut', 'adc-marketing' ), __( 'Comenzi plătite', 'adc-marketing' ), __( 'Valoare medie comandă', 'adc-marketing' ) );
+	}
+
+	/**
+	 * The whole report: notice (engine missing), 3 KPIs, filters, other figures,
+	 * daily trends, breakdowns, data checks, collection state.
+	 *
+	 * @param array<string,mixed> $v build_stats_view().
+	 * @return string Escaped HTML (one .adc-stack with data-adc-analytics).
+	 */
+	private function render_report( array $v ): string {
+		$parts = array();
+
+		if ( empty( $v['reports_ready'] ) ) {
+			$parts[] = ADC_Admin_UI::notice(
+				'info',
+				__( 'Motorul de agregare (ADC_Analytics_Reports) nu este încă încărcat. Setările de mai jos se pot salva; cifrele nu sunt simulate nicăieri în pagină.', 'adc-marketing' ),
+				__( 'Rapoartele nu sunt disponibile în această instalare', 'adc-marketing' )
+			);
+		}
+
+		$parts[] = $this->report_kpis( $v );
+		$parts[] = $this->filters_section( $v );
+		$parts[] = $this->figures_section( $v );
+		$parts[] = $this->trends_section( $v );
+		$parts[] = $this->breakdowns_section( $v );
+		$parts[] = $this->verification_section( $v );
+		$parts[] = $this->collection_section( $v );
+
+		if ( array() === (array) $v['export_links'] ) {
+			$parts[] = '<p class="adc-meta">' . esc_html__( 'Exportul CSV nu este disponibil în această instalare (motorul de export lipsește).', 'adc-marketing' ) . '</p>';
+		}
+
+		return '<div class="adc-stack" data-adc-analytics>' . implode( '', array_filter( $parts ) ) . '</div>';
+	}
+
+	/**
+	 * Interval control (7/30/90 days) + the three headline KPIs with their sources.
+	 *
+	 * @param array<string,mixed> $v Stats view.
+	 * @return string
+	 */
+	private function report_kpis( array $v ): string {
+		$figures = $this->figures_by_label( (array) $v['figures'] );
+		$kpis    = array();
+		foreach ( $this->report_headline() as $label ) {
+			if ( isset( $figures[ $label ] ) ) {
+				$kpis[] = $this->figure_kpi( $figures[ $label ], $v );
+			}
+		}
+
+		$compare = (array) $v['compare'];
+		$desc    = $this->range_meta( $v );
+		if ( ! empty( $compare['available'] ) ) {
+			/* translators: %s: previous date range. */
+			$desc .= ' · ' . sprintf( __( 'Față de intervalul anterior: %s', 'adc-marketing' ), (string) ( $compare['range'] ?? '' ) );
+		} elseif ( '' !== (string) ( $compare['text'] ?? '' ) ) {
+			$desc .= ' · ' . (string) $compare['text'];
+		}
+
+		return $this->panel(
+			'adc-an-figures-h',
+			__( 'Cifre cheie', 'adc-marketing' ),
+			ADC_Admin_UI::kpi_row( $kpis ) . $this->help_disclosure( 'figures', __( 'Cifre cheie', 'adc-marketing' ) ),
+			$desc,
+			$this->link_group( __( 'Interval de timp', 'adc-marketing' ), (array) ( $v['nav']['presets'] ?? array() ) )
+		);
+	}
+
+	/**
+	 * One report figure as a KPI (state follows the real value).
+	 *
+	 * @param array<string,mixed> $figure One kpi_figures() row.
+	 * @param array<string,mixed> $v      Stats view.
+	 * @return string
+	 */
+	private function figure_kpi( array $figure, array $v ): string {
+		$display = self::plain( (string) ( $figure['display'] ?? '—' ) );
+		$label   = (string) ( $figure['label'] ?? '' );
+		$missing = '' === $display || '—' === $display;
+
+		return ADC_Admin_UI::kpi(
+			$label,
+			$missing ? null : $display,
+			null,
+			$this->figure_meta( $figure, $v, $missing ),
+			$missing ? 'unavailable' : 'ok'
+		);
+	}
+
+	/**
+	 * Meta line of a figure: source/note, why it is missing, delta vs. previous.
+	 *
+	 * @param array<string,mixed> $figure  Figure row.
+	 * @param array<string,mixed> $v       Stats view.
+	 * @param bool                $missing Value unavailable.
+	 * @return string
+	 */
+	private function figure_meta( array $figure, array $v, bool $missing ): string {
+		$note = (string) ( $figure['note'] ?? '' );
+
+		if ( $missing && empty( $v['reports_ready'] ) ) {
+			return __( 'Nedisponibil: motorul de rapoarte lipsește', 'adc-marketing' );
+		}
+		if ( $missing && ! empty( $figure['is_money'] ) && empty( $v['commerce'] ) ) {
+			return __( 'Nedisponibil: raportarea financiară este oprită', 'adc-marketing' );
+		}
+
+		$delta = $this->delta_text( $v, (string) ( $figure['label'] ?? '' ) );
+
+		return '' !== $delta ? $note . ' · ' . $delta : $note;
+	}
+
+	/**
+	 * "creștere 8,2 % față de intervalul anterior" (direction in words, not colour).
+	 *
+	 * @param array<string,mixed> $v     Stats view.
+	 * @param string              $label Figure label.
+	 * @return string
+	 */
+	private function delta_text( array $v, string $label ): string {
+		foreach ( (array) ( $v['compare']['rows'] ?? array() ) as $row ) {
+			if ( (string) ( $row['label'] ?? '' ) !== $label ) {
+				continue;
+			}
+			$value = (string) preg_replace( '/^[+−\s]+/u', '', (string) ( $row['text'] ?? '' ) );
+			if ( '' === $value ) {
+				return '';
+			}
+
+			return 'up' === ( $row['tone'] ?? '' )
+				/* translators: %s: percentage change. */
+				? sprintf( __( '↑ creștere %s față de intervalul anterior', 'adc-marketing' ), $value )
+				/* translators: %s: percentage change. */
+				: sprintf( __( '↓ scădere %s față de intervalul anterior', 'adc-marketing' ), $value );
+		}
+
+		return '';
+	}
+
+	/**
+	 * Report filters: plain GET links (presets, channels, currencies) and the
+	 * advanced controls without `name` (admin-analytics.js rebuilds the URL).
+	 *
+	 * @param array<string,mixed> $v Stats view.
+	 * @return string
+	 */
+	private function filters_section( array $v ): string {
+		$nav     = (array) $v['nav'];
+		$filters = (array) $v['filters'];
+
+		$rows = array(
+			ADC_Admin_UI::settings_row( __( 'Canale', 'adc-marketing' ), $this->link_group( __( 'Canal de proveniență', 'adc-marketing' ), (array) ( $nav['channels'] ?? array() ) ), null, true ),
+		);
+		if ( array() !== (array) ( $nav['currencies'] ?? array() ) ) {
+			$rows[] = ADC_Admin_UI::settings_row( __( 'Monedă', 'adc-marketing' ), $this->link_group( __( 'Monedă pentru cifre financiare', 'adc-marketing' ), (array) $nav['currencies'] ) );
+		}
+
+		$chips = $this->active_chips( $v );
+
+		$advanced = '<div class="adc-grid-2">'
+			. ADC_Admin_UI::field( 'adc-an-page-type', '', __( 'Tip pagină', 'adc-marketing' ), (string) ( $filters['page_type'] ?? '' ), 'select', __( 'Filtrează cifrele de trafic pe un singur tip de pagină.', 'adc-marketing' ), null, $this->options_of( (array) ( $nav['page_types'] ?? array() ) ), array( 'name' => false, 'data-adc-an-filter' => 'page_type' ) )
+			. ADC_Admin_UI::field( 'adc-an-top', '', __( 'Lista', 'adc-marketing' ), (string) ( $filters['top'] ?? '10' ), 'select', __( 'Câte rânduri se afișează în clasamente.', 'adc-marketing' ), null, $this->options_of( (array) ( $nav['tops'] ?? array() ) ), array( 'name' => false, 'data-adc-an-filter' => 'top' ) )
+			. $this->date_field( 'adc-an-from', 'from', __( 'Data început', 'adc-marketing' ), (string) ( $filters['from'] ?? '' ), __( 'Se folosește doar împreună cu data de sfârșit.', 'adc-marketing' ) )
+			. $this->date_field( 'adc-an-to', 'to', __( 'Data sfârșit', 'adc-marketing' ), (string) ( $filters['to'] ?? '' ), __( 'Capătul intervalului personalizat.', 'adc-marketing' ) )
+			. ADC_Admin_UI::field( 'adc-an-product', '', __( 'Produs (ID)', 'adc-marketing' ), ( (int) ( $filters['product'] ?? 0 ) ) > 0 ? (string) (int) $filters['product'] : '', 'number', __( 'Limitează produsele și listele la un singur produs.', 'adc-marketing' ), null, array(), array( 'name' => false, 'min' => '0', 'step' => '1', 'data-adc-an-filter' => 'product' ) )
+			. '</div>'
+			. '<p class="adc-meta">' . esc_html__( 'Intervalul personalizat și filtrele de tip pagină, listă sau produs se aplică prin linkul de mai sus (navigare prin URL). Fără JavaScript, folosiți intervalele prestabilite și editați parametrii din URL: range, from, to, currency, channel, page_type, top, product.', 'adc-marketing' ) . '</p>'
+			. '<noscript><p class="adc-meta">' . esc_html__( 'JavaScript este dezactivat: filtrele de tip pagină, listă, produs și intervalul personalizat nu pot fi aplicate din formularele de mai sus; folosiți linkurile de interval și parametrii din URL.', 'adc-marketing' ) . '</p></noscript>';
+
+		$summary = esc_html__( 'Filtre avansate', 'adc-marketing' );
+		if ( array() !== $chips ) {
+			$summary .= ' <span class="adc-disclosure__count">' . esc_html( number_format_i18n( count( $chips ) ) ) . '</span>';
+		}
+
+		$body = '<ul class="adc-rows" role="list">' . implode( '', $rows ) . '</ul>'
+			. $this->disclosure( $summary, $advanced, array() !== $chips );
+
+		if ( array() !== $chips ) {
+			$parts = array_map( static fn ( array $chip ): string => $chip['label'] . ': ' . $chip['value'], $chips );
+			/* translators: %s: list of active filters. */
+			$body .= '<p class="adc-meta">' . esc_html( sprintf( __( 'Filtre active: %s', 'adc-marketing' ), implode( ' · ', $parts ) ) ) . '</p>';
+		}
+
+		// Apply link: the dirty hint span is read by admin-analytics.js.
+		$body .= '<div class="adc-btn-group">'
+			. '<a class="adc-btn adc-btn--primary" id="adc-an-apply" href="' . esc_url( (string) ( $nav['apply'] ?? '' ) ) . '">'
+			. esc_html__( 'Aplică filtrele', 'adc-marketing' )
+			. '<span class="adc-sr-only adc-an-dirty-hint" aria-live="polite"></span></a>'
+			. ADC_Admin_UI::button( __( 'Resetați filtrele', 'adc-marketing' ), 'ghost', array(), (string) ( $nav['reset'] ?? '' ) )
+			. '</div>'
+			. $this->help_disclosure( 'filters', __( 'Filtre raport', 'adc-marketing' ) );
+
+		return $this->panel( 'adc-an-filters-h', __( 'Filtre raport', 'adc-marketing' ), $body, __( 'Intervalul se alege la „Cifre cheie”; aici canalul, moneda și filtrele avansate.', 'adc-marketing' ) );
+	}
+
+	/**
+	 * The figures that are not in the KPI row, with their comparison.
+	 *
+	 * @param array<string,mixed> $v Stats view.
+	 * @return string
+	 */
+	private function figures_section( array $v ): string {
+		$headline = $this->report_headline();
+		$rows     = array();
+		foreach ( (array) $v['figures'] as $figure ) {
+			$label = (string) ( $figure['label'] ?? '' );
+			if ( in_array( $label, $headline, true ) ) {
+				continue;
+			}
+			$display = self::plain( (string) ( $figure['display'] ?? '—' ) );
+			$missing = '' === $display || '—' === $display;
+			$delta   = $this->delta_text( $v, $label );
+			$note    = $missing && ( empty( $v['reports_ready'] ) || ( ! empty( $figure['is_money'] ) && empty( $v['commerce'] ) ) )
+				? $this->figure_meta( $figure, $v, true )
+				: (string) ( $figure['note'] ?? '' );
+			$rows[]  = array(
+				esc_html( $label ),
+				esc_html( $missing ? '—' : $display ),
+				esc_html( '' !== $delta ? $delta : '—' ),
+				esc_html( $note ),
+			);
+		}
+
+		if ( array() === $rows ) {
+			return '';
+		}
+
+		return $this->panel(
+			'adc-an-support-h',
+			__( 'Alte cifre ale intervalului', 'adc-marketing' ),
+			ADC_Admin_UI::table(
+				array(
+					array( 'label' => __( 'Indicator', 'adc-marketing' ) ),
+					array( 'label' => __( 'Valoare', 'adc-marketing' ), 'num' => true ),
+					array( 'label' => __( 'Față de intervalul anterior', 'adc-marketing' ) ),
+					array( 'label' => __( 'Notă', 'adc-marketing' ) ),
+				),
+				$rows
+			),
+			__( 'Valorile intervalului selectat, pe cele două registre separate.', 'adc-marketing' ),
+			ADC_Admin_UI::state( __( 'Din comenzi WooCommerce', 'adc-marketing' ) )
+		);
+	}
+
+	/**
+	 * Daily trends: chart beside its table, or the gate/empty state.
+	 *
+	 * @param array<string,mixed> $v Stats view.
+	 * @return string
+	 */
+	private function trends_section( array $v ): string {
+		$settings = $this->settings_url();
+		$traffic  = (array) $v['traffic_chart'];
+		$series   = (array) $v['series'];
+		$blocks   = array();
+
+		if ( ! empty( $v['traffic'] ) ) {
+			$blocks[] = $this->chart_pair(
+				'traffic',
+				__( 'Cereri de pagină pe zi', 'adc-marketing' ),
+				__( 'Cereri de pagină estimate pe zi', 'adc-marketing' ),
+				$traffic,
+				array( __( 'Cereri estimate', 'adc-marketing' ) ),
+				'est',
+				array( 'traffic' => __( 'Export CSV — trafic', 'adc-marketing' ) ),
+				$v,
+				__( 'Fără date de trafic pentru acest interval', 'adc-marketing' ),
+				__( 'Colectarea este activă, dar nu a fost înregistrată nicio celulă de trafic între datele selectate.', 'adc-marketing' )
+			);
+		} else {
+			$gate     = $this->gate( $v, 'traffic' );
+			$blocks[] = $this->block(
+				__( 'Trafic (estimativ)', 'adc-marketing' ),
+				ADC_Admin_UI::notice( 'empty', (string) $gate['reason'], __( 'Numărătoarea traficului este oprită', 'adc-marketing' ), ADC_Admin_UI::button( __( 'Vezi secțiunea de trafic', 'adc-marketing' ), 'secondary', array(), $settings . '#adc-an-settings-traffic' ) ),
+				ADC_Admin_UI::state( (string) $gate['text'] ),
+				'traffic'
+			);
+		}
+
+		if ( ! empty( $v['reports_ready'] ) ) {
+			if ( ! empty( $v['commerce'] ) ) {
+				$blocks[] = $this->chart_pair(
+					'orders',
+					__( 'Comenzi și venit pe zi', 'adc-marketing' ),
+					__( 'Comenzi plătite (bare) și venit brut (linie), pe zi', 'adc-marketing' ),
+					$series,
+					array( __( 'Venit brut (linie)', 'adc-marketing' ), __( 'Comenzi plătite (bare)', 'adc-marketing' ) ),
+					'fin',
+					array(
+						'orders'  => __( 'Export CSV — comenzi', 'adc-marketing' ),
+						'revenue' => __( 'Export CSV — venit', 'adc-marketing' ),
+					),
+					$v,
+					__( 'Fără comenzi înregistrate în acest interval', 'adc-marketing' ),
+					__( 'Agregatele financiare sunt goale pentru datele selectate. Comenzile existente în alte monede nu sunt incluse — alegeți moneda corectă de mai sus.', 'adc-marketing' )
+				);
+			} else {
+				$gate     = $this->gate( $v, 'commerce' );
+				$blocks[] = $this->block(
+					__( 'Comenzi și venit', 'adc-marketing' ),
+					ADC_Admin_UI::notice( 'empty', (string) $gate['reason'], __( 'Raportarea financiară nu este activă', 'adc-marketing' ), ADC_Admin_UI::button( __( 'Deschideți setările financiare', 'adc-marketing' ), 'secondary', array(), $settings . '#adc-an-settings-commerce' ) ),
+					ADC_Admin_UI::state( (string) $gate['text'] ),
+					'orders'
+				);
+			}
+		}
+
+		return $this->panel(
+			'adc-an-trends-h',
+			__( 'Tendințe pe zile', 'adc-marketing' ),
+			'<div class="adc-stack adc-stack--tight">' . implode( '', $blocks ) . '</div>',
+			__( 'Graficul alături de valorile pe zile: aceeași poveste, două forme.', 'adc-marketing' )
+		);
+	}
+
+	/**
+	 * Chart block + its equivalent table block (2 columns, 1 on narrow screens).
+	 *
+	 * @param string                $id      DOM id prefix (kept from the old anchors).
+	 * @param string                $title   Chart block title.
+	 * @param string                $caption Chart caption (accessible name).
+	 * @param array<string,mixed>   $chart   Chart payload.
+	 * @param string[]              $legend  Series names, chart order.
+	 * @param string                $unit    'est' | 'fin'.
+	 * @param array<string,string>  $exports Export slot => link label.
+	 * @param array<string,mixed>   $v       Stats view.
+	 * @param string                $empty_title Empty-state title.
+	 * @param string                $empty_body  Empty-state body.
+	 * @return string
+	 */
+	private function chart_pair( string $id, string $title, string $caption, array $chart, array $legend, string $unit, array $exports, array $v, string $empty_title, string $empty_body ): string {
+		$has  = array() !== $chart && ! empty( $chart['has_data'] );
+		$prov = $this->provenance( $unit );
+
+		$chart_block = $this->block(
+			$title,
+			$has ? $this->chart( $chart, 'adc-an-' . $id . '-chart', $caption, $legend ) : ADC_Admin_UI::notice( 'empty', $empty_body, $empty_title ),
+			$prov,
+			$id
+		);
+
+		$links = '';
+		if ( $has ) {
+			foreach ( $exports as $slot => $label ) {
+				$links .= $this->export_link( $v, $slot, $label );
+			}
+		}
+
+		$data_block = $this->block(
+			'traffic' === $id ? __( 'Cereri pe zile (valori)', 'adc-marketing' ) : __( 'Comenzi și venit pe zile (valori)', 'adc-marketing' ),
+			$has ? $this->chart_table( $chart ) : '<p class="adc-meta">' . esc_html__( 'Fără celule deasupra pragului de confidențialitate pentru acest interval.', 'adc-marketing' ) . '</p>',
+			$prov . $links
+		);
+
+		return '<div class="adc-grid-2">' . $chart_block . $data_block . '</div>';
+	}
+
+	/**
+	 * Inline SVG chart (geometry from line_chart()/combo_chart()); axis labels are
+	 * HTML text so they stay readable at any width. aria-hidden labels: the
+	 * equivalent table carries the exact values.
+	 *
+	 * @param array<string,mixed> $chart   Chart payload.
+	 * @param string              $id      DOM id.
+	 * @param string              $caption Caption / accessible name.
+	 * @param string[]            $legend  Series names.
+	 * @return string
+	 */
+	private function chart( array $chart, string $id, string $caption, array $legend ): string {
+		$svg = '';
+		foreach ( (array) ( $chart['grid'] ?? array() ) as $line ) {
+			$y    = esc_attr( (string) ( $line['y'] ?? 0 ) );
+			$svg .= '<line class="adc-chart__grid" x1="0" x2="100%" y1="' . $y . '" y2="' . $y . '" />';
+		}
+		if ( '' !== (string) ( $chart['area'] ?? '' ) ) {
+			$svg .= '<path class="adc-chart__area" d="' . esc_attr( (string) $chart['area'] ) . '" />';
+		}
+		foreach ( (array) ( $chart['bars'] ?? array() ) as $bar ) {
+			$svg .= '<rect class="adc-chart__bar' . ( ! empty( $bar['small'] ) ? ' is-small' : '' ) . '" x="' . esc_attr( (string) $bar['x'] ) . '" y="' . esc_attr( (string) $bar['y'] ) . '" width="' . esc_attr( (string) $bar['w'] ) . '" height="' . esc_attr( (string) $bar['h'] ) . '" />';
+		}
+		if ( '' !== (string) ( $chart['path'] ?? '' ) ) {
+			$svg .= '<path class="adc-chart__line" d="' . esc_attr( (string) $chart['path'] ) . '" />';
+		}
+		foreach ( (array) ( $chart['marks'] ?? array() ) as $mark ) {
+			if ( ! isset( $mark['cx'], $mark['cy'] ) ) {
+				continue;
+			}
+			$svg .= '<circle class="adc-chart__dot' . ( ! empty( $mark['suppressed'] ) ? ' is-suppressed' : '' ) . '" cx="' . esc_attr( (string) $mark['cx'] ) . '" cy="' . esc_attr( (string) $mark['cy'] ) . '" r="2.5" />';
+		}
+
+		$axis = static function ( array $lines, string $side ): string {
+			if ( array() === $lines ) {
+				return '';
+			}
+			$out = '';
+			foreach ( array_reverse( $lines ) as $line ) {
+				$out .= '<span>' . esc_html( (string) ( $line['label'] ?? '' ) ) . '</span>';
+			}
+
+			return '<div class="adc-chart__y adc-chart__y--' . $side . '" aria-hidden="true"><div class="adc-chart__ticks">' . $out . '</div></div>';
+		};
+
+		$x = '';
+		foreach ( (array) ( $chart['xlabels'] ?? array() ) as $label ) {
+			$x .= '<span>' . esc_html( (string) ( $label['label'] ?? '' ) ) . '</span>';
+		}
+
+		$keys = '';
+		foreach ( array_values( $legend ) as $i => $name ) {
+			$keys .= '<li class="adc-chart__key adc-chart__key--' . ( 0 === $i ? 'line' : 'bar' ) . '">' . esc_html( $name ) . '</li>';
+		}
+		// Single-series charts: the one key describes the line.
+
+		$summary = (string) ( $chart['summary'] ?? '' );
+
+		return '<figure class="adc-chart" id="' . esc_attr( $id ) . '">'
+			. '<figcaption class="adc-chart__caption" id="' . esc_attr( $id ) . '-cap">' . esc_html( $caption )
+			. ( '' !== $summary ? ' <span class="adc-meta">' . wp_kses_post( $summary ) . '</span>' : '' )
+			. '</figcaption>'
+			. '<div class="adc-chart__frame">'
+			. $axis( (array) ( $chart['grid'] ?? array() ), 'left' )
+			. '<div class="adc-chart__plot"><svg class="adc-chart__svg" viewBox="' . esc_attr( (string) ( $chart['view_box'] ?? '0 0 760 220' ) ) . '" preserveAspectRatio="none" role="img" aria-labelledby="' . esc_attr( $id ) . '-cap" focusable="false">' . $svg . '</svg></div>'
+			. $axis( (array) ( $chart['right_axis'] ?? array() ), 'right' )
+			. '<div class="adc-chart__x" aria-hidden="true">' . $x . '</div>'
+			. '</div>'
+			. ( '' !== $keys ? '<ul class="adc-chart__legend" role="list">' . $keys . '</ul>' : '' )
+			. '</figure>';
+	}
+
+	/**
+	 * The chart's equivalent table (every chart ships with its data).
+	 *
+	 * @param array<string,mixed> $chart Chart payload.
+	 * @return string
+	 */
+	private function chart_table( array $chart ): string {
+		$combo = 'combo' === (string) ( $chart['kind'] ?? '' );
+		$below = esc_html__( 'sub pragă', 'adc-marketing' );
+		$rows  = array();
+
+		foreach ( (array) ( $chart['rows'] ?? array() ) as $row ) {
+			$date = esc_html( (string) ( $row['label'] ?? $row['date'] ?? '' ) );
+			if ( $combo ) {
+				$rows[] = array(
+					$date,
+					! empty( $row['small'] ) ? $below : esc_html( (string) ( $row['orders'] ?? '' ) ),
+					wp_kses_post( (string) ( $row['money'] ?? '' ) ),
+				);
+			} else {
+				$rows[] = array(
+					$date,
+					! empty( $row['suppressed'] ) ? $below : esc_html( (string) ( $row['value'] ?? '' ) ),
+				);
+			}
+		}
+
+		$columns = $combo
+			? array(
+				array( 'label' => __( 'Data', 'adc-marketing' ) ),
+				array( 'label' => __( 'Comenzi plătite', 'adc-marketing' ), 'num' => true ),
+				array( 'label' => __( 'Venit brut', 'adc-marketing' ), 'num' => true ),
+			)
+			: array(
+				array( 'label' => __( 'Data', 'adc-marketing' ) ),
+				array( 'label' => __( 'Cereri estimate', 'adc-marketing' ), 'num' => true ),
+			);
+
+		/* translators: %d: number of days. */
+		$count = sprintf( _n( '%d zi', '%d zile', count( $rows ), 'adc-marketing' ), count( $rows ) );
+
+		return $this->disclosure(
+			esc_html__( 'Datele graficului (tabel)', 'adc-marketing' ) . ' <span class="adc-disclosure__count">' . esc_html( $count ) . '</span>',
+			'<div class="adc-scroll" tabindex="0" role="region" aria-label="' . esc_attr__( 'Tabel de date pe zile, derulabil', 'adc-marketing' ) . '">' . ADC_Admin_UI::table( $columns, $rows ) . '</div>',
+			true
+		);
+	}
+
+	/**
+	 * Breakdowns: channels, pages, products and the order-status snapshot.
+	 *
+	 * @param array<string,mixed> $v Stats view.
+	 * @return string
+	 */
+	private function breakdowns_section( array $v ): string {
+		if ( empty( $v['reports_ready'] ) || ( empty( $v['traffic'] ) && empty( $v['commerce'] ) ) ) {
+			return '';
+		}
+
+		$blocks = array();
+		if ( ! empty( $v['traffic'] ) ) {
+			$blocks[] = '<div class="adc-grid-2">'
+				. $this->ranking( $v, (array) $v['channels'], 'channels', __( 'Canale de proveniență (orientativ)', 'adc-marketing' ), __( 'Cereri estimate', 'adc-marketing' ), false, 'est', __( 'Export CSV — canale', 'adc-marketing' ) )
+				. $this->ranking( $v, (array) $v['pages'], 'pages', __( 'Top pagini', 'adc-marketing' ), __( 'Cereri estimate', 'adc-marketing' ), false, 'est', __( 'Export CSV — pagini', 'adc-marketing' ) )
+				. '</div>';
+		}
+
+		if ( ! empty( $v['commerce'] ) ) {
+			$status_block = '';
+			$statuses     = (array) $v['statuses'];
+			if ( array() !== $statuses ) {
+				$rows = array();
+				foreach ( $statuses as $status ) {
+					$rows[] = array(
+						esc_html( (string) ( $status['label'] ?? $status['status'] ?? '' ) ) . ( ! empty( $status['paid'] ) ? ' ' . ADC_Admin_UI::state( __( 'plătită', 'adc-marketing' ), 'on' ) : '' ),
+						esc_html( number_format_i18n( (float) ( $status['count'] ?? 0 ), 0 ) ),
+					);
+				}
+				$status_block = $this->block(
+					__( 'Comenzi pe stare (instantaneu)', 'adc-marketing' ),
+					ADC_Admin_UI::table(
+						array(
+							array( 'label' => __( 'Stare', 'adc-marketing' ) ),
+							array( 'label' => __( 'Comenzi', 'adc-marketing' ), 'num' => true ),
+						),
+						$rows
+					) . '<p class="adc-meta">' . esc_html__( 'Numărul curent pe stare se citește direct din comenzi și nu face parte din agregatele pe zile.', 'adc-marketing' ) . '</p>',
+					'',
+					'statuses'
+				);
+			}
+
+			$blocks[] = '<div class="adc-grid-2">'
+				. $this->ranking( $v, (array) $v['products'], 'products', __( 'Top produse', 'adc-marketing' ), __( 'Bucăți', 'adc-marketing' ), true, 'fin', __( 'Export CSV — produse', 'adc-marketing' ) )
+				. $status_block
+				. '</div>';
+		}
+
+		return $this->panel(
+			'adc-an-breakdown-h',
+			__( 'Defalcări și topuri', 'adc-marketing' ),
+			'<div class="adc-stack adc-stack--tight">' . implode( '', $blocks ) . '</div>',
+			__( 'Detaliile pe surse: liste ordonate, fiecare cu exportul ei.', 'adc-marketing' )
+		);
+	}
+
+	/**
+	 * One ranked list: label + measure + relative meter (+ money).
+	 *
+	 * @param array<string,mixed> $v            Stats view.
+	 * @param array<string,mixed> $list         Ranked payload.
+	 * @param string              $id           DOM id / export slot.
+	 * @param string              $title        Block title.
+	 * @param string              $col_label    Measure column heading.
+	 * @param bool                $money        Show the money column.
+	 * @param string              $unit         'est' | 'fin'.
+	 * @param string              $export_label Distinct CSV link text.
+	 * @return string
+	 */
+	private function ranking( array $v, array $list, string $id, string $title, string $col_label, bool $money, string $unit, string $export_label ): string {
+		$rows = array();
+		foreach ( (array) ( $list['rows'] ?? array() ) as $row ) {
+			$pct   = max( 0, min( 100, (int) ( $row['pct'] ?? 0 ) ) );
+			$cells = array(
+				esc_html( (string) ( $row['label'] ?? '' ) ),
+				esc_html( number_format_i18n( (float) ( $row['value'] ?? 0 ), 0 ) ),
+				'<meter class="adc-meter" min="0" max="100" value="' . esc_attr( (string) $pct ) . '" aria-hidden="true"></meter>',
+			);
+			if ( $money ) {
+				$cells[] = wp_kses_post( (string) ( $row['money'] ?? '' ) );
+			}
+			$rows[] = $cells;
+		}
+
+		$columns = array(
+			array( 'label' => __( 'Element', 'adc-marketing' ) ),
+			array( 'label' => $col_label, 'num' => true ),
+			array( 'label' => __( 'Reprezentare grafică relativă', 'adc-marketing' ), 'sr_only' => true ),
+		);
+		if ( $money ) {
+			$columns[] = array( 'label' => __( 'Valoare (fără taxă)', 'adc-marketing' ), 'num' => true );
+		}
+
+		if ( array() === $rows ) {
+			$body = '<p class="adc-meta">' . esc_html__( 'Fără celule deasupra pragului de confidențialitate pentru acest interval.', 'adc-marketing' ) . '</p>';
+		} else {
+			$table = ADC_Admin_UI::table( $columns, $rows );
+			if ( count( $rows ) > self::RANK_COLLAPSE ) {
+				/* translators: %d: number of rows. */
+				$count = sprintf( _n( '%d rând', '%d rânduri', count( $rows ), 'adc-marketing' ), count( $rows ) );
+				$table = $this->disclosure(
+					esc_html__( 'Clasamentul complet', 'adc-marketing' ) . ' <span class="adc-disclosure__count">' . esc_html( $count ) . '</span>',
+					'<div class="adc-scroll" tabindex="0" role="region" aria-label="' . esc_attr__( 'Clasament, tabel derulabil', 'adc-marketing' ) . '">' . $table . '</div>',
+					false
+				);
+			}
+			$body = $table;
+		}
+
+		$hidden = (int) ( $list['hidden'] ?? 0 );
+		if ( $hidden > 0 ) {
+			/* translators: %d: number of hidden cells. */
+			$body .= '<p class="adc-meta">' . esc_html( sprintf( __( '%d rânduri sub prag au fost ascunse.', 'adc-marketing' ), $hidden ) ) . '</p>';
+		}
+
+		return $this->block( $title, $body, $this->provenance( $unit ) . $this->export_link( $v, $id, $export_label ), $id );
+	}
+
+	/**
+	 * Data verification: reconciliation table (row-bound warnings) + interactions.
+	 *
+	 * @param array<string,mixed> $v Stats view.
+	 * @return string
+	 */
+	private function verification_section( array $v ): string {
+		if ( empty( $v['reports_ready'] ) ) {
+			return '';
+		}
+
+		$recon    = (array) $v['reconciliation'];
+		$rows_raw = (array) ( $recon['rows'] ?? array() );
+		$currency = (string) $v['currency'];
+		$blocks   = array();
+		$help     = $this->help_disclosure( 'reconciliation', __( 'Recalculare (agregate vs. comenzi)', 'adc-marketing' ) );
+
+		if ( array() !== $rows_raw ) {
+			$rows   = array();
+			$notify = false;
+			foreach ( $rows_raw as $row ) {
+				$label = (string) ( $row['label'] ?? '' );
+				$head  = esc_html( $label );
+				if ( '' !== (string) ( $row['date'] ?? '' ) ) {
+					$head .= ' <span class="adc-meta">' . esc_html( (string) $row['date'] ) . '</span>';
+				}
+				if ( ! empty( $row['notify'] ) ) {
+					$notify = true;
+					/* translators: %s: metric label. */
+					$head .= '<p class="adc-field__error">' . esc_html( sprintf( __( 'Diferență de recalculare pentru „%s”: agregatul nu corespunde cu totalul direct din comenzi. Verificați manual.', 'adc-marketing' ), $label ) ) . '</p>';
+				}
+				$value = ( ! empty( $row['show'] ) && '' !== $currency && function_exists( 'wc_price' ) )
+					? wp_kses_post( wc_price( (float) $row['diff'], array( 'currency' => $currency ) ) )
+					: esc_html( number_format_i18n( (float) ( $row['diff'] ?? 0 ), 2 ) );
+				$rows[] = array( $head, $value );
+			}
+
+			/* translators: %d: number of rows. */
+			$count    = sprintf( _n( '%d rând', '%d rânduri', count( $rows ), 'adc-marketing' ), count( $rows ) );
+			$blocks[] = $this->block(
+				__( 'Recalculare (agregate vs. comenzi)', 'adc-marketing' ),
+				$this->disclosure(
+					esc_html__( 'Detaliile recalculării (tabel)', 'adc-marketing' ) . ' <span class="adc-disclosure__count">' . esc_html( $count ) . '</span>',
+					'<div class="adc-scroll" tabindex="0" role="region" aria-label="' . esc_attr__( 'Tabel de recalculare, derulabil', 'adc-marketing' ) . '">'
+					. ADC_Admin_UI::table(
+						array(
+							array( 'label' => __( 'Metric', 'adc-marketing' ) ),
+							array( 'label' => __( 'Diferență', 'adc-marketing' ), 'num' => true ),
+						),
+						$rows
+					) . '</div>',
+					$notify
+				) . $help,
+				'',
+				'reconciliation'
+			);
+		} elseif ( ! empty( $recon['reason'] ) ) {
+			$blocks[] = $this->block( __( 'Recalculare (agregate vs. comenzi)', 'adc-marketing' ), '<p class="adc-meta">' . esc_html( (string) $recon['reason'] ) . '</p>' . $help, '', 'reconciliation' );
+		}
+
+		$cart     = $this->gate( $v, 'add_to_cart' );
+		$utm      = $this->gate( $v, 'utm' );
+		$blocks[] = $this->block(
+			__( 'Interacțiuni', 'adc-marketing' ),
+			'<p class="adc-prose">' . esc_html( (string) $cart['reason'] ) . '</p><p class="adc-meta">' . esc_html( (string) $utm['reason'] ) . '</p>',
+			ADC_Admin_UI::state( (string) $cart['text'] ),
+			'interactions'
+		);
+
+		return $this->panel(
+			'adc-an-check-h',
+			__( 'Verificarea datelor', 'adc-marketing' ),
+			'<div class="adc-grid-2">' . implode( '', $blocks ) . '</div>',
+			__( 'Diferențele se raportează, nu se corectează automat.', 'adc-marketing' )
+		);
+	}
+
+	/**
+	 * Collection state, the two registers, warnings and the impossible metrics.
+	 *
+	 * @param array<string,mixed> $v Stats view.
+	 * @return string
+	 */
+	private function collection_section( array $v ): string {
+		$gate_rows = array();
+		foreach ( (array) $v['gates'] as $gate ) {
+			$gate_rows[] = array(
+				esc_html( (string) ( $gate['label'] ?? '' ) ),
+				ADC_Admin_UI::state( (string) ( $gate['text'] ?? '' ), 'on' === ( $gate['state'] ?? '' ) ? 'on' : 'off' ),
+				esc_html( (string) ( $gate['reason'] ?? '' ) ),
+			);
+		}
+		$gates = $this->block(
+			__( 'Stare colectare', 'adc-marketing' ),
+			ADC_Admin_UI::table(
+				array(
+					array( 'label' => __( 'Funcție', 'adc-marketing' ) ),
+					array( 'label' => __( 'Stare', 'adc-marketing' ) ),
+					array( 'label' => __( 'Motiv', 'adc-marketing' ) ),
+				),
+				$gate_rows
+			) . $this->help_disclosure( 'gates', __( 'Stare colectare și note', 'adc-marketing' ) )
+		);
+
+		$registers = $this->block(
+			__( 'Cele două registre', 'adc-marketing' ),
+			'<p class="adc-prose">' . esc_html__( 'Două registre separate: cererile de pagină sunt stimate din logările serverului, iar cifrele financiare provin din comenzile WooCommerce. Ele nu se împart una la alta: acest modul nu calculează rată de conversie, vizitatori unici sau atribuire.', 'adc-marketing' ) . '</p>'
+		);
+
+		$blocks = array( '<div class="adc-grid-2">' . $gates . $registers . '</div>' );
+
+		$general = array_values( array_filter( (array) $v['warnings'], static fn ( $w ): bool => ! is_array( $w ) || empty( $w['recon'] ) ) );
+		$second  = '';
+		if ( array() !== $general ) {
+			$items = '';
+			foreach ( $general as $warning ) {
+				$tone   = is_array( $warning ) ? (string) ( $warning['tone'] ?? 'info' ) : 'info';
+				$text   = is_array( $warning ) ? (string) ( $warning['text'] ?? '' ) : (string) $warning;
+				$items .= '<li>' . ADC_Admin_UI::state( 'warning' === $tone ? __( 'Atenție', 'adc-marketing' ) : __( 'Info', 'adc-marketing' ), 'warning' === $tone ? 'warning' : 'off' ) . ' ' . esc_html( $text ) . '</li>';
+			}
+			$second .= $this->block(
+				__( 'Atenționări și precizii', 'adc-marketing' ),
+				$this->disclosure(
+					/* translators: %d: number of warnings. */
+					esc_html( sprintf( __( 'Avertismente (%d)', 'adc-marketing' ), count( $general ) ) ),
+					'<ul class="adc-list" role="list">' . $items . '</ul>' . $this->help_disclosure( 'warnings', __( 'Atenționări și precizii', 'adc-marketing' ) ),
+					false
+				)
+			);
+		}
+
+		$unavailable = (array) $v['unavailable'];
+		if ( array() !== $unavailable ) {
+			$rows = array();
+			foreach ( $unavailable as $item ) {
+				$rows[] = array(
+					esc_html( (string) ( $item['label'] ?? '' ) ) . ' ' . ADC_Admin_UI::state( __( 'indisponibil', 'adc-marketing' ) ),
+					esc_html( (string) ( $item['text'] ?? '' ) ),
+				);
+			}
+			$second .= $this->block(
+				__( 'Ce nu poate determina acest modul', 'adc-marketing' ),
+				ADC_Admin_UI::table(
+					array(
+						array( 'label' => __( 'Metric', 'adc-marketing' ) ),
+						array( 'label' => __( 'Motiv', 'adc-marketing' ) ),
+					),
+					$rows
+				)
+			);
+		}
+
+		if ( '' !== $second ) {
+			$blocks[] = '<div class="adc-grid-2">' . $second . '</div>';
+		}
+
+		return $this->panel(
+			'adc-an-status-h',
+			__( 'Stare colectare și note', 'adc-marketing' ),
+			'<div class="adc-stack adc-stack--tight">' . implode( '', $blocks ) . '</div>',
+			__( 'Ce colectează modulul acum și ce nu poate determina din principiile lui.', 'adc-marketing' )
+		);
+	}
+
+	/**
+	 * Top-level section with an arbitrary body (section() only takes rows).
+	 *
+	 * @param string $id    Heading id.
+	 * @param string $title Heading text.
+	 * @param string $body  Pre-escaped body.
+	 * @param string $desc  Optional description (plain text).
+	 * @param string $aside Optional pre-escaped head aside (provenance, links).
+	 * @return string
+	 */
+	private function panel( string $id, string $title, string $body, string $desc = '', string $aside = '' ): string {
+		return '<section class="adc-section" aria-labelledby="' . esc_attr( $id ) . '">'
+			. '<div class="adc-section__head adc-block__head">'
+			. '<div><h2 class="adc-section__title" id="' . esc_attr( $id ) . '">' . esc_html( $title ) . '</h2>'
+			. ( '' !== $desc ? '<p class="adc-section__desc">' . esc_html( $desc ) . '</p>' : '' ) . '</div>'
+			. ( '' !== $aside ? '<div class="adc-block__aside">' . $aside . '</div>' : '' )
+			. '</div>'
+			. $body
+			. '</section>';
+	}
+
+	/**
+	 * Sub-block inside a section: h3 title, aside (state/exports), body.
+	 *
+	 * @param string $title Title.
+	 * @param string $body  Pre-escaped body.
+	 * @param string $aside Pre-escaped aside.
+	 * @param string $id    Optional anchor id (keeps the old #traffic, #orders… anchors).
+	 * @return string
+	 */
+	private function block( string $title, string $body, string $aside = '', string $id = '' ): string {
+		$hid = '' !== $id ? $id . '-h' : '';
+
+		return '<section class="adc-block"' . ( '' !== $id ? ' id="' . esc_attr( $id ) . '" aria-labelledby="' . esc_attr( $hid ) . '"' : '' ) . '>'
+			. '<div class="adc-block__head"><h3 class="adc-block__title"' . ( '' !== $hid ? ' id="' . esc_attr( $hid ) . '"' : '' ) . '>' . esc_html( $title ) . '</h3>'
+			. ( '' !== $aside ? '<div class="adc-block__aside">' . $aside . '</div>' : '' ) . '</div>'
+			. $body
+			. '</section>';
+	}
+
+	/**
+	 * Native disclosure (progressive disclosure, no JS).
+	 *
+	 * @param string $summary_html Pre-escaped summary.
+	 * @param string $body         Pre-escaped body.
+	 * @param bool   $open         Open by default.
+	 * @return string
+	 */
+	private function disclosure( string $summary_html, string $body, bool $open ): string {
+		return '<details class="adc-disclosure"' . ( $open ? ' open' : '' ) . '>'
+			. '<summary class="adc-disclosure__summary">' . $summary_html . '</summary>'
+			. '<div class="adc-disclosure__body">' . $body . '</div>'
+			. '</details>';
+	}
+
+	/**
+	 * Long help copy (previously the info-icon modal) as an inline disclosure.
+	 *
+	 * @param string $slot  stats_help_bodies() key.
+	 * @param string $title Topic.
+	 * @return string
+	 */
+	private function help_disclosure( string $slot, string $title ): string {
+		$body = trim( (string) ( $this->stats_help_bodies()[ $slot ] ?? '' ) );
+		if ( '' === $body ) {
+			return '';
+		}
+
+		/* translators: %s: help topic. */
+		return $this->disclosure( esc_html( sprintf( __( 'Despre: %s', 'adc-marketing' ), $title ) ), '<div class="adc-prose">' . wp_kses_post( $body ) . '</div>', false );
+	}
+
+	/**
+	 * Date filter control (ADC_Admin_UI::field() has no `date` type yet), same
+	 * v3 field markup; no `name`, read by admin-analytics.js.
+	 *
+	 * @param string $id     Control id.
+	 * @param string $filter data-adc-an-filter key.
+	 * @param string $label  Label.
+	 * @param string $value  Y-m-d value.
+	 * @param string $help   Help text.
+	 * @return string
+	 */
+	private function date_field( string $id, string $filter, string $label, string $value, string $help ): string {
+		return '<div class="adc-field">'
+			. '<label class="adc-field__label" for="' . esc_attr( $id ) . '">' . esc_html( $label ) . '</label>'
+			. '<input type="date" id="' . esc_attr( $id ) . '" class="adc-field__control" data-adc-an-filter="' . esc_attr( $filter ) . '" value="' . esc_attr( $value ) . '" aria-describedby="' . esc_attr( $id . '-help' ) . '">'
+			. '<p id="' . esc_attr( $id . '-help' ) . '" class="adc-field__help">' . esc_html( $help ) . '</p>'
+			. '</div>';
+	}
+
+	/**
+	 * Row of GET links styled as buttons; the active one has aria-current.
+	 *
+	 * @param string                         $aria  Group name.
+	 * @param array<int,array<string,mixed>> $links nav_rows() entries.
+	 * @return string
+	 */
+	private function link_group( string $aria, array $links ): string {
+		$out = '';
+		foreach ( $links as $link ) {
+			$out .= ADC_Admin_UI::button(
+				(string) ( $link['label'] ?? '' ),
+				'secondary',
+				! empty( $link['active'] ) ? array( 'aria-current' => 'true' ) : array(),
+				(string) ( $link['url'] ?? '' )
+			);
+		}
+
+		return '<div class="adc-btn-group" role="group" aria-label="' . esc_attr( $aria ) . '">' . $out . '</div>';
+	}
+
+	/**
+	 * CSV export link for one panel slot (only when the backend allows it).
+	 *
+	 * @param array<string,mixed> $v     Stats view.
+	 * @param string              $slot  export_links() key.
+	 * @param string              $label Distinct link text.
+	 * @return string
+	 */
+	private function export_link( array $v, string $slot, string $label ): string {
+		$url = (string) ( ( (array) $v['export_links'] )[ $slot ] ?? '' );
+		if ( '' === $url ) {
+			return '';
+		}
+
+		return ADC_Admin_UI::button( $label, 'ghost', array( 'aria-label' => $label . ' — ' . __( 'cu filtrele și intervalul active', 'adc-marketing' ) ), $url );
+	}
+
+	/**
+	 * Provenance label: which register a figure comes from.
+	 *
+	 * @param string $unit 'est' | 'fin'.
+	 * @return string
+	 */
+	private function provenance( string $unit ): string {
+		return ADC_Admin_UI::state( 'fin' === $unit ? __( 'Din comenzi WooCommerce', 'adc-marketing' ) : __( 'Estimativ', 'adc-marketing' ) );
+	}
+
+	/**
+	 * Gate row for one feature (same fallback as the old template).
+	 *
+	 * @param array<string,mixed> $v       Stats view.
+	 * @param string              $feature Feature key.
+	 * @return array<string,mixed>
+	 */
+	private function gate( array $v, string $feature ): array {
+		foreach ( (array) $v['gates'] as $gate ) {
+			if ( (string) ( $gate['feature'] ?? '' ) === $feature ) {
+				return (array) $gate;
+			}
+		}
+
+		return array( 'feature' => $feature, 'label' => $feature, 'state' => 'off', 'text' => __( 'Oprit', 'adc-marketing' ), 'reason' => '' );
+	}
+
+	/**
+	 * Active filters that are not visible in a link group.
+	 *
+	 * @param array<string,mixed> $v Stats view.
+	 * @return array<int,array{label:string,value:string}>
+	 */
+	private function active_chips( array $v ): array {
+		$filters = (array) $v['filters'];
+		$range   = (array) $v['range'];
+		$chips   = array();
+
+		if ( 'custom' === (string) ( $filters['range'] ?? '' ) ) {
+			$chips[] = array( 'label' => __( 'Interval personalizat', 'adc-marketing' ), 'value' => trim( (string) ( $range['from'] ?? '' ) . ' → ' . (string) ( $range['to'] ?? '' ), ' →' ) );
+		}
+		if ( '' !== (string) ( $filters['page_type'] ?? '' ) ) {
+			$value = __( 'Tip pagină', 'adc-marketing' );
+			foreach ( (array) ( $v['nav']['page_types'] ?? array() ) as $type ) {
+				if ( ! empty( $type['active'] ) ) {
+					$value = (string) $type['label'];
+					break;
+				}
+			}
+			$chips[] = array( 'label' => __( 'Tip pagină', 'adc-marketing' ), 'value' => $value );
+		}
+		if ( 10 !== (int) ( $filters['top'] ?? 10 ) ) {
+			/* translators: %d: number of list rows. */
+			$chips[] = array( 'label' => __( 'Lista', 'adc-marketing' ), 'value' => sprintf( __( 'Top %d', 'adc-marketing' ), (int) $filters['top'] ) );
+		}
+		if ( (int) ( $filters['product'] ?? 0 ) > 0 ) {
+			$chips[] = array( 'label' => __( 'Produs (ID)', 'adc-marketing' ), 'value' => (string) (int) $filters['product'] );
+		}
+
+		return $chips;
+	}
+
+	/**
+	 * "Interval: a → b · RON · Prag minim: 5".
+	 *
+	 * @param array<string,mixed> $v Stats view.
+	 * @return string
+	 */
+	private function range_meta( array $v ): string {
+		$parts = array( (string) $v['range_label'] );
+		if ( '' !== (string) $v['currency'] ) {
+			$parts[] = (string) $v['currency'];
+		}
+		/* translators: %d: minimum cell value. */
+		$parts[] = sprintf( __( 'Prag minim: %d', 'adc-marketing' ), (int) $v['threshold'] );
+
+		return implode( ' · ', $parts );
+	}
+
+	/**
+	 * select options (value => label) from nav_rows() entries.
+	 *
+	 * @param array<int,array<string,mixed>> $rows Entries with value/label.
+	 * @return array<string,string>
+	 */
+	private function options_of( array $rows ): array {
+		$out = array();
+		foreach ( $rows as $row ) {
+			$out[ (string) ( $row['value'] ?? '' ) ] = (string) ( $row['label'] ?? '' );
+		}
+
+		return $out;
+	}
+
+	/**
+	 * Figures keyed by label.
+	 *
+	 * @param array<int,array<string,mixed>> $figures kpi_figures().
+	 * @return array<string,array<string,mixed>>
+	 */
+	private function figures_by_label( array $figures ): array {
+		$out = array();
+		foreach ( $figures as $figure ) {
+			$out[ (string) ( $figure['label'] ?? '' ) ] = (array) $figure;
+		}
+
+		return $out;
+	}
+
+	/**
+	 * Plain text of a formatted value (wc_price() HTML → "1.234,00 lei").
+	 *
+	 * @param string $html Formatted value.
+	 * @return string
+	 */
+	private static function plain( string $html ): string {
+		return trim( html_entity_decode( wp_strip_all_tags( $html ), ENT_QUOTES | ENT_HTML5, 'UTF-8' ) );
+	}
+}
+
+/**
+ * Prezentare tab (slug `dashboard`): compact overview, read-only.
+ *
+ * DESIGN-v3 (docs/design/COMPONENTS.md §7): at most one notice, three KPIs from
+ * local state (integrations, cached conflict report, cookie scan), the "Module"
+ * and "Integrări" rows. All report statistics live in Rapoarte
+ * (ADC_Admin_Tab_Analytics, ADC_Admin_Analytics_Report::render_report()); this
+ * tab runs no report query.
  */
 final class ADC_Admin_Tab_Dashboard implements ADC_Admin_Tab_Interface {
 
 	use ADC_Admin_Analytics_Stats;
+	use ADC_Admin_Analytics_Report;
+
+	/** Tab slugs of channel_statuses() rows that are a feature, not an external integration. */
+	private const NON_INTEGRATIONS = array( 'matching' );
 
 	/**
 	 * {@inheritDoc}
@@ -2255,22 +3293,33 @@ final class ADC_Admin_Tab_Dashboard implements ADC_Admin_Tab_Interface {
 	}
 
 	/**
-	 * Render the KPI figures, charts, tables, filters and CSV export links.
+	 * Optional shell hook: this tab renders with the v3 components.
+	 */
+	public function uses_hub_ui(): bool {
+		return true;
+	}
+
+	/**
+	 * Render the compact overview.
 	 */
 	public function render(): void {
 		if ( ! current_user_can( 'manage_options' ) ) {
-			printf(
-				'<p>%s</p>',
-				esc_html__( 'Acces limitat la administratori.', 'adc-marketing' )
-			);
+			echo ADC_Admin_UI::notice( 'error', __( 'Acces limitat la administratori.', 'adc-marketing' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- ADC_Admin_UI escapes.
 			return;
 		}
 
-		$this->guard_assets();
+		$statuses = $this->channel_statuses();
 
-		$parts = $this->render_sections( $this->build_stats_view() );
+		$parts = array(
+			$this->major_notice(),
+			$this->overview_kpis( $statuses ),
+			$this->stats_section(),
+			$this->modules_section(),
+			$this->integrations_section( $statuses ),
+		);
 
-		echo $parts['stats']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the analytics template escapes its own output.
+		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- every part is built from ADC_Admin_UI / escaped values.
+		echo '<div class="adc-stack">' . implode( '', array_filter( $parts ) ) . '</div>';
 	}
 
 	/**
@@ -2291,4 +3340,538 @@ final class ADC_Admin_Tab_Dashboard implements ADC_Admin_Tab_Interface {
 	public function shows_save_button(): bool {
 		return false;
 	}
+
+	/* --------------------------------------------------------------------- *
+	 * Overview (DESIGN-v3 §7 Prezentare)
+	 * --------------------------------------------------------------------- */
+
+	/**
+	 * At most one major notice: a verifiable blocker (Checkout Blocks on the
+	 * checkout page). The missing-reports-engine notice lives in Rapoarte.
+	 *
+	 * @return string
+	 */
+	private function major_notice(): string {
+		$checkout_id = $this->checkout_blocks_page();
+		if ( $checkout_id <= 0 ) {
+			return '';
+		}
+
+		$version = defined( 'ADC_MARKETING_VERSION' ) ? (string) ADC_MARKETING_VERSION : '';
+		$edit    = (string) get_edit_post_link( $checkout_id, 'raw' );
+
+		return ADC_Admin_UI::notice(
+			'warning',
+			sprintf(
+				/* translators: %s: installed plugin version. */
+				__( 'Checkbox-ul de marketing este disponibil doar în checkout-ul clasic în versiunea %s.', 'adc-marketing' ),
+				$version
+			) . ' ' . __( 'Pagina de checkout folosește blocul WooCommerce Checkout, deci bifa nu apare clienților. Nimic nu s-a schimbat în setări.', 'adc-marketing' ),
+			__( 'Checkout cu blocuri detectat', 'adc-marketing' ),
+			'' !== $edit ? ADC_Admin_UI::button( __( 'Editează pagina de checkout', 'adc-marketing' ), 'secondary', array(), $edit ) : ''
+		);
+	}
+
+	/**
+	 * Checkout page id when it renders the WooCommerce Checkout block (0 otherwise).
+	 *
+	 * @return int
+	 */
+	private function checkout_blocks_page(): int {
+		if ( ! function_exists( 'wc_get_page_id' ) || ! function_exists( 'has_block' ) ) {
+			return 0;
+		}
+
+		$id = (int) wc_get_page_id( 'checkout' );
+
+		return $id > 0 && has_block( 'woocommerce/checkout', $id ) ? $id : 0;
+	}
+
+	/**
+	 * Three KPIs from local state only (no report query, no network):
+	 * active external integrations, tracking conflicts from the cached report,
+	 * cookies awaiting classification. 0 = confirmed zero, — = not available yet.
+	 *
+	 * @param array<int,array<string,mixed>> $statuses channel_statuses().
+	 * @return string
+	 */
+	private function overview_kpis( array $statuses ): string {
+		$integrations = array_values(
+			array_filter(
+				$statuses,
+				static function ( array $row ): bool {
+					foreach ( self::NON_INTEGRATIONS as $slug ) {
+						if ( str_ends_with( (string) ( $row['url'] ?? '' ), '&tab=' . $slug ) ) {
+							return false;
+						}
+					}
+
+					return true;
+				}
+			)
+		);
+		$on         = count( array_filter( $integrations, static fn ( array $row ): bool => 'on' === ( $row['state'] ?? '' ) ) );
+		$incomplete = count( array_filter( $integrations, static fn ( array $row ): bool => 'incomplete' === ( $row['state'] ?? '' ) ) );
+
+		$kpis = array(
+			$this->consent_rate_kpi(),
+			ADC_Admin_UI::kpi(
+				__( 'Integrări externe active', 'adc-marketing' ),
+				number_format_i18n( $on ),
+				/* translators: %d: number of external integrations. */
+				sprintf( __( 'din %d', 'adc-marketing' ), count( $integrations ) ),
+				$incomplete > 0
+					/* translators: %d: integrations switched on with missing settings. */
+					? sprintf( _n( '%d pornită, cu configurare incompletă', '%d pornite, cu configurare incompletă', $incomplete, 'adc-marketing' ), $incomplete )
+					: __( 'Pornite și cu ID-urile completate; conexiunea se verifică în tabul fiecărei integrări', 'adc-marketing' )
+			),
+			$this->conflicts_kpi(),
+			$this->cookies_kpi(),
+		);
+
+		return $this->panel( 'adc-dash-kpis', __( 'Pe scurt', 'adc-marketing' ), ADC_Admin_UI::kpi_row( $kpis ) );
+	}
+
+	/**
+	 * Consent-rate KPI: share of recorded decisions that are 'yes'. A real 0%
+	 * is a confirmed zero; with no decisions yet it shows "—" (unavailable).
+	 *
+	 * @return string
+	 */
+	private function consent_rate_kpi(): string {
+		$label = __( 'Rată consimțământ', 'adc-marketing' );
+		$stats = $this->consent_stats();
+
+		if ( 0 === (int) $stats['decided'] ) {
+			return ADC_Admin_UI::kpi( $label, null, null, __( 'Nicio decizie înregistrată încă', 'adc-marketing' ), 'unavailable' );
+		}
+
+		$pct = (int) round( (int) $stats['yes'] / (int) $stats['decided'] * 100 );
+
+		return ADC_Admin_UI::kpi(
+			$label,
+			$pct . '%',
+			null,
+			sprintf(
+				/* translators: 1: consented count, 2: total decisions. */
+				__( '%1$d din %2$d decizii · preferințe utilizatori', 'adc-marketing' ),
+				number_format_i18n( (int) $stats['yes'] ),
+				number_format_i18n( (int) $stats['decided'] )
+			)
+		);
+	}
+
+	/**
+	 * Tracking conflicts from the cached Conflicte report (never scans here).
+	 *
+	 * @return string
+	 */
+	private function conflicts_kpi(): string {
+		$label  = __( 'Conflicte de tracking', 'adc-marketing' );
+		$report = class_exists( 'ADC_Conflict_Detector' ) ? ADC_Conflict_Detector::cached() : null;
+		if ( ! is_array( $report ) ) {
+			return ADC_Admin_UI::kpi( $label, null, null, __( 'Nicio scanare salvată: pornește „Rescanează” din Instrumente → Conflicte', 'adc-marketing' ), 'unavailable' );
+		}
+
+		$summary  = (array) ( $report['summary'] ?? array() );
+		$conflict = (int) ( $summary[ ADC_Conflict_Detector::CONFLICT ] ?? 0 );
+		$warning  = (int) ( $summary[ ADC_Conflict_Detector::WARNING ] ?? 0 );
+		$when     = isset( $report['generated'] ) ? wp_date( 'j M Y, H:i', (int) $report['generated'] ) : '';
+
+		/* translators: 1: number of warnings, 2: scan date. */
+		$meta = sprintf( _n( '%1$d avertisment · scanat %2$s', '%1$d avertismente · scanat %2$s', $warning, 'adc-marketing' ), $warning, (string) $when );
+
+		return ADC_Admin_UI::kpi( $label, number_format_i18n( $conflict ), null, $meta, $conflict > 0 ? 'error' : 'ok' );
+	}
+
+	/**
+	 * Cookies detected by the scanner that still wait for a category.
+	 *
+	 * @return string
+	 */
+	private function cookies_kpi(): string {
+		$label    = __( 'Cookie-uri neclasificate', 'adc-marketing' );
+		$detected = class_exists( 'ADC_Cookie_Scanner' ) ? ADC_Cookie_Scanner::detected() : array();
+		if ( array() === $detected ) {
+			return ADC_Admin_UI::kpi( $label, null, null, __( 'Nicio cookie detectată încă: rulează scanerul din Instrumente', 'adc-marketing' ), 'unavailable' );
+		}
+
+		$new = ADC_Cookie_Scanner::unclassified_count();
+
+		return ADC_Admin_UI::kpi(
+			$label,
+			number_format_i18n( $new ),
+			/* translators: %d: number of detected cookies. */
+			sprintf( __( 'din %d', 'adc-marketing' ), count( $detected ) ),
+			__( 'Clasificarea se face în Instrumente → Scanner cookie-uri', 'adc-marketing' )
+		);
+	}
+
+	/**
+	 * "Module": one row per canonical top tab, with its real deep link.
+	 *
+	 * @return string
+	 */
+	private function modules_section(): string {
+		if ( ! class_exists( 'ADC_Admin_Shell' ) || ! method_exists( 'ADC_Admin_Shell', 'canonical_navigation' ) ) {
+			return '';
+		}
+
+		$rows = array();
+		foreach ( ADC_Admin_Shell::canonical_navigation( ADC_Admin_Shell::tabs() ) as $key => $group ) {
+			$first = $group['tabs'][0] ?? null;
+			if ( 'overview' === $key || ! $first instanceof ADC_Admin_Tab_Interface ) {
+				continue;
+			}
+			$label = ADC_Admin_Shell::canonical_label( (string) $key );
+			$rows[] = ADC_Admin_UI::settings_row(
+				$label,
+				ADC_Admin_UI::button(
+					__( 'Deschide', 'adc-marketing' ),
+					'secondary',
+					/* translators: %s: module name. */
+					array( 'aria-label' => sprintf( __( 'Deschide %s', 'adc-marketing' ), $label ) ),
+					$this->tab_link( $first->slug() )
+				),
+				ADC_Admin_Shell::page_intro( $first->slug() )
+			);
+		}
+
+		return array() === $rows ? '' : ADC_Admin_UI::section( __( 'Module', 'adc-marketing' ), $rows, null, 'adc-dash-modules' );
+	}
+
+	/**
+	 * "Integrări": local configuration state of each channel (no network check).
+	 *
+	 * @param array<int,array<string,mixed>> $statuses channel_statuses().
+	 * @return string
+	 */
+	private function integrations_section( array $statuses ): string {
+		if ( array() === $statuses ) {
+			return '';
+		}
+
+		$rows = array();
+		foreach ( $statuses as $row ) {
+			$state = (string) ( $row['state'] ?? 'off' );
+			$tone  = 'on' === $state ? 'on' : ( 'incomplete' === $state ? 'warning' : 'off' );
+			$label = (string) ( $row['label'] ?? '' );
+			$rows[] = ADC_Admin_UI::settings_row(
+				$label,
+				ADC_Admin_UI::state( (string) ( $row['text'] ?? '' ), $tone )
+				. ADC_Admin_UI::button(
+					__( 'Configurează', 'adc-marketing' ),
+					'secondary',
+					/* translators: %s: integration name. */
+					array( 'aria-label' => sprintf( __( 'Configurează %s', 'adc-marketing' ), $label ) ),
+					(string) ( $row['url'] ?? '' )
+				)
+			);
+		}
+
+		return ADC_Admin_UI::section(
+			__( 'Integrări', 'adc-marketing' ),
+			$rows,
+			__( 'Starea din setările locale; „Activ și configurat” nu înseamnă conexiune verificată. Activarea integrării nu înlocuiește verificarea consimțământului.', 'adc-marketing' ),
+			'adc-dash-integrations'
+		);
+	}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	/**
+	 * Deep link to a tab of the plugin page.
+	 *
+	 * @param string $slug Tab slug.
+	 * @return string
+	 */
+	private function tab_link( string $slug ): string {
+		return admin_url( 'admin.php?page=' . ADC_Admin_Shell::PAGE_SLUG . '&tab=' . $slug );
+	}
+
+	/* --------------------------------------------------------------------- *
+	 * Quick statistics (DESIGN-v3 §7 Prezentare — graphs)
+	 * --------------------------------------------------------------------- */
+
+	/**
+	 * Consent counts from user meta, cached 5 minutes so the overview stays
+	 * cheap on high-volume stores. Read-only WP_User_Query aggregates (no row
+	 * hydration): decided = any recorded decision, yes / email / sms = 'yes'.
+	 *
+	 * @return array{decided:int,yes:int,no:int,email:int,sms:int}
+	 */
+	private function consent_stats(): array {
+		$zero = array( 'decided' => 0, 'yes' => 0, 'no' => 0, 'email' => 0, 'sms' => 0 );
+
+		// Outside a full WordPress load (offline render tests) the user API is
+		// absent: report a confirmed "no data yet" rather than fataling.
+		if ( ! class_exists( 'WP_User_Query' ) ) {
+			return $zero;
+		}
+
+		if ( function_exists( 'get_transient' ) ) {
+			$cache = get_transient( 'adc_dash_consent_stats' );
+			if ( is_array( $cache ) && isset( $cache['decided'], $cache['yes'], $cache['email'], $cache['sms'] ) ) {
+				return $cache;
+			}
+		}
+
+		$count = static function ( array $meta_query ): int {
+			$query = new WP_User_Query(
+				array(
+					'fields'      => 'ID',
+					'number'      => 1,
+					'count_total' => true,
+					'meta_query'  => $meta_query, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- cached aggregate count.
+				)
+			);
+
+			return (int) $query->get_total();
+		};
+
+		$decided = $count( array( array( 'key' => '_adc_marketing_consent', 'compare' => 'EXISTS' ) ) );
+		$yes     = $count( array( array( 'key' => '_adc_marketing_consent', 'value' => 'yes' ) ) );
+		$email   = $count( array( array( 'key' => '_adc_marketing_email_consent', 'value' => 'yes' ) ) );
+		$sms     = $count( array( array( 'key' => '_adc_marketing_sms_consent', 'value' => 'yes' ) ) );
+
+		$stats = array(
+			'decided' => $decided,
+			'yes'     => $yes,
+			'no'      => max( 0, $decided - $yes ),
+			'email'   => $email,
+			'sms'     => $sms,
+		);
+
+		if ( function_exists( 'set_transient' ) ) {
+			$ttl = defined( 'MINUTE_IN_SECONDS' ) ? 5 * MINUTE_IN_SECONDS : 300;
+			set_transient( 'adc_dash_consent_stats', $stats, $ttl );
+		}
+
+		return $stats;
+	}
+
+	/**
+	 * "Statistici" panel: a consent donut + channel breakdown (always available,
+	 * the plugin's own data) beside a store-activity chart (traffic line, or the
+	 * orders/revenue combo when only commerce is collected). Every figure keeps
+	 * its real source; nothing is estimated here.
+	 *
+	 * @return string
+	 */
+	private function stats_section(): string {
+		$stats = $this->consent_stats();
+
+		$consent_body = $this->consent_donut( $stats ) . $this->consent_breakdown( $stats );
+		$consent      = $this->block(
+			__( 'Consimțământ marketing', 'adc-marketing' ),
+			$consent_body,
+			ADC_Admin_UI::state( __( 'Din preferințele utilizatorilor', 'adc-marketing' ), 'off' ),
+			'adc-dash-consent'
+		);
+
+		$activity = $this->activity_block();
+
+		$body = '<div class="adc-grid-2">' . $consent . $activity . '</div>';
+
+		return $this->panel(
+			'adc-dash-stats',
+			__( 'Statistici', 'adc-marketing' ),
+			$body,
+			__( 'Pe scurt, din datele colectate local. Detaliile complete sunt în Rapoarte.', 'adc-marketing' ),
+			ADC_Admin_UI::button( __( 'Deschide Rapoarte', 'adc-marketing' ), 'secondary', array(), $this->tab_link( 'analytics' ) )
+		);
+	}
+
+	/**
+	 * Consent donut: proportion of recorded decisions that are 'yes', with the
+	 * percentage in the centre and a two-entry legend. SVG geometry only; the
+	 * colours come from tokens so it reads in both themes.
+	 *
+	 * @param array{decided:int,yes:int,no:int,email:int,sms:int} $stats Consent counts.
+	 * @return string
+	 */
+	private function consent_donut( array $stats ): string {
+		$decided = (int) $stats['decided'];
+		$yes     = (int) $stats['yes'];
+		$no      = (int) $stats['no'];
+		$pct     = $decided > 0 ? (int) round( $yes / $decided * 100 ) : 0;
+
+		if ( 0 === $decided ) {
+			return '<div class="adc-donut-wrap">'
+				. '<div class="adc-notice adc-notice--empty"><p class="adc-notice__body">'
+				. esc_html__( 'Nicio decizie de consimțământ înregistrată încă. Bifa din checkout și pagina „Marketing” din contul clientului populatează aceste date.', 'adc-marketing' )
+				. '</p></div></div>';
+		}
+
+		$label = sprintf(
+			/* translators: 1: consented share percent, 2: consented count, 3: total decisions. */
+			__( '%1$d%% consimțit (%2$d din %3$d decizii)', 'adc-marketing' ),
+			$pct,
+			$yes,
+			$decided
+		);
+
+		$svg = '<svg class="adc-donut__svg" viewBox="0 0 42 42" aria-hidden="true" focusable="false">'
+			. '<circle class="adc-donut__track" cx="21" cy="21" r="15.915" />'
+			. '<circle class="adc-donut__value" cx="21" cy="21" r="15.915" stroke-dasharray="' . esc_attr( $pct . ' ' . ( 100 - $pct ) ) . '" stroke-dashoffset="25" />'
+			. '</svg>';
+
+		$figure = '<figure class="adc-donut" role="img" aria-label="' . esc_attr( $label ) . '">'
+			. $svg
+			. '<div class="adc-donut__center"><span class="adc-donut__pct">' . esc_html( $pct . '%' ) . '</span>'
+			. '<span class="adc-donut__cap">' . esc_html__( 'consimțit', 'adc-marketing' ) . '</span></div>'
+			. '</figure>';
+
+		$legend = '<ul class="adc-donut__legend" role="list">'
+			. '<li><span class="adc-donut__key adc-donut__key--yes" aria-hidden="true"></span>'
+			. '<span class="adc-donut__name">' . esc_html__( 'Consimțit', 'adc-marketing' ) . '</span>'
+			. '<strong>' . esc_html( number_format_i18n( $yes ) ) . '</strong></li>'
+			. '<li><span class="adc-donut__key adc-donut__key--no" aria-hidden="true"></span>'
+			. '<span class="adc-donut__name">' . esc_html__( 'Neconsimțit', 'adc-marketing' ) . '</span>'
+			. '<strong>' . esc_html( number_format_i18n( $no ) ) . '</strong></li>'
+			. '</ul>';
+
+		return '<div class="adc-donut-wrap">' . $figure . $legend . '</div>';
+	}
+
+	/**
+	 * Email / SMS preference breakdown under the donut: one meter per channel,
+	 * scaled to the number of recorded decisions (never an estimate).
+	 *
+	 * @param array{decided:int,yes:int,no:int,email:int,sms:int} $stats Consent counts.
+	 * @return string
+	 */
+	private function consent_breakdown( array $stats ): string {
+		$decided = (int) $stats['decided'];
+		if ( 0 === $decided ) {
+			return '';
+		}
+
+		$rows = '';
+		foreach ( array( 'email' => __( 'E-mail', 'adc-marketing' ), 'sms' => __( 'SMS', 'adc-marketing' ) ) as $key => $label ) {
+			$value = (int) $stats[ $key ];
+			$rows .= '<li class="adc-breakdown__row">'
+				. '<div class="adc-breakdown__head"><span>' . esc_html( $label ) . '</span>'
+				. '<strong>' . esc_html( number_format_i18n( $value ) ) . '</strong></div>'
+				. '<meter class="adc-meter" min="0" max="' . esc_attr( (string) $decided ) . '" value="' . esc_attr( (string) $value ) . '" '
+				. 'aria-label="' . esc_attr( sprintf( /* translators: 1: channel, 2: count, 3: total. */ __( '%1$s: %2$d din %3$d', 'adc-marketing' ), $label, $value, $decided ) ) . '"></meter>'
+				. '</li>';
+		}
+
+		return '<div class="adc-breakdown">'
+			. '<p class="adc-breakdown__title">' . esc_html__( 'Preferințe pe canal', 'adc-marketing' ) . '</p>'
+			. '<ul class="adc-breakdown__list" role="list">' . $rows . '</ul>'
+			. '<p class="adc-meta">' . esc_html( sprintf( /* translators: %d: total decisions. */ __( 'Din %d decizii înregistrate', 'adc-marketing' ), $decided ) ) . '</p>'
+			. '</div>';
+	}
+
+	/**
+	 * Store-activity block: the traffic line chart when traffic is collected,
+	 * otherwise the orders/revenue combo when only commerce is collected, else
+	 * an honest empty state pointing at Rapoarte. Reuses the report chart layer.
+	 *
+	 * @return string
+	 */
+	private function activity_block(): string {
+		$aside = ADC_Admin_UI::state( __( 'Ultimele 30 de zile', 'adc-marketing' ), 'off' );
+
+		if ( ! $this->reports_ready() ) {
+			return $this->block(
+				__( 'Activitate magazin', 'adc-marketing' ),
+				'<div class="adc-notice adc-notice--empty"><p class="adc-notice__body">'
+				. esc_html__( 'Modulul de rapoarte nu este disponibil. Activează colectarea din Rapoarte pentru a vedea traficul și comenzile aici.', 'adc-marketing' )
+				. '</p></div>',
+				$aside,
+				'adc-dash-activity'
+			);
+		}
+
+		$filters = $this->filters();
+		$filters['range'] = '30';
+		$filters['from']  = '';
+		$filters['to']    = '';
+		$range    = $this->range_for( $filters );
+		$currency = $this->currency_for( $filters, true );
+
+		$traffic  = ADC_Analytics_Settings::traffic_enabled() ? $this->traffic_chart( $range, $filters ) : array();
+		$commerce = ADC_Analytics_Settings::commerce_enabled() ? $this->commerce_chart( $range, $currency ) : array();
+
+		if ( array() !== $traffic ) {
+			$body = $this->chart( $traffic, 'adc-dash-traffic', __( 'Cereri estimate pe zi', 'adc-marketing' ), array( __( 'Cereri estimate', 'adc-marketing' ) ) );
+			$body .= $this->commerce_summary( $range, $currency );
+
+			return $this->block( __( 'Activitate magazin', 'adc-marketing' ), $body, $aside, 'adc-dash-activity' );
+		}
+
+		if ( array() !== $commerce ) {
+			$body = $this->chart( $commerce, 'adc-dash-commerce', __( 'Comenzi plătite și venit brut pe zi', 'adc-marketing' ), array( __( 'Venit brut', 'adc-marketing' ), __( 'Comenzi plătite', 'adc-marketing' ) ) );
+
+			return $this->block( __( 'Activitate magazin', 'adc-marketing' ), $body, $aside, 'adc-dash-activity' );
+		}
+
+		return $this->block(
+			__( 'Activitate magazin', 'adc-marketing' ),
+			'<div class="adc-notice adc-notice--empty"><p class="adc-notice__body">'
+			. esc_html__( 'Nicio dată colectată în ultimele 30 de zile. Pornește colectarea traficului sau a comenzilor din Rapoarte.', 'adc-marketing' )
+			. '</p></div>',
+			$aside,
+			'adc-dash-activity'
+		);
+	}
+
+	/**
+	 * One-line commerce summary under the traffic chart (paid orders + gross
+	 * revenue for the range), only when commerce actually has figures.
+	 *
+	 * @param array<string,string> $range    Report range.
+	 * @param string               $currency Active currency.
+	 * @return string
+	 */
+	private function commerce_summary( array $range, string $currency ): string {
+		if ( ! ADC_Analytics_Settings::commerce_enabled() ) {
+			return '';
+		}
+
+		$kpis    = self::normalize_kpis( $this->report_call( 'kpis', array( $range, $currency ), array() ) );
+		$orders  = self::kpi( $kpis, array( 'orders_paid', 'paid_orders', 'orders' ) );
+		$revenue = self::kpi( $kpis, array( 'gross_revenue', 'revenue' ) );
+
+		if ( null === $orders && null === $revenue ) {
+			return '';
+		}
+
+		$parts = array();
+		if ( null !== $orders ) {
+			$parts[] = sprintf( /* translators: %s: paid orders count. */ __( 'Comenzi plătite: %s', 'adc-marketing' ), number_format_i18n( $orders, 0 ) );
+		}
+		if ( null !== $revenue ) {
+			$parts[] = sprintf( /* translators: %s: gross revenue amount. */ __( 'Venit brut: %s', 'adc-marketing' ), wp_strip_all_tags( self::money( $revenue, $currency ) ) );
+		}
+
+		return '<p class="adc-meta adc-dash-activity__summary">' . esc_html( implode( ' · ', $parts ) ) . '</p>';
+	}
+
 }

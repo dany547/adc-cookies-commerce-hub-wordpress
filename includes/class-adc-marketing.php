@@ -90,6 +90,8 @@ final class ADC_Marketing
             'ADC_Settings',
             'ADC_Installer',
             'ADC_Admin_Shell',
+            // WooCommerce offers: independent quantity and mass-discount settings.
+            'ADC_Offers_Module',
             // C2 — consent engine.
             'ADC_Consent',
             // C3 — banner UI.

@@ -28,7 +28,7 @@
 }
 
 .adc-conflicts-meta-warn {
-    color: #b32d2e;
+    color: var(--adc-danger, #8a2424);
 }
 
 /* --- Badges (icon + text, never colour alone) ----------------------------- */
@@ -50,23 +50,23 @@
 }
 
 .adc-conflicts-badge--conflict {
-    color: #b32d2e;
-    background: #fcf0f1;
+    color: var(--adc-danger, #8a2424);
+    background: var(--adc-danger-tint, #fcf0f0);
 }
 
 .adc-conflicts-badge--warning {
-    color: #8a4b00;
-    background: #fdf6ec;
+    color: var(--adc-warning, #7a5311);
+    background: var(--adc-warning-tint, #fcf6ee);
 }
 
 .adc-conflicts-badge--info {
-    color: #1d4f91;
-    background: #f0f6fc;
+    color: var(--adc-info, #1d4f91);
+    background: var(--adc-info-tint, #e8f0fe);
 }
 
 .adc-conflicts-badge--ok {
-    color: #1a7f37;
-    background: #f0f9f2;
+    color: var(--adc-success, #13522a);
+    background: var(--adc-success-tint, #edf7f0);
 }
 
 /* --- Conflicte: findings table ------------------------------------------- */
@@ -98,7 +98,7 @@
 }
 
 .adc-conflicts-action {
-    color: #3c434a;
+    color: var(--adc-ink-soft, #40464d);
 }
 
 .adc-conflicts-clear {
@@ -154,8 +154,8 @@
     text-transform: uppercase;
     letter-spacing: 0.04em;
     font-size: 11px;
-    color: #50575e;
-    background: #f6f7f7;
+    color: var(--adc-muted, #50575e);
+    background: var(--adc-surface-subtle, #f6f7f7);
 }
 
 .adc-settings-state {
@@ -166,19 +166,20 @@
 }
 
 .adc-settings-state--on {
-    color: #1a7f37;
+    color: var(--adc-success, #13522a);
 }
 
 .adc-settings-state--off {
-    color: #646970;
+    color: var(--adc-muted, #50575e);
 }
 
 .adc-settings-state--partial {
-    color: #8a4b00;
+    color: var(--adc-warning, #7a5311);
 }
 
 .adc-settings-state--na {
-    color: #a7aaad;
+    color: var(--adc-muted, #50575e);
+    opacity: .7;
 }
 
 .adc-settings-state-dot {

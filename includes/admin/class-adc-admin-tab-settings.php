@@ -185,6 +185,21 @@ final class ADC_Admin_Tab_Settings implements ADC_Admin_Tab_Interface
             case 'matching':
                 return !empty(ADC_Settings::get('matching', 'enabled', false)) ? 'on' : 'off';
 
+            case 'offers':
+                $quantity = ADC_Settings::all(ADC_Offers_Module::QUANTITY_GROUP);
+                $mass = ADC_Settings::all(ADC_Offers_Module::MASS_GROUP);
+                if (!empty($quantity['enabled'])) {
+                    return 'on';
+                }
+                if (empty($mass['enabled'])) {
+                    return 'off';
+                }
+                return match (ADC_Offers_Module::campaign_status($mass)) {
+                    true, 'scheduled' => 'on',
+                    'invalid' => 'partial',
+                    default => 'off',
+                };
+
             default:
                 return null;
         }

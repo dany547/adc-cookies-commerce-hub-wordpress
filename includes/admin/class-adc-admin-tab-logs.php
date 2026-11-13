@@ -190,6 +190,7 @@ final class ADC_Admin_Tab_Logs implements ADC_Admin_Tab_Interface, ADC_Module_In
 
         <h3 class="title"><?php esc_html_e('Ultimele 200 intrări', 'adc-marketing'); ?></h3>
         <p class="description"><?php esc_html_e('Ultimele evenimente înregistrate în coadă, cu starea, încercările și eroarea finală; „Reîncearcă” reprogramează imediat o intrare eșuată.', 'adc-marketing'); ?></p>
+        <div class="adc-logs-table-wrap">
         <table class="widefat striped adc-logs-table">
             <thead>
                 <tr>
@@ -237,6 +238,7 @@ final class ADC_Admin_Tab_Logs implements ADC_Admin_Tab_Interface, ADC_Module_In
                 <?php endif; ?>
             </tbody>
         </table>
+        </div>
 
         <?php ADC_Admin_Help::advanced_start(__('Instrumente și setări avansate', 'adc-marketing')); ?>
 

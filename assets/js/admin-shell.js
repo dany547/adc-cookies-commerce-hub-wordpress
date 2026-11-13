@@ -10,6 +10,7 @@
  *    Unlocking clears the value so an empty secret keeps the stored one server-side.
  * 3. Copy buttons:
  *      <button type="button" class="button adc-copy-btn" data-adc-copy="#selector-or-literal">Copiază</button>
+ * 4. Light/Dark theme toggle in the topbar (initThemeToggle).
  */
 (function () {
     'use strict';
@@ -211,7 +212,7 @@
     }
 
     function initNavScroll() {
-        var lists = document.querySelectorAll('.adc-admin-nav .adc-admin-tabs');
+        var lists = document.querySelectorAll('.adc-admin-nav .adc-admin-tabs, .adc-hub .adc-tabs__list');
         Array.prototype.forEach.call(lists, function (list) {
             var refresh = function () { updateNavFades(list); };
             list.addEventListener('scroll', refresh, { passive: true });
@@ -228,6 +229,82 @@
         });
     }
 
+    // Light/Dark theme (DESIGN-v3 §5): switch data-theme on the .adc-hub root
+    // instantly, then persist through admin-ajax (user_meta, nonce-checked).
+    // A failed save never blocks the UI: a discreet message offers a retry.
+    // The form still posts to admin-post.php when JS or fetch is unavailable.
+    function initThemeToggle() {
+        var form = document.querySelector('[data-adc-theme-form]');
+        var root = form ? form.closest('.adc-hub') : null;
+        if (!form || !root || typeof window.fetch !== 'function' || typeof window.FormData !== 'function') {
+            return;
+        }
+        var status = form.querySelector('[data-adc-theme-status]');
+        var options = form.querySelectorAll('.adc-segmented__option');
+
+        function apply(theme) {
+            root.setAttribute('data-theme', theme);
+            Array.prototype.forEach.call(options, function (option) {
+                option.setAttribute('aria-pressed', option.value === theme ? 'true' : 'false');
+            });
+        }
+
+        function clearStatus() {
+            if (status) {
+                status.textContent = '';
+            }
+        }
+
+        function fail(theme) {
+            if (!status) {
+                return;
+            }
+            clearStatus();
+            status.appendChild(document.createTextNode(I18N.themeError || 'Tema nu a fost salvată.'));
+            var retry = document.createElement('button');
+            retry.type = 'button';
+            retry.className = 'adc-btn adc-btn--ghost';
+            retry.textContent = I18N.retry || 'Reîncearcă';
+            retry.addEventListener('click', function () {
+                save(theme);
+            });
+            status.appendChild(retry);
+        }
+
+        function save(theme) {
+            var data = new window.FormData(form);
+            data.set('theme', theme);
+            clearStatus();
+            window.fetch(form.getAttribute('data-ajax-url'), {
+                method: 'POST',
+                credentials: 'same-origin',
+                body: data
+            }).then(function (response) {
+                return response.json().catch(function () { return null; }).then(function (json) {
+                    if (!response.ok || !json || !json.success) {
+                        fail(theme);
+                    }
+                });
+            }).catch(function () {
+                fail(theme);
+            });
+        }
+
+        form.addEventListener('submit', function (event) {
+            var submitter = event.submitter || document.activeElement;
+            var theme = submitter && submitter.name === 'theme' ? submitter.value : '';
+            if (theme !== 'light' && theme !== 'dark') {
+                return; // let the native admin-post fallback handle it
+            }
+            event.preventDefault();
+            if (root.getAttribute('data-theme') === theme) {
+                return;
+            }
+            apply(theme);
+            save(theme);
+        });
+    }
+
     // Promo banner: dismiss in place; the link still works without JS.
     function initPromoDismiss() {
         var link = document.querySelector('[data-adc-promo-dismiss]');
@@ -239,7 +316,7 @@
             var banner = link.closest('[data-adc-promo]');
             window.fetch(link.href, { credentials: 'same-origin', redirect: 'manual' }).catch(function () {});
             if (banner) {
-                var next = document.querySelector('.adc-admin-nav a');
+                var next = document.querySelector('.adc-tabs__link[aria-current], .adc-admin-nav a');
                 banner.parentNode.removeChild(banner);
                 if (next) {
                     next.focus();
@@ -255,6 +332,7 @@
             initUnsavedChanges();
             initPromoDismiss();
             initNavScroll();
+            initThemeToggle();
         });
     }
 }());

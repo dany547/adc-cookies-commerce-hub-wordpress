@@ -133,3 +133,27 @@ if errors:
     sys.exit(1)
 print(f"OK release artifact verified: {os.path.basename(zip_path)} ({len(names)} entries, root={root}, version={name_version})")
 PYEOF
+
+# --------------------------------------------------------------------------- #
+# Design consistency gate (DESIGN-v3 §12, last bullet).
+#
+# Appended step: it does not inspect the zip, it gates the working tree.
+#   * bin/lint-design.py --enforce  — migrated CSS files (bin/lint-design-migrated.txt)
+#   * bin/check-contrast.py         — token contrast, only when the token layer exists
+# Both run from the repo root; a violation exits 1, same semantics as the rest
+# of this script (set -e). Files listed as migrated but not yet created are
+# skipped by the lint gate with a note, so this stays green during migration.
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+
+echo "== design consistency gate =="
+if [ -f "$ROOT/bin/lint-design.py" ]; then
+    python3 "$ROOT/bin/lint-design.py" --enforce
+else
+    echo "SKIP bin/lint-design.py missing"
+fi
+if [ -f "$ROOT/bin/check-contrast.py" ] && [ -f "$ROOT/assets/css/adc-hub-tokens.css" ]; then
+    python3 "$ROOT/bin/check-contrast.py"
+else
+    echo "SKIP assets/css/adc-hub-tokens.css missing (contrast checks not applicable yet)"
+fi
+echo "OK design consistency gate"

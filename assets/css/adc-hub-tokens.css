@@ -1,0 +1,147 @@
+/* Adcelerum Commerce Hub — design tokens (DESIGN-v3 §2, §3, §5).
+ *
+ * The ONLY file where admin colour literals may live. Every component in
+ * adc-hub-components.css consumes these custom properties; nothing else.
+ *
+ * Scope: the `.adc-hub` root printed by ADC_Admin_Shell::render_page() (same
+ * element as the legacy `.adc-admin-shell`). This stylesheet is enqueued after
+ * admin-shell.css, so on the root these values win over the legacy `:root,
+ * .adc-admin-shell` block; legacy tab bodies re-declare their own values on the
+ * `.adc-hub-legacy` wrapper (see admin-shell.css) and therefore keep rendering
+ * exactly as before until a tab is migrated.
+ *
+ * Theme: `data-theme="light|dark"` on the root only (per-admin user_meta
+ * `adc_hub_admin_theme`). The theme changes colours only, never layout.
+ *
+ * Contrast (WCAG 2.2, verified with a script, see docs/design/COMPONENTS.md):
+ *   light  text-muted #556377 → 6.11 surface · 5.74 surface-subtle · 5.51 kpi-bg · 5.43 selected-bg
+ *   dark   text-muted #a5b7c9 → 7.06 surface · 7.07 surface-subtle · 6.52 kpi-bg · 5.80 selected-bg
+ *   border-control (form control boundary, 1.4.11 ≥ 3:1)
+ *          light #7d8ca1 → 3.42 surface · 3.22 subtle · dark #6f86a1 → 3.87 surface · 4.53 bg
+ */
+
+.adc-hub {
+    /* Brand source constants (§2). Orange is intentionally absent. */
+    --adc-brand-navy: #162237;
+    --adc-brand-blue: #688cc8;
+    --adc-brand-blue-light: #a7bee3;
+    --adc-brand-blue-pale: #cee6f7;
+    --adc-brand-offwhite: #f7f9fa;
+
+    /* Surfaces */
+    --adc-bg: #fff;
+    --adc-surface: #fff;
+    --adc-surface-subtle: #f6f8fb;
+
+    /* Text */
+    --adc-text: #162237;
+    --adc-text-muted: #556377;
+
+    /* Lines */
+    --adc-border: #e4eaf2;
+    --adc-border-strong: #c9d4e2;
+    --adc-border-control: #7d8ca1;
+
+    /* Tonal surfaces */
+    --adc-kpi-bg: #eef4fa;
+    --adc-kpi-border: #e1e9f4;
+    --adc-selected-bg: #eef2f7;
+
+    /* Action, link, focus */
+    --adc-action-bg: #162237;
+    --adc-action-bg-hover: #24365a;
+    --adc-action-text: #fff;
+    --adc-link: #31577f;
+    --adc-focus: #688cc8;
+
+    /* Semantic text colours (always paired with a text label, never colour alone) */
+    --adc-success: #26704d;
+    --adc-danger: #aa3239;
+    --adc-warning: #8a5a15;
+
+    /* Modal backdrop (the one place a translucent colour is allowed; the
+       modal itself is separated by a 1px border, never a shadow) */
+    --adc-overlay: rgba(17, 29, 45, .5);
+
+    /* Shape: only two radii (§3) */
+    --adc-radius-control: 6px;   /* inputs, buttons, tabs, notices, disclosures */
+    --adc-radius-container: 9px; /* KPI, banner/modal/preview panels */
+
+    /* Spacing 4/8/12/16/20/24/32/40 (§3) */
+    --adc-space-1: 4px;
+    --adc-space-2: 8px;
+    --adc-space-3: 12px;
+    --adc-space-4: 16px;
+    --adc-space-5: 20px;
+    --adc-space-6: 24px;
+    --adc-space-7: 32px;
+    --adc-space-8: 40px;
+    /* §3 names the scale "space-1..10"; 9/10 alias the top step so a helper
+       asking for them never resolves to nothing. */
+    --adc-space-9: 40px;
+    --adc-space-10: 40px;
+
+    /* Type (§1): one family, 12 / 14 / 16 / 24 (+ KPI clamp, mono 13) */
+    --adc-font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --adc-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --adc-text-xs: 12px;
+    --adc-text-sm: 14px;
+    --adc-text-md: 16px;
+    --adc-text-lg: 24px;
+    --adc-text-kpi: clamp(24px, 2vw, 28px);
+    --adc-text-mono: 13px;
+
+    /* Layout */
+    --adc-content-max: 1280px;
+    --adc-gutter: 28px;
+    --adc-control-h: 36px;
+
+    /* Motion (§3): colour/background only */
+    --adc-transition: 150ms ease;
+
+    color-scheme: light;
+}
+
+.adc-hub[data-theme="dark"] {
+    --adc-bg: #111d2d;
+    --adc-surface: #192a40;
+    --adc-surface-subtle: #1a2a3e;
+
+    --adc-text: #e8f0f8;
+    --adc-text-muted: #a5b7c9;
+
+    --adc-border: #304158;
+    --adc-border-strong: #49627c;
+    --adc-border-control: #6f86a1;
+
+    --adc-kpi-bg: #1d3047;
+    --adc-kpi-border: #304760;
+    --adc-selected-bg: #253850;
+
+    --adc-action-bg: #a7bee3;
+    --adc-action-bg-hover: #c3d4ee;
+    --adc-action-text: #162237;
+    --adc-link: #c3daf4;
+    --adc-focus: #a7bee3;
+
+    --adc-success: #85d8b2;
+    --adc-danger: #ff9da5;
+    --adc-warning: #f0cb86;
+
+    --adc-overlay: rgba(5, 10, 18, .64);
+
+    color-scheme: dark;
+}
+
+@media (max-width: 1099px) {
+    .adc-hub {
+        --adc-gutter: 20px;
+    }
+}
+
+@media (max-width: 767px) {
+    .adc-hub {
+        --adc-gutter: 16px;
+        --adc-control-h: 44px;
+    }
+}

@@ -48,7 +48,8 @@
 
 /* ---------- §7 Design tokens ---------- */
 :root,
-.adc-admin-shell {
+.adc-admin-shell,
+.adc-hub-legacy {
     /* spacing — see the scale in the file header */
     --adc-space-0: 4px;
     --adc-space-1: 8px;
@@ -1147,4 +1148,179 @@
     .adc-promo__cta:hover {
         transform: none;
     }
+}
+
+/* ---------- DESIGN-v3 transition bridge ----------
+   The v3 shell (adc-hub-tokens.css / adc-hub-components.css) owns the root.
+   Tab bodies not migrated yet render inside .adc-hub-legacy, which re-declares
+   the legacy tokens above (same block) and keeps its old light canvas in both
+   v3 themes, so they stay readable in Dark until their tab is migrated.
+   The save bar bleeds to the panel edge (no #wpcontent offset inside it). */
+.adc-hub-legacy {
+    --adc-shell-pad-x: var(--adc-space-3);
+    --adc-shell-pad-y: var(--adc-space-2);
+    --adc-wp-content-pad-x: 0px;
+    padding: var(--adc-shell-pad-y) var(--adc-shell-pad-x);
+    background: var(--adc-canvas);
+    color: var(--adc-ink);
+    color-scheme: light;
+    font-size: 13px;
+}
+
+@media (max-width: 782px) {
+    .adc-hub-legacy {
+        --adc-shell-pad-x: var(--adc-space-2);
+    }
+}
+
+/* ---------- DESIGN-v3 dark bridge for legacy tab bodies ----------
+   Under the Dark theme the legacy zone remaps the legacy token block to dark
+   equivalents (contrast verified ≥ 4.5:1 for text, ≥ 3:1 for control borders;
+   see docs/design/COMPONENTS.md §8) and darkens generic WordPress elements.
+   Legacy rules that hard-code light hex (not via a token) cannot follow until
+   their tab is migrated; the list is in COMPONENTS.md. */
+.adc-hub[data-theme="dark"] .adc-hub-legacy {
+    --adc-canvas: #111d2d;
+    --adc-surface: #192a40;
+    --adc-surface-subtle: #1a2a3e;
+    --adc-border: #6f86a1;
+    --adc-border-soft: #304158;
+    --adc-ink: #e8f0f8;
+    --adc-ink-soft: #c9d6e3;
+    --adc-muted: #a5b7c9;
+    --adc-accent: #a7bee3;
+    --adc-accent-hover: #c3d4ee;
+    --adc-accent-tint: #253850;
+    --adc-surface-dark: #1d3047;
+    --adc-surface-dark-raised: #253850;
+    --adc-border-dark: #49627c;
+    --adc-success: #85d8b2;
+    --adc-warning: #f0cb86;
+    --adc-danger: #ff9da5;
+    --adc-info: #9fc3ef;
+    --adc-success-tint: #173a2e;
+    --adc-warning-tint: #3a2f17;
+    --adc-danger-tint: #3d1f26;
+    --adc-info-tint: #1d3047;
+    --adc-shadow-box: none;
+    color-scheme: dark;
+}
+
+.adc-hub[data-theme="dark"] .adc-hub-legacy :is(h1, h2, h3, h4, h5, h6, label, legend, th, strong, dt, .form-table th, summary) {
+    color: var(--adc-ink);
+}
+
+.adc-hub[data-theme="dark"] .adc-hub-legacy :is(p.description, .description, .howto, small) {
+    color: var(--adc-muted);
+}
+
+.adc-hub[data-theme="dark"] .adc-hub-legacy a:not(.button) {
+    color: var(--adc-accent);
+}
+
+.adc-hub[data-theme="dark"] .adc-hub-legacy a:not(.button):hover,
+.adc-hub[data-theme="dark"] .adc-hub-legacy a:not(.button):focus {
+    color: var(--adc-accent-hover);
+}
+
+.adc-hub[data-theme="dark"] .adc-hub-legacy :is(input[type="text"], input[type="email"], input[type="url"], input[type="number"], input[type="password"], input[type="search"], input[type="date"], input[type="tel"], input[type="color"], select, textarea) {
+    border-color: var(--adc-border);
+    background-color: var(--adc-surface);
+    color: var(--adc-ink);
+}
+
+/* WP draws the select arrow as a dark SVG; the native one follows color-scheme. */
+.adc-hub[data-theme="dark"] .adc-hub-legacy select {
+    appearance: auto;
+    background-image: none;
+}
+
+.adc-hub[data-theme="dark"] .adc-hub-legacy :is(input, textarea)::placeholder {
+    color: var(--adc-muted);
+}
+
+.adc-hub[data-theme="dark"] .adc-hub-legacy :is(input, select, textarea):is(:disabled, [readonly]) {
+    background-color: var(--adc-surface-subtle);
+    color: var(--adc-muted);
+}
+
+.adc-hub[data-theme="dark"] .adc-hub-legacy :is(input[type="checkbox"], input[type="radio"]) {
+    border-color: var(--adc-border);
+    background-color: var(--adc-surface);
+}
+
+.adc-hub[data-theme="dark"] .adc-hub-legacy :is(.widefat, table.widefat, .form-table, .postbox, .card) {
+    border-color: var(--adc-border-soft);
+    background-color: var(--adc-surface);
+    color: var(--adc-ink);
+}
+
+.adc-hub[data-theme="dark"] .adc-hub-legacy :is(.widefat td, .widefat th, .widefat thead td, .widefat tfoot td, .widefat tfoot th) {
+    border-color: var(--adc-border-soft);
+    color: var(--adc-ink);
+}
+
+.adc-hub[data-theme="dark"] .adc-hub-legacy .widefat thead :is(th, td) {
+    background-color: var(--adc-surface-subtle);
+}
+
+.adc-hub[data-theme="dark"] .adc-hub-legacy .striped > tbody > :nth-child(odd),
+.adc-hub[data-theme="dark"] .adc-hub-legacy .alternate {
+    background-color: var(--adc-surface-subtle);
+}
+
+.adc-hub[data-theme="dark"] .adc-hub-legacy :is(.notice, div.updated, div.error) {
+    background-color: var(--adc-surface);
+    color: var(--adc-ink);
+}
+
+.adc-hub[data-theme="dark"] .adc-hub-legacy :is(code, kbd, pre) {
+    background-color: var(--adc-surface-subtle);
+    color: var(--adc-ink);
+}
+
+/* Primary buttons: legacy rules write #fff text on the accent; on the light
+   dark-theme accent the text must be navy (8.43:1). */
+.adc-hub[data-theme="dark"] .adc-hub-legacy .button-primary,
+.adc-hub[data-theme="dark"] .adc-hub-legacy .button-primary:hover,
+.adc-hub[data-theme="dark"] .adc-hub-legacy .button-primary:focus {
+    border-color: var(--adc-accent);
+    background-color: var(--adc-accent);
+    color: var(--adc-brand-navy, #162237);
+}
+
+.adc-hub[data-theme="dark"] .adc-hub-legacy .button:not(.button-primary) {
+    border-color: var(--adc-border);
+    background-color: var(--adc-surface);
+    color: var(--adc-accent);
+}
+
+/* wp_editor(): the chrome follows; the TinyMCE iframe is its own document. */
+.adc-hub[data-theme="dark"] .adc-hub-legacy :is(.wp-editor-container, .quicktags-toolbar, .mce-toolbar-grp, .mce-statusbar, .wp-switch-editor) {
+    border-color: var(--adc-border-soft);
+    background-color: var(--adc-surface-subtle);
+    color: var(--adc-ink);
+}
+
+.adc-hub[data-theme="dark"] .adc-hub-legacy .wp-editor-area {
+    background-color: var(--adc-surface);
+    color: var(--adc-ink);
+}
+
+/* Utilities of the legacy box system follow the remapped tokens. */
+.adc-hub[data-theme="dark"] .adc-hub-legacy .adc-box--light {
+    border-color: var(--adc-border-soft);
+    background-color: var(--adc-surface);
+    color: var(--adc-ink);
+}
+
+.adc-hub[data-theme="dark"] .adc-hub-legacy .adc-box--dark {
+    border-color: var(--adc-border-dark);
+    background-color: var(--adc-surface-dark);
+    color: var(--adc-ink-on-dark);
+}
+
+.adc-hub[data-theme="dark"] .adc-hub-legacy .adc-admin-save-bar {
+    border-top-color: var(--adc-border-soft);
+    background-color: var(--adc-surface-subtle);
 }

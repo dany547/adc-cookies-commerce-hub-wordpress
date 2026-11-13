@@ -393,7 +393,7 @@
 .adc-status--on {
     color: var(--adc-success, #13522a);
     background: var(--adc-success-tint, #edf7f0);
-    border-color: #b7dcc3;
+    border-color: color-mix(in srgb, var(--adc-success, #13522a) 30%, var(--adc-success-tint, #edf7f0));
 }
 
 .adc-status--off {

@@ -83,6 +83,7 @@ final class ADC_Admin_Shell implements ADC_Module_Interface
         // operator intent (which destination is set up), not implementation.
         'integrations' => array('platforms', 'gtm', 'meta', 'ga4', 'tiktok'),
         'catalog'      => array('feeds'),
+        'offers'       => array('offers'),
         'logs'         => array('logs', 'conflicts'),
     );
 
@@ -90,6 +91,49 @@ final class ADC_Admin_Shell implements ADC_Module_Interface
      * Catch-all group for tabs that no NAV_GROUPS entry claims.
      */
     private const OTHERS_KEY = 'others';
+
+    /**
+     * In-page navigation (DESIGN-v3 §4): canonical top tab => existing tab slugs
+     * shown as its subtabs, in display order.
+     *
+     * The WP left menu keeps following NAV_GROUPS (tests/admin-menu-test.php);
+     * this map only drives the tab row inside the page. Slugs and deep links
+     * (admin.php?page=adc-marketing&tab=<slug>) are unchanged: a top tab links
+     * to its first available slug. A slug claimed by no entry (third-party tab
+     * from the `adc_admin_tabs` filter) lands in the "Altele" top tab; a
+     * canonical tab with no available slug is not rendered (no empty tab).
+     * "Componente" (dev gallery) is added here once it exists.
+     *
+     * @var array<string, string[]>
+     */
+    public const CANONICAL_TABS = array(
+        'overview' => array('dashboard'),
+        'consent'  => array('marketing'),
+        'cookies'  => array('banner'),
+        'tracking' => array('events', 'custom-events', 'platforms', 'gtm', 'meta', 'ga4', 'tiktok', 'matching'),
+        'feeds'    => array('feeds'),
+        'offers'   => array('offers'),
+        'reports'  => array('analytics'),
+        'tools'    => array('cookies', 'conflicts', 'logs'),
+        'settings' => array('settings'),
+    );
+
+    /**
+     * Per-admin theme preference (user_meta), values in THEMES.
+     */
+    public const THEME_META_KEY = 'adc_hub_admin_theme';
+
+    /**
+     * Nonce action shared by the admin-post (no-JS) and AJAX theme save.
+     */
+    public const THEME_NONCE = 'adc_hub_set_theme';
+
+    /**
+     * Allowed admin themes; the first one is the default.
+     *
+     * @var string[]
+     */
+    private const THEMES = array('light', 'dark');
 
     /**
      * Cached tab instances (slug => instance).
@@ -108,6 +152,9 @@ final class ADC_Admin_Shell implements ADC_Module_Interface
         add_filter('submenu_file', array(self::class, 'highlight_submenu'));
         add_action('admin_head', array(self::class, 'render_menu_icon_styles'));
         add_action('admin_post_adc_save_tab', array(self::class, 'handle_save'));
+        // Light/Dark theme toggle: AJAX (instant) + admin-post fallback without JS.
+        add_action('admin_post_adc_hub_set_theme', array(self::class, 'handle_theme_save'));
+        add_action('wp_ajax_adc_hub_set_theme', array(self::class, 'handle_theme_save'));
         add_action('admin_enqueue_scripts', array(self::class, 'enqueue_assets'));
         add_action('in_footer', array(self::class, 'render_help_modal'), 99);
         // Plugins → Installed Plugins: "Setări" + "Pro Support" in the plugin row.
@@ -359,7 +406,14 @@ final class ADC_Admin_Shell implements ADC_Module_Interface
     }
 
     /**
-     * Render the whole admin page: nav + notices + form wrapping the active tab.
+     * Render the whole admin page (DESIGN-v3 §4):
+     * topbar → canonical tab row → H1 + intro → subtabs → tab content.
+     *
+     * `.adc-hub` carries the v3 tokens and `data-theme`; `.adc-admin-shell`
+     * stays on the same root for the legacy admin-*.css. A tab that has not
+     * been migrated yet renders inside `.adc-hub-legacy`, which restores the
+     * legacy tokens (admin-shell.css), so old bodies keep working in both
+     * themes. A migrated tab opts in with a duck-typed `uses_hub_ui(): bool`.
      */
     public static function render_page(): void
     {
@@ -367,59 +421,374 @@ final class ADC_Admin_Shell implements ADC_Module_Interface
             wp_die(esc_html__('Nu aveți permisiunea necesară.', 'adc-marketing'), '', array('response' => 403));
         }
 
-        $tabs  = self::tabs();
-        $slug  = self::requested_tab($tabs);
-        $tab   = $tabs[$slug] ?? null;
+        $tabs    = self::tabs();
+        $slug    = self::requested_tab($tabs);
+        $tab     = $tabs[$slug] ?? null;
         $notices = self::pull_notices();
+        $nav     = self::canonical_navigation($tabs);
+        $active  = self::canonical_key_for($nav, $slug);
+        $zone    = null !== $tab && self::uses_hub_ui($tab) ? 'adc-hub-content' : 'adc-hub-legacy';
 
         ?>
-        <div class="wrap adc-admin-shell">
-            <div class="adc-admin-shell-inner">
-                <?php self::render_header(null !== $tab ? $tab->label() : self::plugin_title()); ?>
-                <?php ADC_Admin_Promo::render(); ?>
+        <div class="wrap adc-admin-shell adc-hub" data-theme="<?php echo esc_attr(self::admin_theme()); ?>" lang="ro-RO">
+            <div class="adc-hub__frame">
+                <?php self::render_topbar(); ?>
 
-                <?php if (empty($tabs)) : ?>
-                    <div class="notice notice-info"><p>
-                        <?php esc_html_e('Niciun tab de administrare nu este disponibil momentan.', 'adc-marketing'); ?>
-                    </p></div>
-                <?php else : ?>
-                    <?php self::render_nav(self::navigation($tabs), $slug); ?>
+                <?php if (!empty($nav)) : ?>
+                    <?php self::render_top_tabs($nav, $active); ?>
                 <?php endif; ?>
 
-                <?php foreach ($notices as $notice) : ?>
-                    <div class="notice notice-<?php echo esc_attr($notice['type']); ?> is-dismissible">
-                        <p><?php echo wp_kses_post($notice['message']); ?></p>
+                <?php if (null !== $tab) : ?>
+                    <?php self::render_hub_head($tab); ?>
+                    <?php if ('' !== $active && count($nav[$active]['tabs']) > 1) : ?>
+                        <?php self::render_subtabs($nav[$active], $slug); ?>
+                    <?php endif; ?>
+                <?php else : ?>
+                    <div class="adc-hub-head">
+                        <div class="adc-hub-head__text">
+                            <h1 class="adc-hub-head__title"><?php echo esc_html(self::plugin_title()); ?></h1>
+                        </div>
                     </div>
-                <?php endforeach; ?>
-            </div>
+                <?php endif; ?>
 
-            <?php if (null !== $tab) : ?>
-                <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
-                    <input type="hidden" name="action" value="adc_save_tab" />
-                    <input type="hidden" name="tab" value="<?php echo esc_attr($tab->slug()); ?>" />
-                    <?php wp_nonce_field('adc_save_tab_' . $tab->slug(), '_adc_nonce'); ?>
-
+                <div class="<?php echo esc_attr($zone); ?>">
                     <div class="adc-admin-shell-inner">
-                        <div class="adc-admin-tab-content">
-                            <?php self::render_page_head($tab); ?>
-                            <?php $tab->render(); ?>
-                        </div>
+                        <?php // WordPress moves admin notices right after this marker. ?>
+                        <hr class="wp-header-end">
+                        <?php ADC_Admin_Promo::render(); ?>
+
+                        <?php if (empty($tabs)) : ?>
+                            <div class="notice notice-info"><p>
+                                <?php esc_html_e('Niciun tab de administrare nu este disponibil momentan.', 'adc-marketing'); ?>
+                            </p></div>
+                        <?php endif; ?>
+
+                        <?php foreach ($notices as $notice) : ?>
+                            <div class="notice notice-<?php echo esc_attr($notice['type']); ?> is-dismissible">
+                                <p><?php echo wp_kses_post($notice['message']); ?></p>
+                            </div>
+                        <?php endforeach; ?>
                     </div>
 
-                    <?php
-                    // Read-only tabs opt out with shows_save_button() (the Dashboard has no settings).
-                    if (self::shows_save_button($tab)) {
-                        ?>
-                        <div class="adc-admin-save-bar">
-                            <?php submit_button(__('Salvează setările', 'adc-marketing')); ?>
-                        </div>
-                        <?php
-                    }
-                    ?>
-                </form>
-            <?php endif; ?>
+                    <?php if (null !== $tab) : ?>
+                        <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
+                            <input type="hidden" name="action" value="adc_save_tab" />
+                            <input type="hidden" name="tab" value="<?php echo esc_attr($tab->slug()); ?>" />
+                            <?php wp_nonce_field('adc_save_tab_' . $tab->slug(), '_adc_nonce'); ?>
+
+                            <div class="adc-admin-shell-inner">
+                                <div class="adc-admin-tab-content">
+                                    <?php $tab->render(); ?>
+                                </div>
+                            </div>
+
+                            <?php
+                            // Read-only tabs opt out with shows_save_button() (the Dashboard has no settings).
+                            if (self::shows_save_button($tab)) {
+                                ?>
+                                <div class="adc-admin-save-bar">
+                                    <?php submit_button(__('Salvează setările', 'adc-marketing')); ?>
+                                </div>
+                                <?php
+                            }
+                            ?>
+                        </form>
+                    <?php endif; ?>
+                </div>
+            </div>
         </div>
         <?php
+    }
+
+    /**
+     * Topbar: real logo (navy text in Light, white in Dark — two static files,
+     * never a CSS filter), Luminos/Întunecat segmented control and the plugin
+     * version read from ADC_MARKETING_VERSION.
+     *
+     * The toggle is a real form (admin-post, works without JS); admin-shell.js
+     * switches `data-theme` instantly and saves through admin-ajax instead.
+     */
+    private static function render_topbar(): void
+    {
+        $version = defined('ADC_MARKETING_VERSION') ? (string) ADC_MARKETING_VERSION : '';
+        $theme   = self::admin_theme();
+        $title   = self::plugin_title();
+        $options = array(
+            'light' => __('Luminos', 'adc-marketing'),
+            'dark'  => __('Întunecat', 'adc-marketing'),
+        );
+        ?>
+        <header class="adc-topbar">
+            <div class="adc-topbar__brand">
+                <img class="adc-topbar__logo adc-topbar__logo--light"
+                     src="<?php echo esc_url(self::asset_url('svg/adcelerum-commerce-hub-dark.svg')); ?>"
+                     alt="<?php echo esc_attr($title); ?>" width="131" height="32">
+                <img class="adc-topbar__logo adc-topbar__logo--dark"
+                     src="<?php echo esc_url(self::asset_url('svg/adcelerum-commerce-hub-white.svg')); ?>"
+                     alt="<?php echo esc_attr($title); ?>" width="131" height="32">
+            </div>
+
+            <div class="adc-topbar__tools">
+                <form class="adc-hub-theme" method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>"
+                      data-adc-theme-form data-ajax-url="<?php echo esc_url(admin_url('admin-ajax.php')); ?>">
+                    <input type="hidden" name="action" value="adc_hub_set_theme" />
+                    <?php wp_nonce_field(self::THEME_NONCE, '_adc_theme_nonce'); ?>
+                    <div class="adc-segmented" role="group" aria-label="<?php esc_attr_e('Temă interfață', 'adc-marketing'); ?>">
+                        <?php foreach ($options as $value => $label) : ?>
+                            <button type="submit" name="theme" value="<?php echo esc_attr($value); ?>"
+                                    class="adc-segmented__option"
+                                    aria-pressed="<?php echo $value === $theme ? 'true' : 'false'; ?>"><?php echo esc_html($label); ?></button>
+                        <?php endforeach; ?>
+                    </div>
+                    <p class="adc-topbar__status" role="status" aria-live="polite" data-adc-theme-status></p>
+                </form>
+
+                <?php if ('' !== $version) : ?>
+                    <p class="adc-topbar__meta"><?php
+                        /* translators: %s: installed plugin version, e.g. 2.7.1. */
+                        echo esc_html(sprintf(__('Versiunea %s', 'adc-marketing'), $version));
+                    ?></p>
+                <?php endif; ?>
+            </div>
+        </header>
+        <?php
+    }
+
+    /**
+     * Page head: the single visible H1 (tab label), optional state label and
+     * the one-sentence intro from page_intro().
+     *
+     * @param ADC_Admin_Tab_Interface $tab Current tab.
+     */
+    private static function render_hub_head(ADC_Admin_Tab_Interface $tab): void
+    {
+        $status = method_exists($tab, 'page_status') ? $tab->page_status() : null;
+        $labels = method_exists($tab, 'page_status_labels') ? (array) $tab->page_status_labels() : array();
+        $intro  = self::page_intro($tab->slug());
+        ?>
+        <div class="adc-hub-head">
+            <div class="adc-hub-head__text">
+                <div class="adc-hub-head__titlerow">
+                    <h1 class="adc-hub-head__title"><?php echo esc_html($tab->label()); ?></h1>
+                    <?php if (is_bool($status)) : ?>
+                        <span class="adc-state adc-state--<?php echo $status ? 'on' : 'off'; ?>"><?php
+                            echo esc_html($status
+                                ? (string) ($labels[0] ?? __('Activ', 'adc-marketing'))
+                                : (string) ($labels[1] ?? __('Inactiv', 'adc-marketing')));
+                        ?></span>
+                    <?php endif; ?>
+                </div>
+                <?php if ('' !== $intro) : ?>
+                    <p class="adc-hub-head__intro"><?php echo esc_html($intro); ?></p>
+                <?php endif; ?>
+            </div>
+        </div>
+        <?php
+    }
+
+    /**
+     * Canonical top tab row. Plain links + aria-current (no tablist role: there
+     * is no arrow-key behaviour, DESIGN-v3 §10).
+     *
+     * @param array<string, array{tabs: ADC_Admin_Tab_Interface[]}> $nav    Canonical navigation.
+     * @param string                                                 $active Active canonical key.
+     */
+    private static function render_top_tabs(array $nav, string $active): void
+    {
+        ?>
+        <nav class="adc-tabs" aria-label="<?php
+        /* translators: %s: plugin name. */
+        echo esc_attr(sprintf(__('Navigare %s', 'adc-marketing'), self::plugin_title()));
+        ?>">
+            <ul class="adc-tabs__list" role="list">
+                <?php foreach ($nav as $key => $group) : ?>
+                    <li class="adc-tabs__item">
+                        <a class="adc-tabs__link" href="<?php echo esc_url(self::tab_url($group['tabs'][0]->slug())); ?>"
+                           <?php echo $key === $active ? 'aria-current="page"' : ''; ?>><?php echo esc_html(self::canonical_label((string) $key)); ?></a>
+                    </li>
+                <?php endforeach; ?>
+            </ul>
+        </nav>
+        <?php
+    }
+
+    /**
+     * Subtabs of the active canonical tab (existing tab slugs, unchanged URLs).
+     *
+     * @param array{tabs: ADC_Admin_Tab_Interface[]} $group      Active canonical group.
+     * @param string                                  $activeSlug Open tab slug.
+     */
+    private static function render_subtabs(array $group, string $activeSlug): void
+    {
+        ?>
+        <nav class="adc-tabs adc-tabs--sub" aria-label="<?php esc_attr_e('Secțiuni', 'adc-marketing'); ?>">
+            <ul class="adc-tabs__list" role="list">
+                <?php foreach ($group['tabs'] as $sub) : ?>
+                    <li class="adc-tabs__item">
+                        <a class="adc-tabs__link" href="<?php echo esc_url(self::tab_url($sub->slug())); ?>"
+                           <?php echo $sub->slug() === $activeSlug ? 'aria-current="page"' : ''; ?>><?php echo esc_html($sub->label()); ?></a>
+                    </li>
+                <?php endforeach; ?>
+            </ul>
+        </nav>
+        <?php
+    }
+
+    /**
+     * Group the available tabs by CANONICAL_TABS (unclaimed slugs → "others").
+     *
+     * @param array<string, ADC_Admin_Tab_Interface> $tabs All tabs (already ordered).
+     * @return array<string, array{tabs: ADC_Admin_Tab_Interface[]}>
+     */
+    public static function canonical_navigation(array $tabs): array
+    {
+        $groups = array();
+        $placed = array();
+
+        foreach (self::CANONICAL_TABS as $key => $slugs) {
+            $items = array();
+            foreach ($slugs as $slug) {
+                if (isset($tabs[$slug]) && !isset($placed[$slug])) {
+                    $items[]       = $tabs[$slug];
+                    $placed[$slug] = true;
+                }
+            }
+            if (!empty($items)) {
+                $groups[$key] = array('tabs' => $items);
+            }
+        }
+
+        $others = array_values(array_filter(
+            $tabs,
+            static fn (ADC_Admin_Tab_Interface $tab): bool => !isset($placed[$tab->slug()])
+        ));
+        if (!empty($others)) {
+            $groups[self::OTHERS_KEY] = array('tabs' => $others);
+        }
+
+        return $groups;
+    }
+
+    /**
+     * Canonical key that owns one tab slug ('' when none).
+     *
+     * @param array<string, array{tabs: ADC_Admin_Tab_Interface[]}> $nav  Canonical navigation.
+     * @param string                                                 $slug Tab slug.
+     * @return string
+     */
+    private static function canonical_key_for(array $nav, string $slug): string
+    {
+        foreach ($nav as $key => $group) {
+            foreach ($group['tabs'] as $tab) {
+                if ($tab->slug() === $slug) {
+                    return (string) $key;
+                }
+            }
+        }
+
+        return '';
+    }
+
+    /**
+     * Romanian label of a canonical top tab (literals keep the extractor working).
+     *
+     * @param string $key CANONICAL_TABS key.
+     * @return string
+     */
+    public static function canonical_label(string $key): string
+    {
+        return match ($key) {
+            'overview' => __('Prezentare', 'adc-marketing'),
+            'consent'  => __('Consimțământ', 'adc-marketing'),
+            'cookies'  => __('Cookies', 'adc-marketing'),
+            'tracking' => __('Tracking', 'adc-marketing'),
+            'feeds'    => __('Feeduri', 'adc-marketing'),
+            'offers'   => __('Oferte', 'adc-marketing'),
+            'reports'  => __('Rapoarte', 'adc-marketing'),
+            'tools'    => __('Instrumente', 'adc-marketing'),
+            'settings' => __('Setări', 'adc-marketing'),
+            default    => __('Altele', 'adc-marketing'),
+        };
+    }
+
+    /**
+     * Whether a tab renders with the v3 components (opt-in, duck-typed).
+     *
+     * @param ADC_Admin_Tab_Interface $tab Tab.
+     * @return bool
+     */
+    private static function uses_hub_ui(ADC_Admin_Tab_Interface $tab): bool
+    {
+        return method_exists($tab, 'uses_hub_ui') && true === $tab->uses_hub_ui();
+    }
+
+    /**
+     * Current admin's theme ('light' default, 'dark').
+     *
+     * @return string
+     */
+    public static function admin_theme(): string
+    {
+        $value = get_user_meta(get_current_user_id(), self::THEME_META_KEY, true);
+
+        return is_string($value) && in_array($value, self::THEMES, true) ? $value : self::THEMES[0];
+    }
+
+    /**
+     * Persist the admin theme (admin-post fallback and wp_ajax handler).
+     *
+     * Capability + nonce checked; only the theme value is stored (user_meta,
+     * per admin). AJAX answers JSON; the no-JS form redirects back.
+     */
+    public static function handle_theme_save(): void
+    {
+        $ajax = function_exists('wp_doing_ajax') && wp_doing_ajax();
+
+        if (!current_user_can('manage_options')) {
+            self::theme_error($ajax, __('Nu aveți permisiunea necesară.', 'adc-marketing'), 403);
+            return;
+        }
+
+        $post  = isset($_POST) && is_array($_POST) ? wp_unslash($_POST) : array(); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- verified below.
+        $nonce = isset($post['_adc_theme_nonce']) && is_string($post['_adc_theme_nonce']) ? sanitize_text_field($post['_adc_theme_nonce']) : '';
+        if (!wp_verify_nonce($nonce, self::THEME_NONCE)) {
+            self::theme_error($ajax, __('Securitatea formularului nu a putut fi verificată. Reîncărcați pagina și încercați din nou.', 'adc-marketing'), 403);
+            return;
+        }
+
+        $theme = isset($post['theme']) && is_string($post['theme']) ? sanitize_key($post['theme']) : '';
+        if (!in_array($theme, self::THEMES, true)) {
+            self::theme_error($ajax, __('Tema aleasă nu este validă.', 'adc-marketing'), 400);
+            return;
+        }
+
+        update_user_meta(get_current_user_id(), self::THEME_META_KEY, $theme);
+
+        if ($ajax) {
+            wp_send_json_success(array('theme' => $theme));
+            return;
+        }
+
+        $back = wp_get_referer();
+        wp_safe_redirect(is_string($back) && '' !== $back ? $back : admin_url('admin.php?page=' . self::PAGE_SLUG));
+        exit;
+    }
+
+    /**
+     * Theme save failure: JSON for AJAX, wp_die() otherwise.
+     *
+     * @param bool   $ajax    AJAX request.
+     * @param string $message Romanian message.
+     * @param int    $status  HTTP status.
+     */
+    private static function theme_error(bool $ajax, string $message, int $status): void
+    {
+        if ($ajax) {
+            wp_send_json_error(array('message' => $message), $status);
+            return;
+        }
+
+        wp_die(esc_html($message), '', array('response' => $status));
     }
 
     /**
@@ -479,6 +848,22 @@ final class ADC_Admin_Shell implements ADC_Module_Interface
             self::asset_url('css/admin-shell.css'),
             array(),
             self::asset_version('css/admin-shell.css', $version)
+        );
+
+        // DESIGN-v3 tokens + components, scoped to the .adc-hub root. Loaded after
+        // admin-shell.css so the v3 values win on the root while .adc-hub-legacy
+        // restores the legacy ones for tab bodies not migrated yet.
+        wp_enqueue_style(
+            'adc-hub-tokens',
+            self::asset_url('css/adc-hub-tokens.css'),
+            array('adc-admin-shell'),
+            self::asset_version('css/adc-hub-tokens.css', $version)
+        );
+        wp_enqueue_style(
+            'adc-hub-components',
+            self::asset_url('css/adc-hub-components.css'),
+            array('adc-hub-tokens'),
+            self::asset_version('css/adc-hub-components.css', $version)
         );
 
         // Info-icon + modal help component (ADC_Admin_Help) — all tabs depend on it.
@@ -566,6 +951,8 @@ final class ADC_Admin_Shell implements ADC_Module_Interface
             'copied'  => __('Copiat!', 'adc-marketing'),
             'cancel'  => __('Renunță', 'adc-marketing'),
             'replace' => __('Înlocuiește', 'adc-marketing'),
+            'themeError' => __('Tema nu a fost salvată. Se aplică doar până reîncarci pagina.', 'adc-marketing'),
+            'retry'      => __('Reîncearcă', 'adc-marketing'),
         ));
     }
 
@@ -630,28 +1017,8 @@ final class ADC_Admin_Shell implements ADC_Module_Interface
     }
 
     /**
-     * Page header: plugin logo, page title and the installed plugin version.
-     */
-    private static function render_header(string $page_title): void
-    {
-        $version = defined('ADC_MARKETING_VERSION') ? (string) ADC_MARKETING_VERSION : '';
-        ?>
-        <header class="adc-admin-header">
-            <img class="adc-admin-logo" src="<?php echo esc_url(self::asset_url('svg/adcelerum-commerce-hub-dark.svg')); ?>"
-                 alt="<?php echo esc_attr(self::plugin_title()); ?>" width="163" height="40">
-            <h1 class="adc-sr-only screen-reader-text"><?php echo esc_html($page_title); ?></h1>
-            <p class="adc-admin-tagline"><?php esc_html_e('Consimțământ GDPR pentru cookies, măsurare prin GTM și conversii server-side (Meta, GA4, TikTok) pentru magazinul tău WooCommerce.', 'adc-marketing'); ?></p>
-            <?php if ('' !== $version) : ?>
-                <p class="adc-admin-version"><?php echo esc_html($version); ?></p>
-            <?php endif; ?>
-        </header>
-        <hr class="wp-header-end">
-        <?php
-    }
-
-    /**
-     * Tab page head: title (the tab label), optional active/inactive status and
-     * one direct sentence saying what the page is for.
+     * Legacy tab page head (pre-v3 markup, kept for external callers; the shell
+     * itself now prints render_hub_head()). Title, optional status, intro.
      *
      * A tab can expose `page_status(): ?bool` (null = no status shown) and
      * `page_status_labels(): array{0: string, 1: string}` (on, off).
@@ -701,6 +1068,7 @@ final class ADC_Admin_Shell implements ADC_Module_Interface
             'matching'  => __('Trimite platformelor e-mailul și telefonul clienților doar ca hash, ca să atribuie mai multe comenzi campaniilor.', 'adc-marketing'),
             'platforms' => __('Starea fiecărei platforme dintr-o privire: ce se încarcă în browser, ce pleacă de pe server și ce trebuie verificat.', 'adc-marketing'),
             'feeds'     => __('Feedurile de produse pentru Google Shopping, Meta și TikTok, construite din catalogul WooCommerce.', 'adc-marketing'),
+            'offers'    => __('Configurează reduceri la cantitate și campanii de discount cu setări independente.', 'adc-marketing'),
             'meta'      => __('Trimite către Meta (Facebook și Instagram) evenimentele magazinului, pentru optimizarea reclamelor și publicuri.', 'adc-marketing'),
             'ga4'       => __('Trimite evenimentele de pe server către Google Analytics 4, mai fiabil decât o etichetă din browser.', 'adc-marketing'),
             'tiktok'    => __('Trimite către TikTok evenimentele magazinului, pentru optimizarea reclamelor și publicuri.', 'adc-marketing'),
@@ -762,60 +1130,10 @@ final class ADC_Admin_Shell implements ADC_Module_Interface
             'measurement'  => __('Măsurare', 'adc-marketing'),
             'integrations' => __('Platforme', 'adc-marketing'),
             'catalog'      => __('Catalog', 'adc-marketing'),
+            'offers'       => __('Oferte', 'adc-marketing'),
             'logs'         => __('Jurnale', 'adc-marketing'),
             default        => __('Altele', 'adc-marketing'),
         };
-    }
-
-    /**
-     * Render the two-level nav: group pills, then the tabs of the active group.
-     *
-     * @param array<string, array{tabs: ADC_Admin_Tab_Interface[]}> $groups   Navigation groups.
-     * @param string                                                 $activeSlug Open tab slug.
-     */
-    private static function render_nav(array $groups, string $activeSlug): void
-    {
-        $activeKey = '';
-        foreach ($groups as $key => $group) {
-            foreach ($group['tabs'] as $group_tab) {
-                if ($group_tab->slug() === $activeSlug) {
-                    $activeKey = (string) $key;
-                    break 2;
-                }
-            }
-        }
-        ?>
-        <nav class="adc-admin-nav" aria-label="<?php
-        /* translators: %s: plugin name. */
-        echo esc_attr(sprintf(__('Navigare %s', 'adc-marketing'), self::plugin_title()));
-        ?>">
-            <ul class="adc-admin-tabs adc-admin-tabs--groups" role="list">
-                <?php foreach ($groups as $key => $group) : ?>
-                    <?php $entry = $group['tabs'][0]; ?>
-                    <li class="adc-admin-group<?php echo $key === $activeKey ? ' adc-admin-group--active' : ''; ?>">
-                        <a href="<?php echo esc_url(self::tab_url($entry->slug())); ?>"
-                           <?php echo $key === $activeKey ? 'aria-current="true"' : ''; ?>>
-                            <?php echo esc_html(self::group_label((string) $key)); ?>
-                        </a>
-                    </li>
-                <?php endforeach; ?>
-            </ul>
-
-            <?php if ('' !== $activeKey && count($groups[$activeKey]['tabs']) > 1) : ?>
-                <ul class="adc-admin-tabs adc-admin-tabs--sub" role="list"
-                    aria-label="<?php echo esc_attr(sprintf(/* translators: %s: navigation group name. */ __('Tab-uri din grupul %s', 'adc-marketing'), self::group_label($activeKey))); ?>">
-                    <?php foreach ($groups[$activeKey]['tabs'] as $group_tab) : ?>
-                        <li class="adc-admin-tab<?php echo $group_tab->slug() === $activeSlug ? ' adc-admin-tab--active' : ''; ?>">
-                            <a href="<?php echo esc_url(self::tab_url($group_tab->slug())); ?>"
-                               <?php echo $group_tab->slug() === $activeSlug ? 'aria-current="page"' : ''; ?>>
-                                <?php echo esc_html($group_tab->label()); ?>
-                            </a>
-                        </li>
-                    <?php endforeach; ?>
-                </ul>
-            <?php endif; ?>
-        </nav>
-        <?php
     }
 
     /**

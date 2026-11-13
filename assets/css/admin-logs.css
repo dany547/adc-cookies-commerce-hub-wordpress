@@ -25,6 +25,12 @@
     color: var(--adc-danger, #8a2424);
 }
 
+.adc-logs-table-wrap {
+    position: relative;
+    max-width: 100%;
+    overflow-x: auto;
+}
+
 .adc-logs-table {
     width: 100%;
 }

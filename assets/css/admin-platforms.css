@@ -167,7 +167,7 @@
 .adc-platforms-warning .adc-platforms-dot {
     transform: none;
     background: var(--adc-warning, #7a5311);
-    color: #fff;
+    color: var(--adc-action-text, #fff);
 }
 
 .adc-platforms-warning-text {
@@ -197,7 +197,7 @@
 .adc-platforms-all-clear .adc-platforms-dot {
     transform: none;
     background: var(--adc-success, #13522a);
-    color: #fff;
+    color: var(--adc-action-text, #fff);
 }
 
 /* ---- Narrow screens -------------------------------------------------------- */

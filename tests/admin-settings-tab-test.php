@@ -12,6 +12,7 @@ declare(strict_types=1);
 define('ABSPATH', '/x/');
 
 $GLOBALS['adc_settings'] = array();
+$GLOBALS['adc_offer_status'] = false;
 
 function __(string $text, string $domain = 'default'): string { return $text; }
 function esc_html__(string $text, string $domain = 'default'): string { return $text; }
@@ -28,6 +29,17 @@ final class ADC_Settings
     public static function get(string $group, string $key, mixed $default = null): mixed
     {
         return $GLOBALS['adc_settings'][$group][$key] ?? $default;
+    }
+}
+
+final class ADC_Offers_Module
+{
+    public const QUANTITY_GROUP = 'offers_quantity';
+    public const MASS_GROUP = 'offers_mass';
+
+    public static function campaign_status(array $settings): bool|string
+    {
+        return $GLOBALS['adc_offer_status'];
     }
 }
 
@@ -67,6 +79,8 @@ final class ADC_Admin_Shell
             'consent'      => array('label' => 'Cookies', 'tabs' => array('banner', 'cookies', 'marketing')),
             'measurement'  => array('label' => 'Măsurare', 'tabs' => array('gtm', 'events', 'matching')),
             'integrations' => array('label' => 'Platforme', 'tabs' => array('platforms', 'meta', 'ga4', 'tiktok')),
+            'catalog'      => array('label' => 'Catalog', 'tabs' => array('feeds')),
+            'offers'       => array('label' => 'Oferte', 'tabs' => array('offers')),
             'logs'         => array('label' => 'Jurnale', 'tabs' => array('logs', 'conflicts')),
         );
     }
@@ -86,6 +100,8 @@ final class ADC_Admin_Shell
             'meta'      => 'Meta',
             'ga4'       => 'GA4',
             'tiktok'    => 'TikTok',
+            'feeds'     => 'Feeduri',
+            'offers'    => 'Oferte',
             'logs'      => 'Jurnale',
             'conflicts' => 'Conflicte',
         );
@@ -131,7 +147,7 @@ $slugs = array_column($rows, 'slug');
 check(!in_array('settings', $slugs, true), 'the index never lists itself');
 check(count($slugs) === count(array_unique($slugs)), 'every settings area appears exactly once');
 
-$expected = array('dashboard', 'banner', 'cookies', 'marketing', 'gtm', 'events', 'matching', 'platforms', 'meta', 'ga4', 'tiktok', 'logs', 'conflicts');
+$expected = array('dashboard', 'banner', 'cookies', 'marketing', 'gtm', 'events', 'matching', 'platforms', 'meta', 'ga4', 'tiktok', 'feeds', 'offers', 'logs', 'conflicts');
 check($slugs === $expected, 'rows follow the navigation order: ' . implode(', ', $slugs));
 
 $groups = array_column($rows, 'group');
@@ -158,6 +174,18 @@ check('on' === ADC_Admin_Tab_Settings::state_for('ga4'), 'GA4 via an active GTM 
 check('off' === ADC_Admin_Tab_Settings::state_for('tiktok'), 'TikTok with no channel is off');
 check('on' === ADC_Admin_Tab_Settings::state_for('matching'), 'advanced matching follows its own switch');
 check(null === ADC_Admin_Tab_Settings::state_for('logs'), 'content tabs have no state');
+check('off' === ADC_Admin_Tab_Settings::state_for('offers'), 'offers state is off when both engines are disabled');
+$GLOBALS['adc_settings']['offers_quantity'] = array('enabled' => true);
+check('on' === ADC_Admin_Tab_Settings::state_for('offers'), 'offers state is on when quantity discounts are enabled');
+$GLOBALS['adc_settings']['offers_quantity']['enabled'] = false;
+$GLOBALS['adc_settings']['offers_mass'] = array('enabled' => true, 'value' => 20.0);
+$GLOBALS['adc_offer_status'] = 'invalid';
+check('partial' === ADC_Admin_Tab_Settings::state_for('offers'), 'offers state is partial for an invalid campaign window');
+$GLOBALS['adc_offer_status'] = true;
+check('on' === ADC_Admin_Tab_Settings::state_for('offers'), 'offers state is on for an active mass campaign');
+$GLOBALS['adc_offer_status'] = 'expired';
+check('off' === ADC_Admin_Tab_Settings::state_for('offers'), 'offers state is off for an expired campaign with quantity discounts disabled');
+$GLOBALS['adc_offer_status'] = false;
 
 $GLOBALS['adc_settings']['gtm']['container_id'] = '';
 check('off' === ADC_Admin_Tab_Settings::state_for('gtm'), 'GTM without a container id is off');

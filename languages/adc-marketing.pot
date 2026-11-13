@@ -5,13 +5,13 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Adcelerum Commerce Hub 2.2.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-13 11:29+0000\n"
+"POT-Creation-Date: 2026-11-13 16:15+0000\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: adc-marketing.php:56 includes/admin/class-adc-admin-shell.php:217 includes/admin/class-adc-admin-tab-logs.php:816
+#: adc-marketing.php:56 includes/admin/class-adc-admin-shell.php:264 includes/admin/class-adc-admin-tab-logs.php:816
 msgid "Adcelerum Commerce Hub"
 msgstr ""
 
@@ -37,11 +37,11 @@ msgstr ""
 msgid "Setări avansate"
 msgstr ""
 
-#: includes/admin/class-adc-admin-help.php:185 includes/admin/class-adc-admin-tab-custom-events.php:199 includes/admin/class-adc-admin-tab-custom-events.php:373 includes/admin/class-adc-admin-tab-custom-events.php:416 includes/admin/class-adc-admin-tab-dashboard.php:908 includes/admin/class-adc-admin-tab-feeds.php:278 includes/admin/class-adc-admin-tab-feeds.php:314 includes/admin/class-adc-admin-tab-gtm.php:101 includes/admin/class-adc-admin-tab-platforms.php:193 includes/admin/class-adc-admin-tab-platforms.php:337 includes/admin/class-adc-admin-tab-settings.php:248
+#: includes/admin/class-adc-admin-help.php:185 includes/admin/class-adc-admin-shell.php:576 includes/admin/class-adc-admin-tab-custom-events.php:199 includes/admin/class-adc-admin-tab-custom-events.php:373 includes/admin/class-adc-admin-tab-custom-events.php:416 includes/admin/class-adc-admin-tab-dashboard.php:908 includes/admin/class-adc-admin-tab-feeds.php:278 includes/admin/class-adc-admin-tab-feeds.php:314 includes/admin/class-adc-admin-tab-gtm.php:101 includes/admin/class-adc-admin-tab-platforms.php:193 includes/admin/class-adc-admin-tab-platforms.php:337 includes/admin/class-adc-admin-tab-settings.php:263
 msgid "Activ"
 msgstr ""
 
-#: includes/admin/class-adc-admin-help.php:186 includes/admin/class-adc-admin-tab-custom-events.php:199 includes/admin/class-adc-admin-tab-gtm.php:98 includes/admin/class-adc-admin-tab-platforms.php:337
+#: includes/admin/class-adc-admin-help.php:186 includes/admin/class-adc-admin-shell.php:577 includes/admin/class-adc-admin-tab-custom-events.php:199 includes/admin/class-adc-admin-tab-gtm.php:98 includes/admin/class-adc-admin-tab-platforms.php:337
 msgid "Inactiv"
 msgstr ""
 
@@ -74,193 +74,248 @@ msgstr ""
 msgid "Ascunde acest mesaj"
 msgstr ""
 
-#: includes/admin/class-adc-admin-promo.php:100 includes/admin/class-adc-admin-shell.php:367 includes/admin/class-adc-admin-shell.php:431 includes/admin/class-adc-admin-tab-banner.php:615 includes/admin/class-adc-admin-tab-conflicts.php:110 includes/admin/class-adc-admin-tab-cookies.php:79 includes/admin/class-adc-admin-tab-custom-events.php:248 includes/admin/class-adc-admin-tab-logs.php:357 includes/analytics/class-adc-analytics-csv.php:85 includes/class-adc-marketing-export.php:65 includes/class-adc-marketing-export.php:79 includes/tracking/class-adc-picker.php:65 includes/tracking/class-adc-picker.php:84
+#: includes/admin/class-adc-admin-promo.php:100 includes/admin/class-adc-admin-shell.php:421 includes/admin/class-adc-admin-shell.php:748 includes/admin/class-adc-admin-shell.php:800 includes/admin/class-adc-admin-tab-banner.php:615 includes/admin/class-adc-admin-tab-conflicts.php:110 includes/admin/class-adc-admin-tab-cookies.php:79 includes/admin/class-adc-admin-tab-custom-events.php:248 includes/admin/class-adc-admin-tab-logs.php:357 includes/analytics/class-adc-analytics-csv.php:85 includes/class-adc-marketing-export.php:65 includes/class-adc-marketing-export.php:79 includes/tracking/class-adc-picker.php:65 includes/tracking/class-adc-picker.php:84
 msgid "Nu aveți permisiunea necesară."
 msgstr ""
 
-#: includes/admin/class-adc-admin-shell.php:383
+#: includes/admin/class-adc-admin-shell.php:462
 msgid "Niciun tab de administrare nu este disponibil momentan."
 msgstr ""
 
-#: includes/admin/class-adc-admin-shell.php:414
+#: includes/admin/class-adc-admin-shell.php:490
 msgid "Salvează setările"
 msgstr ""
 
-#: includes/admin/class-adc-admin-shell.php:439
+#: includes/admin/class-adc-admin-shell.php:517 includes/admin/class-adc-admin-tab-banner.php:732 includes/consent/class-adc-consent-banner.php:198
+msgid "Luminos"
+msgstr ""
+
+#: includes/admin/class-adc-admin-shell.php:518 includes/admin/class-adc-admin-tab-banner.php:749 includes/consent/class-adc-consent-banner.php:189
+msgid "Întunecat"
+msgstr ""
+
+#: includes/admin/class-adc-admin-shell.php:536
+msgid "Temă interfață"
+msgstr ""
+
+#: includes/admin/class-adc-admin-shell.php:549
+msgid "Versiunea %s"
+msgstr ""
+
+#: includes/admin/class-adc-admin-shell.php:601
+msgid "Navigare %s"
+msgstr ""
+
+#: includes/admin/class-adc-admin-shell.php:624
+msgid "Secțiuni"
+msgstr ""
+
+#: includes/admin/class-adc-admin-shell.php:701
+msgid "Prezentare"
+msgstr ""
+
+#: includes/admin/class-adc-admin-shell.php:702 includes/admin/class-adc-admin-shell.php:1129
+msgid "Consimțământ"
+msgstr ""
+
+#: includes/admin/class-adc-admin-shell.php:703
+msgid "Cookies"
+msgstr ""
+
+#: includes/admin/class-adc-admin-shell.php:704
+msgid "Tracking"
+msgstr ""
+
+#: includes/admin/class-adc-admin-shell.php:705
+msgid "Feeduri"
+msgstr ""
+
+#: includes/admin/class-adc-admin-shell.php:706 includes/admin/class-adc-admin-shell.php:1133 includes/admin/class-adc-admin-tab-offers.php:28
+msgid "Oferte"
+msgstr ""
+
+#: includes/admin/class-adc-admin-shell.php:707 includes/admin/class-adc-admin-tab-analytics.php:56
+msgid "Rapoarte"
+msgstr ""
+
+#: includes/admin/class-adc-admin-shell.php:708
+msgid "Instrumente"
+msgstr ""
+
+#: includes/admin/class-adc-admin-shell.php:709 includes/admin/class-adc-admin-shell.php:1194 includes/admin/class-adc-admin-tab-settings.php:50
+msgid "Setări"
+msgstr ""
+
+#: includes/admin/class-adc-admin-shell.php:710 includes/admin/class-adc-admin-shell.php:1135 includes/admin/class-adc-admin-tab-dashboard.php:2122
+msgid "Altele"
+msgstr ""
+
+#: includes/admin/class-adc-admin-shell.php:755 includes/admin/class-adc-admin-shell.php:808
 msgid "Securitatea formularului nu a putut fi verificată. Reîncărcați pagina și "
 "încercați din nou."
 msgstr ""
 
-#: includes/admin/class-adc-admin-shell.php:444
+#: includes/admin/class-adc-admin-shell.php:761
+msgid "Tema aleasă nu este validă."
+msgstr ""
+
+#: includes/admin/class-adc-admin-shell.php:813
 msgid "Tab necunoscut."
 msgstr ""
 
-#: includes/admin/class-adc-admin-shell.php:564
+#: includes/admin/class-adc-admin-shell.php:949
 msgid "••••• (salvat)"
 msgstr ""
 
-#: includes/admin/class-adc-admin-shell.php:565 includes/admin/class-adc-admin-tab-feeds.php:225 templates/admin/analytics-dashboard.php:1455
+#: includes/admin/class-adc-admin-shell.php:950 includes/admin/class-adc-admin-tab-feeds.php:225 includes/admin/class-adc-admin-tab-offers.php:353 templates/admin/analytics-dashboard.php:1455
 msgid "Copiază"
 msgstr ""
 
-#: includes/admin/class-adc-admin-shell.php:566
+#: includes/admin/class-adc-admin-shell.php:951
 msgid "Copiat!"
 msgstr ""
 
-#: includes/admin/class-adc-admin-shell.php:567 includes/admin/class-adc-admin-tab-feeds.php:239
+#: includes/admin/class-adc-admin-shell.php:952 includes/admin/class-adc-admin-tab-feeds.php:239
 msgid "Renunță"
 msgstr ""
 
-#: includes/admin/class-adc-admin-shell.php:568 includes/admin/class-adc-admin-tab-feeds.php:198
+#: includes/admin/class-adc-admin-shell.php:953 includes/admin/class-adc-admin-tab-feeds.php:198
 msgid "Înlocuiește"
 msgstr ""
 
-#: includes/admin/class-adc-admin-shell.php:643
-msgid "Consimțământ GDPR pentru cookies, măsurare prin GTM și conversii "
-"server-side (Meta, GA4, TikTok) pentru magazinul tău WooCommerce."
+#: includes/admin/class-adc-admin-shell.php:954
+msgid "Tema nu a fost salvată. Se aplică doar până reîncarci pagina."
 msgstr ""
 
-#: includes/admin/class-adc-admin-shell.php:692
+#: includes/admin/class-adc-admin-shell.php:955 includes/admin/class-adc-admin-tab-custom-events.php:76 includes/admin/class-adc-admin-tab-logs.php:224
+msgid "Reîncearcă"
+msgstr ""
+
+#: includes/admin/class-adc-admin-shell.php:1059
 msgid "Cifrele magazinului și starea colectării datelor, pe intervalul ales."
 msgstr ""
 
-#: includes/admin/class-adc-admin-shell.php:693
+#: includes/admin/class-adc-admin-shell.php:1060
 msgid "Toate zonele de setări ale pluginului, cu starea fiecăreia dintr-o privire."
 msgstr ""
 
-#: includes/admin/class-adc-admin-shell.php:694
+#: includes/admin/class-adc-admin-shell.php:1061
 msgid "Ce vede vizitatorul la prima vizită: textele bannerului, aspectul și "
 "categoriile de cookie-uri."
 msgstr ""
 
-#: includes/admin/class-adc-admin-shell.php:695
+#: includes/admin/class-adc-admin-shell.php:1062
 msgid "Găsește cookie-urile folosite pe site, apoi confirmă categoria și scopul "
 "fiecăruia."
 msgstr ""
 
-#: includes/admin/class-adc-admin-shell.php:696
+#: includes/admin/class-adc-admin-shell.php:1063
 msgid "Textul bifei de marketing din checkout, exportul contactelor și verificarea "
 "condițiilor GDPR."
 msgstr ""
 
-#: includes/admin/class-adc-admin-shell.php:697
+#: includes/admin/class-adc-admin-shell.php:1064
 msgid "Ce date colectează modulul de analiză, cât timp le păstrează și ce rămâne "
 "blocat."
 msgstr ""
 
-#: includes/admin/class-adc-admin-shell.php:698
+#: includes/admin/class-adc-admin-shell.php:1065
 msgid "Containerul web Google Tag Manager și, opțional, containerul server, "
 "configurate din același loc."
 msgstr ""
 
-#: includes/admin/class-adc-admin-shell.php:699
+#: includes/admin/class-adc-admin-shell.php:1066
 msgid "Alege ce acțiuni ale vizitatorilor se măsoară și cum se calculează datele "
 "trimise platformelor."
 msgstr ""
 
-#: includes/admin/class-adc-admin-shell.php:700
+#: includes/admin/class-adc-admin-shell.php:1067
 msgid "Definește evenimente proprii (click-uri, formulare, scroll) fără cod și "
 "trimite-le în dataLayer și pe server."
 msgstr ""
 
-#: includes/admin/class-adc-admin-shell.php:701
+#: includes/admin/class-adc-admin-shell.php:1068
 msgid "Trimite platformelor e-mailul și telefonul clienților doar ca hash, ca să "
 "atribuie mai multe comenzi campaniilor."
 msgstr ""
 
-#: includes/admin/class-adc-admin-shell.php:702
+#: includes/admin/class-adc-admin-shell.php:1069
 msgid "Starea fiecărei platforme dintr-o privire: ce se încarcă în browser, ce "
 "pleacă de pe server și ce trebuie verificat."
 msgstr ""
 
-#: includes/admin/class-adc-admin-shell.php:703
+#: includes/admin/class-adc-admin-shell.php:1070
 msgid "Feedurile de produse pentru Google Shopping, Meta și TikTok, construite din "
 "catalogul WooCommerce."
 msgstr ""
 
-#: includes/admin/class-adc-admin-shell.php:704
+#: includes/admin/class-adc-admin-shell.php:1071
+msgid "Configurează reduceri la cantitate și campanii de discount cu setări "
+"independente."
+msgstr ""
+
+#: includes/admin/class-adc-admin-shell.php:1072
 msgid "Trimite către Meta (Facebook și Instagram) evenimentele magazinului, pentru "
 "optimizarea reclamelor și publicuri."
 msgstr ""
 
-#: includes/admin/class-adc-admin-shell.php:705
+#: includes/admin/class-adc-admin-shell.php:1073
 msgid "Trimite evenimentele de pe server către Google Analytics 4, mai fiabil "
 "decât o etichetă din browser."
 msgstr ""
 
-#: includes/admin/class-adc-admin-shell.php:706
+#: includes/admin/class-adc-admin-shell.php:1074
 msgid "Trimite către TikTok evenimentele magazinului, pentru optimizarea "
 "reclamelor și publicuri."
 msgstr ""
 
-#: includes/admin/class-adc-admin-shell.php:707
+#: includes/admin/class-adc-admin-shell.php:1075
 msgid "Ce a trimis pluginul către platforme, ce a eșuat și ce consimțământ a stat "
 "la baza fiecărei trimiteri."
 msgstr ""
 
-#: includes/admin/class-adc-admin-shell.php:708
+#: includes/admin/class-adc-admin-shell.php:1076
 msgid "Verifică dacă alte pluginuri sau tema încarcă aceleași etichete de "
 "tracking."
 msgstr ""
 
-#: includes/admin/class-adc-admin-shell.php:760 includes/admin/class-adc-admin-tab-dashboard.php:2240
+#: includes/admin/class-adc-admin-shell.php:1128 includes/admin/class-adc-admin-tab-dashboard.php:3278
 msgid "Prezentare generală"
 msgstr ""
 
-#: includes/admin/class-adc-admin-shell.php:761
-msgid "Consimțământ"
-msgstr ""
-
-#: includes/admin/class-adc-admin-shell.php:762
+#: includes/admin/class-adc-admin-shell.php:1130
 msgid "Măsurare"
 msgstr ""
 
-#: includes/admin/class-adc-admin-shell.php:763 includes/admin/class-adc-admin-tab-platforms.php:83
+#: includes/admin/class-adc-admin-shell.php:1131 includes/admin/class-adc-admin-tab-platforms.php:83
 msgid "Platforme"
 msgstr ""
 
-#: includes/admin/class-adc-admin-shell.php:764 includes/admin/class-adc-admin-tab-feeds.php:52 includes/admin/class-adc-admin-tab-feeds.php:290
+#: includes/admin/class-adc-admin-shell.php:1132 includes/admin/class-adc-admin-tab-feeds.php:52 includes/admin/class-adc-admin-tab-feeds.php:290
 msgid "Catalog"
 msgstr ""
 
-#: includes/admin/class-adc-admin-shell.php:765 includes/admin/class-adc-admin-tab-logs.php:135
+#: includes/admin/class-adc-admin-shell.php:1134 includes/admin/class-adc-admin-tab-logs.php:135
 msgid "Jurnale"
 msgstr ""
 
-#: includes/admin/class-adc-admin-shell.php:766 includes/admin/class-adc-admin-tab-dashboard.php:2122
-msgid "Altele"
-msgstr ""
-
-#: includes/admin/class-adc-admin-shell.php:790
-msgid "Navigare %s"
-msgstr ""
-
-#. translators: %s: navigation group name.
-#: includes/admin/class-adc-admin-shell.php:806
-msgid "Tab-uri din grupul %s"
-msgstr ""
-
-#: includes/admin/class-adc-admin-shell.php:876 includes/admin/class-adc-admin-tab-settings.php:50
-msgid "Setări"
-msgstr ""
-
-#: includes/admin/class-adc-admin-shell.php:878
+#: includes/admin/class-adc-admin-shell.php:1196
 msgid "Pro Support"
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-analytics.php:55
-msgid "Analiză (setări)"
-msgstr ""
-
-#: includes/admin/class-adc-admin-tab-analytics.php:80 includes/admin/class-adc-admin-tab-dashboard.php:2264
+#: includes/admin/class-adc-admin-tab-analytics.php:90 includes/admin/class-adc-admin-tab-dashboard.php:3307
 msgid "Acces limitat la administratori."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-analytics.php:92
-msgid "Vezi rapoartele în Prezentare generală"
+#: includes/admin/class-adc-admin-tab-analytics.php:99
+msgid "Setări rapoarte"
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-analytics.php:152
+#: includes/admin/class-adc-admin-tab-analytics.php:100
+msgid "colectare, stări plătite, păstrare, prag"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-analytics.php:162
 msgid "Pluginul numără vizualizările produselor, adăugările în coș, începuturile "
 "finalizării comenzii și achizițiile. Tabelul de statistici nu păstrează "
 "adrese IP sau identificatori ai vizitatorilor. Colectarea are loc numai "
@@ -269,24 +324,24 @@ msgid "Pluginul numără vizualizările produselor, adăugările în coș, înce
 "comenzii. Agregatele pot fi folosite în dezvoltări viitoare ale Smart Feed."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-analytics.php:216
+#: includes/admin/class-adc-admin-tab-analytics.php:226
 msgid "Setările de analiză operațională au fost salvate."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-analytics.php:238
+#: includes/admin/class-adc-admin-tab-analytics.php:248
 msgid "Referințele juridice au fost salvate ca notițe interne. Nu activează nicio "
 "colectare în această versiune."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-analytics.php:251
+#: includes/admin/class-adc-admin-tab-analytics.php:261
 msgid "În prelucrare"
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-analytics.php:252
+#: includes/admin/class-adc-admin-tab-analytics.php:262
 msgid "Finalizate"
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-analytics.php:288
+#: includes/admin/class-adc-admin-tab-analytics.php:298
 msgid "Draft de notificare (nezvălit, nepublicat): operator [nume firmă, date de "
 "contact]; scop: contoare operaționale agregate pentru paginații și comenzi; "
 "categorii de date: număr de cereri de pagină pe zi, canal și tip de pagină "
@@ -337,7 +392,7 @@ msgstr ""
 msgid "Afișat pe site"
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-banner.php:182 includes/admin/class-adc-admin-tab-custom-events.php:373 includes/admin/class-adc-admin-tab-dashboard.php:909 templates/admin/analytics-dashboard.php:121
+#: includes/admin/class-adc-admin-tab-banner.php:182 includes/admin/class-adc-admin-tab-custom-events.php:373 includes/admin/class-adc-admin-tab-dashboard.php:909 includes/admin/class-adc-admin-tab-dashboard.php:3154 templates/admin/analytics-dashboard.php:121
 msgid "Oprit"
 msgstr ""
 
@@ -365,7 +420,7 @@ msgstr ""
 msgid "Activarea bannerului, textele, butoanele și paginile legale."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-banner.php:273 includes/admin/class-adc-admin-tab-gtm.php:255
+#: includes/admin/class-adc-admin-tab-banner.php:273 includes/admin/class-adc-admin-tab-gtm.php:255 includes/admin/class-adc-admin-tab-offers.php:73 includes/admin/class-adc-admin-tab-offers.php:109
 msgid "Activare"
 msgstr ""
 
@@ -537,7 +592,7 @@ msgid "Alegeți poziția grupului de butoane. Pe spații înguste, butoanele tre
 "rândul următor fără să ascundă vreo alegere."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-banner.php:455
+#: includes/admin/class-adc-admin-tab-banner.php:455 includes/admin/class-adc-admin-tab-offers.php:309
 msgid "Aliniere"
 msgstr ""
 
@@ -673,14 +728,6 @@ msgstr ""
 msgid "Versiunea politicii a fost crescută. Vizitatorii vor fi întrebați din nou."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-banner.php:732 includes/consent/class-adc-consent-banner.php:198
-msgid "Luminos"
-msgstr ""
-
-#: includes/admin/class-adc-admin-tab-banner.php:749 includes/consent/class-adc-consent-banner.php:189
-msgid "Întunecat"
-msgstr ""
-
 #: includes/admin/class-adc-admin-tab-banner.php:766 includes/consent/class-adc-consent-banner.php:213
 msgid "Culoare brand"
 msgstr ""
@@ -709,7 +756,7 @@ msgstr ""
 msgid "Buton Setări"
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-banner.php:845 includes/admin/class-adc-admin-tab-banner.php:864
+#: includes/admin/class-adc-admin-tab-banner.php:845 includes/admin/class-adc-admin-tab-banner.php:864 includes/admin/class-adc-admin-tab-offers.php:297
 msgid "Link"
 msgstr ""
 
@@ -933,7 +980,7 @@ msgstr ""
 msgid "Preferințe"
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-cookies.php:54 includes/admin/class-adc-admin-tab-custom-events.php:445 includes/admin/trait-adc-admin-help-content.php:103 includes/consent/class-adc-consent-banner.php:414
+#: includes/admin/class-adc-admin-tab-cookies.php:54 includes/admin/class-adc-admin-tab-custom-events.php:445 includes/admin/class-adc-admin-tab-dashboard.php:3701 includes/admin/trait-adc-admin-help-content.php:103 includes/consent/class-adc-consent-banner.php:414
 msgid "Statistici"
 msgstr ""
 
@@ -1094,10 +1141,6 @@ msgstr ""
 msgid "Selectorul nu a putut porni în această pagină. Cauze posibile: un plugin de "
 "cache servește o pagină veche sau serverul blochează afișarea în cadru "
 "(X-Frame-Options)."
-msgstr ""
-
-#: includes/admin/class-adc-admin-tab-custom-events.php:76 includes/admin/class-adc-admin-tab-logs.php:224
-msgid "Reîncearcă"
 msgstr ""
 
 #: includes/admin/class-adc-admin-tab-custom-events.php:77
@@ -1399,7 +1442,7 @@ msgstr ""
 msgid "Telefon"
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-custom-events.php:346 includes/admin/class-adc-admin-tab-custom-events.php:465
+#: includes/admin/class-adc-admin-tab-custom-events.php:346 includes/admin/class-adc-admin-tab-custom-events.php:465 includes/admin/class-adc-admin-tab-dashboard.php:3774
 msgid "E-mail"
 msgstr ""
 
@@ -1464,7 +1507,7 @@ msgstr ""
 msgid "Destinații"
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-custom-events.php:362 includes/admin/class-adc-admin-tab-feeds.php:404 includes/admin/class-adc-admin-tab-logs.php:200 includes/admin/class-adc-admin-tab-logs.php:300 includes/admin/class-adc-admin-tab-platforms.php:317 includes/admin/class-adc-admin-tab-settings.php:208 includes/feeds/class-adc-feed-field-registry.php:661 templates/admin/analytics-dashboard.php:987
+#: includes/admin/class-adc-admin-tab-custom-events.php:362 includes/admin/class-adc-admin-tab-dashboard.php:2751 includes/admin/class-adc-admin-tab-dashboard.php:2934 includes/admin/class-adc-admin-tab-feeds.php:404 includes/admin/class-adc-admin-tab-logs.php:200 includes/admin/class-adc-admin-tab-logs.php:300 includes/admin/class-adc-admin-tab-platforms.php:317 includes/admin/class-adc-admin-tab-settings.php:223 includes/feeds/class-adc-feed-field-registry.php:661 templates/admin/analytics-dashboard.php:987
 msgid "Stare"
 msgstr ""
 
@@ -1597,7 +1640,7 @@ msgstr ""
 msgid "Cheie"
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-custom-events.php:435 includes/admin/class-adc-admin-tab-custom-events.php:440 includes/analytics/class-adc-analytics-csv.php:401
+#: includes/admin/class-adc-admin-tab-custom-events.php:435 includes/admin/class-adc-admin-tab-custom-events.php:440 includes/admin/class-adc-admin-tab-dashboard.php:2473 includes/analytics/class-adc-analytics-csv.php:401
 msgid "Valoare"
 msgstr ""
 
@@ -1625,7 +1668,7 @@ msgstr ""
 msgid "Opțional; între 0 și 1.000.000."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-custom-events.php:441 includes/admin/class-adc-admin-tab-dashboard.php:427 includes/admin/trait-adc-admin-help-content.php:488 includes/analytics/class-adc-analytics-csv.php:377 includes/analytics/class-adc-analytics-csv.php:509 includes/analytics/class-adc-analytics-csv.php:571 templates/admin/analytics-dashboard.php:664
+#: includes/admin/class-adc-admin-tab-custom-events.php:441 includes/admin/class-adc-admin-tab-dashboard.php:427 includes/admin/class-adc-admin-tab-dashboard.php:2394 includes/admin/trait-adc-admin-help-content.php:488 includes/analytics/class-adc-analytics-csv.php:377 includes/analytics/class-adc-analytics-csv.php:509 includes/analytics/class-adc-analytics-csv.php:571 templates/admin/analytics-dashboard.php:664
 msgid "Monedă"
 msgstr ""
 
@@ -1834,11 +1877,11 @@ msgstr ""
 msgid "Interval"
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-dashboard.php:425 includes/admin/class-adc-admin-tab-marketing.php:112 templates/admin/analytics-dashboard.php:712
+#: includes/admin/class-adc-admin-tab-dashboard.php:425 includes/admin/class-adc-admin-tab-dashboard.php:2402 includes/admin/class-adc-admin-tab-marketing.php:112 templates/admin/analytics-dashboard.php:712
 msgid "Data început"
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-dashboard.php:426 includes/admin/class-adc-admin-tab-marketing.php:121 templates/admin/analytics-dashboard.php:718
+#: includes/admin/class-adc-admin-tab-dashboard.php:426 includes/admin/class-adc-admin-tab-dashboard.php:2403 includes/admin/class-adc-admin-tab-marketing.php:121 templates/admin/analytics-dashboard.php:718
 msgid "Data sfârșit"
 msgstr ""
 
@@ -1846,7 +1889,7 @@ msgstr ""
 msgid "Canal"
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-dashboard.php:429 includes/analytics/class-adc-analytics-csv.php:446 templates/admin/analytics-dashboard.php:567 templates/admin/analytics-dashboard.php:574 templates/admin/analytics-dashboard.php:688
+#: includes/admin/class-adc-admin-tab-dashboard.php:429 includes/admin/class-adc-admin-tab-dashboard.php:2400 includes/admin/class-adc-admin-tab-dashboard.php:3172 includes/admin/class-adc-admin-tab-dashboard.php:3179 includes/analytics/class-adc-analytics-csv.php:446 templates/admin/analytics-dashboard.php:567 templates/admin/analytics-dashboard.php:574 templates/admin/analytics-dashboard.php:688
 msgid "Tip pagină"
 msgstr ""
 
@@ -1866,7 +1909,7 @@ msgstr ""
 msgid "Potrivire avansată"
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-dashboard.php:457 includes/admin/class-adc-admin-tab-feeds.php:279 includes/admin/class-adc-admin-tab-gtm.php:94 includes/admin/class-adc-admin-tab-logs.php:258 includes/admin/class-adc-admin-tab-platforms.php:191 includes/admin/class-adc-admin-tab-platforms.php:392 includes/admin/class-adc-admin-tab-settings.php:249
+#: includes/admin/class-adc-admin-tab-dashboard.php:457 includes/admin/class-adc-admin-tab-feeds.php:279 includes/admin/class-adc-admin-tab-gtm.php:94 includes/admin/class-adc-admin-tab-logs.php:258 includes/admin/class-adc-admin-tab-offers.php:280 includes/admin/class-adc-admin-tab-platforms.php:191 includes/admin/class-adc-admin-tab-platforms.php:392 includes/admin/class-adc-admin-tab-settings.php:264
 msgid "Dezactivat"
 msgstr ""
 
@@ -1986,7 +2029,7 @@ msgid "Ultima zi din interval nu este încheiată; comparația cu intervalul ant
 msgstr ""
 
 #. translators: %s: metric label.
-#: includes/admin/class-adc-admin-tab-dashboard.php:1390 templates/admin/analytics-dashboard.php:81
+#: includes/admin/class-adc-admin-tab-dashboard.php:1390 includes/admin/class-adc-admin-tab-dashboard.php:2866 templates/admin/analytics-dashboard.php:81
 msgid "Diferență de recalculare pentru „%s”: agregatul nu corespunde cu totalul "
 "direct din comenzi. Verificați manual."
 msgstr ""
@@ -2009,11 +2052,11 @@ msgstr ""
 msgid "Interval incomplet — comparația cu perioada anterioară nu este afișată."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-dashboard.php:1440 includes/admin/class-adc-admin-tab-dashboard.php:1890 includes/admin/class-adc-admin-tab-dashboard.php:1965 includes/admin/trait-adc-admin-help-content.php:502 includes/analytics/class-adc-analytics-csv.php:379 includes/analytics/class-adc-analytics-csv.php:511 templates/admin/analytics-dashboard.php:303
+#: includes/admin/class-adc-admin-tab-dashboard.php:1440 includes/admin/class-adc-admin-tab-dashboard.php:1890 includes/admin/class-adc-admin-tab-dashboard.php:1965 includes/admin/class-adc-admin-tab-dashboard.php:2239 includes/admin/class-adc-admin-tab-dashboard.php:2699 includes/admin/class-adc-admin-tab-dashboard.php:3830 includes/admin/trait-adc-admin-help-content.php:502 includes/analytics/class-adc-analytics-csv.php:379 includes/analytics/class-adc-analytics-csv.php:511 templates/admin/analytics-dashboard.php:303
 msgid "Comenzi plătite"
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-dashboard.php:1441 includes/admin/class-adc-admin-tab-dashboard.php:1903 includes/admin/class-adc-admin-tab-dashboard.php:1975 includes/admin/trait-adc-admin-help-content.php:503 includes/analytics/class-adc-analytics-csv.php:380 includes/analytics/class-adc-analytics-csv.php:512 templates/admin/analytics-dashboard.php:304
+#: includes/admin/class-adc-admin-tab-dashboard.php:1441 includes/admin/class-adc-admin-tab-dashboard.php:1903 includes/admin/class-adc-admin-tab-dashboard.php:1975 includes/admin/class-adc-admin-tab-dashboard.php:2239 includes/admin/class-adc-admin-tab-dashboard.php:2700 includes/admin/class-adc-admin-tab-dashboard.php:3830 includes/admin/trait-adc-admin-help-content.php:503 includes/analytics/class-adc-analytics-csv.php:380 includes/analytics/class-adc-analytics-csv.php:512 templates/admin/analytics-dashboard.php:304
 msgid "Venit brut"
 msgstr ""
 
@@ -2075,7 +2118,7 @@ msgstr ""
 msgid "Taxa produselor"
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-dashboard.php:1901 templates/admin/analytics-dashboard.php:976
+#: includes/admin/class-adc-admin-tab-dashboard.php:1901 includes/admin/class-adc-admin-tab-dashboard.php:2762 templates/admin/analytics-dashboard.php:976
 msgid "Bucăți"
 msgstr ""
 
@@ -2095,7 +2138,7 @@ msgstr ""
 msgid "Indisponibil — colectarea oprită"
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-dashboard.php:1967 templates/admin/analytics-dashboard.php:138
+#: includes/admin/class-adc-admin-tab-dashboard.php:1967 includes/admin/class-adc-admin-tab-dashboard.php:2480 includes/admin/class-adc-admin-tab-dashboard.php:3137 templates/admin/analytics-dashboard.php:138
 msgid "Din comenzi WooCommerce"
 msgstr ""
 
@@ -2111,7 +2154,7 @@ msgstr ""
 msgid "Brut minus rambursări"
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-dashboard.php:1985 includes/admin/trait-adc-admin-help-content.php:505 includes/analytics/class-adc-analytics-csv.php:386
+#: includes/admin/class-adc-admin-tab-dashboard.php:1985 includes/admin/class-adc-admin-tab-dashboard.php:2239 includes/admin/trait-adc-admin-help-content.php:505 includes/analytics/class-adc-analytics-csv.php:386
 msgid "Valoare medie comandă"
 msgstr ""
 
@@ -2213,12 +2256,666 @@ msgid "Toate tipurile de pagină"
 msgstr ""
 
 #. translators: %d: number of list rows.
-#: includes/admin/class-adc-admin-tab-dashboard.php:2198 templates/admin/analytics-dashboard.php:579
+#: includes/admin/class-adc-admin-tab-dashboard.php:2198 includes/admin/class-adc-admin-tab-dashboard.php:3183 templates/admin/analytics-dashboard.php:579
 msgid "Top %d"
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-dashboard.php:2214 templates/admin/analytics-dashboard.php:562
+#: includes/admin/class-adc-admin-tab-dashboard.php:2214 includes/admin/class-adc-admin-tab-dashboard.php:3169 templates/admin/analytics-dashboard.php:562
 msgid "Interval personalizat"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-dashboard.php:2255 templates/admin/analytics-dashboard.php:624
+msgid "Motorul de agregare (ADC_Analytics_Reports) nu este încă încărcat. Setările "
+"de mai jos se pot salva; cifrele nu sunt simulate nicăieri în pagină."
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-dashboard.php:2256 templates/admin/analytics-dashboard.php:623
+msgid "Rapoartele nu sunt disponibile în această instalare"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-dashboard.php:2269 templates/admin/analytics-dashboard.php:1174
+msgid "Exportul CSV nu este disponibil în această instalare (motorul de export "
+"lipsește)."
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-dashboard.php:2294
+msgid "Față de intervalul anterior: %s"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-dashboard.php:2301 includes/admin/class-adc-admin-tab-dashboard.php:2302 templates/admin/analytics-dashboard.php:763
+msgid "Cifre cheie"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-dashboard.php:2304 templates/admin/analytics-dashboard.php:637
+msgid "Interval de timp"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-dashboard.php:2341
+msgid "Nedisponibil: motorul de rapoarte lipsește"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-dashboard.php:2344
+msgid "Nedisponibil: raportarea financiară este oprită"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-dashboard.php:2371
+msgid "↑ creștere %s față de intervalul anterior"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-dashboard.php:2373
+msgid "↓ scădere %s față de intervalul anterior"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-dashboard.php:2391 includes/admin/trait-adc-admin-help-content.php:487 templates/admin/analytics-dashboard.php:649
+msgid "Canale"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-dashboard.php:2391 templates/admin/analytics-dashboard.php:650
+msgid "Canal de proveniență"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-dashboard.php:2394 templates/admin/analytics-dashboard.php:665
+msgid "Monedă pentru cifre financiare"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-dashboard.php:2400 templates/admin/analytics-dashboard.php:696
+msgid "Filtrează cifrele de trafic pe un singur tip de pagină."
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-dashboard.php:2401 includes/admin/class-adc-admin-tab-dashboard.php:3183 templates/admin/analytics-dashboard.php:578 templates/admin/analytics-dashboard.php:700
+msgid "Lista"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-dashboard.php:2401 templates/admin/analytics-dashboard.php:708
+msgid "Câte rânduri se afișează în clasamente."
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-dashboard.php:2402 templates/admin/analytics-dashboard.php:714
+msgid "Se folosește doar împreună cu data de sfârșit."
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-dashboard.php:2403 templates/admin/analytics-dashboard.php:720
+msgid "Capătul intervalului personalizat."
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-dashboard.php:2404 includes/admin/class-adc-admin-tab-dashboard.php:3186 templates/admin/analytics-dashboard.php:584 templates/admin/analytics-dashboard.php:724
+msgid "Produs (ID)"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-dashboard.php:2404 templates/admin/analytics-dashboard.php:727
+msgid "Limitează produsele și listele la un singur produs."
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-dashboard.php:2406 templates/admin/analytics-dashboard.php:731
+msgid "Intervalul personalizat și filtrele de tip pagină, listă sau produs se "
+"aplică prin linkul de mai sus (navigare prin URL). Fără JavaScript, "
+"folosiți intervalele prestabilite și editați parametrii din URL: range, "
+"from, to, currency, channel, page_type, top, product."
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-dashboard.php:2407 templates/admin/analytics-dashboard.php:734
+msgid "JavaScript este dezactivat: filtrele de tip pagină, listă, produs și "
+"intervalul personalizat nu pot fi aplicate din formularele de mai sus; "
+"folosiți linkurile de interval și parametrii din URL."
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-dashboard.php:2409 templates/admin/analytics-dashboard.php:680
+msgid "Filtre avansate"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-dashboard.php:2420
+msgid "Filtre active: %s"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-dashboard.php:2426 templates/admin/analytics-dashboard.php:751
+msgid "Aplică filtrele"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-dashboard.php:2428 templates/admin/analytics-dashboard.php:754
+msgid "Resetați filtrele"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-dashboard.php:2430 includes/admin/class-adc-admin-tab-dashboard.php:2432 templates/admin/analytics-dashboard.php:631
+msgid "Filtre raport"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-dashboard.php:2432
+msgid "Intervalul se alege la „Cifre cheie”; aici canalul, moneda și filtrele "
+"avansate."
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-dashboard.php:2469 templates/admin/analytics-dashboard.php:780
+msgid "Alte cifre ale intervalului"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-dashboard.php:2472 includes/analytics/class-adc-analytics-csv.php:401
+msgid "Indicator"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-dashboard.php:2474
+msgid "Față de intervalul anterior"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-dashboard.php:2475 includes/analytics/class-adc-analytics-csv.php:419 includes/analytics/class-adc-analytics-csv.php:450 includes/analytics/class-adc-analytics-csv.php:481 includes/analytics/class-adc-analytics-csv.php:515 includes/analytics/class-adc-analytics-csv.php:577 includes/analytics/class-adc-analytics-csv.php:680
+msgid "Notă"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-dashboard.php:2479 templates/admin/analytics-dashboard.php:764
+msgid "Valorile intervalului selectat, pe cele două registre separate."
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-dashboard.php:2499 templates/admin/analytics-dashboard.php:825
+msgid "Cereri de pagină pe zi"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-dashboard.php:2500 templates/admin/analytics-dashboard.php:831
+msgid "Cereri de pagină estimate pe zi"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-dashboard.php:2502 includes/admin/class-adc-admin-tab-dashboard.php:2704 includes/admin/class-adc-admin-tab-dashboard.php:2731 includes/admin/class-adc-admin-tab-dashboard.php:2732 includes/admin/class-adc-admin-tab-dashboard.php:3823 templates/admin/analytics-dashboard.php:306 templates/admin/analytics-dashboard.php:832 templates/admin/analytics-dashboard.php:969 templates/admin/analytics-dashboard.php:970
+msgid "Cereri estimate"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-dashboard.php:2504 templates/admin/analytics-dashboard.php:845
+msgid "Export CSV — trafic"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-dashboard.php:2506 templates/admin/analytics-dashboard.php:834
+msgid "Fără date de trafic pentru acest interval"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-dashboard.php:2507 templates/admin/analytics-dashboard.php:834
+msgid "Colectarea este activă, dar nu a fost înregistrată nicio celulă de trafic "
+"între datele selectate."
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-dashboard.php:2512 templates/admin/analytics-dashboard.php:866
+msgid "Trafic (estimativ)"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-dashboard.php:2513 templates/admin/analytics-dashboard.php:872
+msgid "Numărătoarea traficului este oprită"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-dashboard.php:2513 templates/admin/analytics-dashboard.php:875
+msgid "Vezi secțiunea de trafic"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-dashboard.php:2523 templates/admin/analytics-dashboard.php:887
+msgid "Comenzi și venit pe zi"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-dashboard.php:2524 templates/admin/analytics-dashboard.php:893
+msgid "Comenzi plătite (bare) și venit brut (linie), pe zi"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-dashboard.php:2526 templates/admin/analytics-dashboard.php:896
+msgid "Venit brut (linie)"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-dashboard.php:2526 templates/admin/analytics-dashboard.php:897
+msgid "Comenzi plătite (bare)"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-dashboard.php:2529 templates/admin/analytics-dashboard.php:915
+msgid "Export CSV — comenzi"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-dashboard.php:2530 templates/admin/analytics-dashboard.php:916
+msgid "Export CSV — venit"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-dashboard.php:2533 templates/admin/analytics-dashboard.php:902
+msgid "Fără comenzi înregistrate în acest interval"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-dashboard.php:2534 templates/admin/analytics-dashboard.php:903
+msgid "Agregatele financiare sunt goale pentru datele selectate. Comenzile "
+"existente în alte monede nu sunt incluse — alegeți moneda corectă de mai "
+"sus."
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-dashboard.php:2539 templates/admin/analytics-dashboard.php:937
+msgid "Comenzi și venit"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-dashboard.php:2540 templates/admin/analytics-dashboard.php:943
+msgid "Raportarea financiară nu este activă"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-dashboard.php:2540 templates/admin/analytics-dashboard.php:946
+msgid "Deschideți setările financiare"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-dashboard.php:2549 templates/admin/analytics-dashboard.php:816
+msgid "Tendințe pe zile"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-dashboard.php:2551 templates/admin/analytics-dashboard.php:817
+msgid "Graficul alături de valorile pe zile: aceeași poveste, două forme."
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-dashboard.php:2589 templates/admin/analytics-dashboard.php:843 templates/admin/analytics-dashboard.php:854
+msgid "Cereri pe zile (valori)"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-dashboard.php:2589 templates/admin/analytics-dashboard.php:913 templates/admin/analytics-dashboard.php:925
+msgid "Comenzi și venit pe zile (valori)"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-dashboard.php:2590 includes/admin/class-adc-admin-tab-dashboard.php:2813 templates/admin/analytics-dashboard.php:437 templates/admin/analytics-dashboard.php:858 templates/admin/analytics-dashboard.php:929
+msgid "Fără celule deasupra pragului de confidențialitate pentru acest interval."
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-dashboard.php:2677 templates/admin/analytics-dashboard.php:316 templates/admin/analytics-dashboard.php:321
+msgid "sub pragă"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-dashboard.php:2698 includes/admin/class-adc-admin-tab-dashboard.php:2703 includes/analytics/class-adc-analytics-csv.php:417 includes/analytics/class-adc-analytics-csv.php:508 includes/analytics/class-adc-analytics-csv.php:637 templates/admin/analytics-dashboard.php:301
+msgid "Data"
+msgstr ""
+
+#. translators: %d: number of rows.
+#: includes/admin/class-adc-admin-tab-dashboard.php:2708 templates/admin/analytics-dashboard.php:295
+msgid "%d zi"
+msgid_plural "%d zile"
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/admin/class-adc-admin-tab-dashboard.php:2711 templates/admin/analytics-dashboard.php:294
+msgid "Datele graficului (tabel)"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-dashboard.php:2712 templates/admin/analytics-dashboard.php:297
+msgid "Tabel de date pe zile, derulabil"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-dashboard.php:2731 templates/admin/analytics-dashboard.php:969
+msgid "Canale de proveniență (orientativ)"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-dashboard.php:2731 templates/admin/analytics-dashboard.php:969
+msgid "Export CSV — canale"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-dashboard.php:2732 templates/admin/analytics-dashboard.php:970
+msgid "Top pagini"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-dashboard.php:2732 templates/admin/analytics-dashboard.php:970
+msgid "Export CSV — pagini"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-dashboard.php:2743 templates/admin/analytics-dashboard.php:997
+msgid "plătită"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-dashboard.php:2748 templates/admin/analytics-dashboard.php:981
+msgid "Comenzi pe stare (instantaneu)"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-dashboard.php:2752 includes/analytics/class-adc-analytics-csv.php:608 templates/admin/analytics-dashboard.php:988
+msgid "Comenzi"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-dashboard.php:2755 templates/admin/analytics-dashboard.php:1005
+msgid "Numărul curent pe stare se citește direct din comenzi și nu face parte din "
+"agregatele pe zile."
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-dashboard.php:2762 includes/admin/class-adc-admin-tab-feeds.php:353 templates/admin/analytics-dashboard.php:976
+msgid "Top produse"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-dashboard.php:2762 templates/admin/analytics-dashboard.php:976
+msgid "Export CSV — produse"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-dashboard.php:2769 templates/admin/analytics-dashboard.php:963
+msgid "Defalcări și topuri"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-dashboard.php:2771 templates/admin/analytics-dashboard.php:964
+msgid "Detaliile pe surse: liste ordonate, fiecare cu exportul ei."
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-dashboard.php:2804 templates/admin/analytics-dashboard.php:385
+msgid "Element"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-dashboard.php:2806 templates/admin/analytics-dashboard.php:387
+msgid "Reprezentare grafică relativă"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-dashboard.php:2809 templates/admin/analytics-dashboard.php:389
+msgid "Valoare (fără taxă)"
+msgstr ""
+
+#. translators: %d: number of rows.
+#: includes/admin/class-adc-admin-tab-dashboard.php:2818 includes/admin/class-adc-admin-tab-dashboard.php:2875 templates/admin/analytics-dashboard.php:442 templates/admin/analytics-dashboard.php:1031
+msgid "%d rând"
+msgid_plural "%d rânduri"
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/admin/class-adc-admin-tab-dashboard.php:2820 templates/admin/analytics-dashboard.php:441
+msgid "Clasamentul complet"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-dashboard.php:2821 templates/admin/analytics-dashboard.php:444
+msgid "Clasament, tabel derulabil"
+msgstr ""
+
+#. translators: %d: number of hidden cells.
+#: includes/admin/class-adc-admin-tab-dashboard.php:2831 templates/admin/analytics-dashboard.php:457
+msgid "%d rânduri sub prag au fost ascunse."
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-dashboard.php:2852 includes/admin/class-adc-admin-tab-dashboard.php:2877 includes/admin/class-adc-admin-tab-dashboard.php:2894 templates/admin/analytics-dashboard.php:1025 templates/admin/analytics-dashboard.php:1073
+msgid "Recalculare (agregate vs. comenzi)"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-dashboard.php:2879 templates/admin/analytics-dashboard.php:1030
+msgid "Detaliile recalculării (tabel)"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-dashboard.php:2880 templates/admin/analytics-dashboard.php:1033
+msgid "Tabel de recalculare, derulabil"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-dashboard.php:2883 includes/admin/class-adc-admin-tab-dashboard.php:2981 templates/admin/analytics-dashboard.php:1037
+msgid "Metric"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-dashboard.php:2884 includes/analytics/class-adc-analytics-csv.php:638 templates/admin/analytics-dashboard.php:1038
+msgid "Diferență"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-dashboard.php:2900 templates/admin/analytics-dashboard.php:1083
+msgid "Interacțiuni"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-dashboard.php:2908 templates/admin/analytics-dashboard.php:1016
+msgid "Verificarea datelor"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-dashboard.php:2910 templates/admin/analytics-dashboard.php:1017
+msgid "Diferențele se raportează, nu se corectează automat."
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-dashboard.php:2930 templates/admin/analytics-dashboard.php:1105
+msgid "Stare colectare"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-dashboard.php:2933
+msgid "Funcție"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-dashboard.php:2935 includes/admin/class-adc-admin-tab-dashboard.php:2982
+msgid "Motiv"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-dashboard.php:2938 includes/admin/class-adc-admin-tab-dashboard.php:2995 templates/admin/analytics-dashboard.php:1098
+msgid "Stare colectare și note"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-dashboard.php:2942 templates/admin/analytics-dashboard.php:1124
+msgid "Cele două registre"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-dashboard.php:2943 templates/admin/analytics-dashboard.php:1127
+msgid "Două registre separate: cererile de pagină sunt stimate din logările "
+"serverului, iar cifrele financiare provin din comenzile WooCommerce. Ele nu "
+"se împart una la alta: acest modul nu calculează rată de conversie, "
+"vizitatori unici sau atribuire."
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-dashboard.php:2955 includes/admin/class-adc-admin-tab-logs.php:312
+msgid "Atenție"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-dashboard.php:2955
+msgid "Info"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-dashboard.php:2958 includes/admin/class-adc-admin-tab-dashboard.php:2962 templates/admin/analytics-dashboard.php:1138
+msgid "Atenționări și precizii"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-dashboard.php:2961 templates/admin/analytics-dashboard.php:1135
+msgid "Avertismente (%d)"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-dashboard.php:2973 includes/analytics/class-adc-analytics-csv.php:388 includes/analytics/class-adc-analytics-csv.php:397 includes/analytics/class-adc-analytics-csv.php:613 includes/analytics/class-adc-analytics-csv.php:644 templates/admin/analytics-dashboard.php:1162
+msgid "indisponibil"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-dashboard.php:2978 templates/admin/analytics-dashboard.php:1156
+msgid "Ce nu poate determina acest modul"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-dashboard.php:2997 templates/admin/analytics-dashboard.php:1099
+msgid "Ce colectează modulul acum și ce nu poate determina din principiile lui."
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-dashboard.php:3070
+msgid "Despre: %s"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-dashboard.php:3127 templates/admin/analytics-dashboard.php:366
+msgid "cu filtrele și intervalul active"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-dashboard.php:3137 templates/admin/analytics-dashboard.php:139
+msgid "Estimativ"
+msgstr ""
+
+#. translators: %d: minimum cell value.
+#: includes/admin/class-adc-admin-tab-dashboard.php:3204 templates/admin/analytics-dashboard.php:614
+msgid "Prag minim: %d"
+msgstr ""
+
+#. translators: %s: installed plugin version.
+#: includes/admin/class-adc-admin-tab-dashboard.php:3367
+msgid "Checkbox-ul de marketing este disponibil doar în checkout-ul clasic în "
+"versiunea %s."
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-dashboard.php:3369
+msgid "Pagina de checkout folosește blocul WooCommerce Checkout, deci bifa nu "
+"apare clienților. Nimic nu s-a schimbat în setări."
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-dashboard.php:3370
+msgid "Checkout cu blocuri detectat"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-dashboard.php:3371
+msgid "Editează pagina de checkout"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-dashboard.php:3419
+msgid "Integrări externe active"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-dashboard.php:3422 includes/admin/class-adc-admin-tab-dashboard.php:3505
+msgid "din %d"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-dashboard.php:3425
+msgid "%d pornită, cu configurare incompletă"
+msgid_plural "%d pornite, cu configurare incompletă"
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/admin/class-adc-admin-tab-dashboard.php:3426
+msgid "Pornite și cu ID-urile completate; conexiunea se verifică în tabul fiecărei "
+"integrări"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-dashboard.php:3432
+msgid "Pe scurt"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-dashboard.php:3442
+msgid "Rată consimțământ"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-dashboard.php:3446
+msgid "Nicio decizie înregistrată încă"
+msgstr ""
+
+#. translators: 1: consented count, 2: total decisions.
+#: includes/admin/class-adc-admin-tab-dashboard.php:3457
+msgid "%1$d din %2$d decizii · preferințe utilizatori"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-dashboard.php:3470
+msgid "Conflicte de tracking"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-dashboard.php:3473
+msgid "Nicio scanare salvată: pornește „Rescanează” din Instrumente → Conflicte"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-dashboard.php:3482
+msgid "%1$d avertisment · scanat %2$s"
+msgid_plural "%1$d avertismente · scanat %2$s"
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/admin/class-adc-admin-tab-dashboard.php:3493
+msgid "Cookie-uri neclasificate"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-dashboard.php:3496
+msgid "Nicio cookie detectată încă: rulează scanerul din Instrumente"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-dashboard.php:3506
+msgid "Clasificarea se face în Instrumente → Scanner cookie-uri"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-dashboard.php:3530 includes/admin/class-adc-admin-tab-settings.php:224 includes/admin/class-adc-admin-tab-settings.php:243
+msgid "Deschide"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-dashboard.php:3533
+msgid "Deschide %s"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-dashboard.php:3540
+msgid "Module"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-dashboard.php:3563
+msgid "Configurează"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-dashboard.php:3566
+msgid "Configurează %s"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-dashboard.php:3573
+msgid "Integrări"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-dashboard.php:3575
+msgid "Starea din setările locale; „Activ și configurat” nu înseamnă conexiune "
+"verificată. Activarea integrării nu înlocuiește verificarea "
+"consimțământului."
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-dashboard.php:3689 includes/class-adc-gdpr-compliance.php:168
+msgid "Consimțământ marketing"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-dashboard.php:3691
+msgid "Din preferințele utilizatorilor"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-dashboard.php:3703
+msgid "Pe scurt, din datele colectate local. Detaliile complete sunt în Rapoarte."
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-dashboard.php:3704
+msgid "Deschide Rapoarte"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-dashboard.php:3725
+msgid "Nicio decizie de consimțământ înregistrată încă. Bifa din checkout și "
+"pagina „Marketing” din contul clientului populatează aceste date."
+msgstr ""
+
+#. translators: 1: consented share percent, 2: consented count, 3: total decisions.
+#: includes/admin/class-adc-admin-tab-dashboard.php:3731
+msgid "%1$d%% consimțit (%2$d din %3$d decizii)"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-dashboard.php:3745
+msgid "consimțit"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-dashboard.php:3750
+msgid "Consimțit"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-dashboard.php:3753
+msgid "Neconsimțit"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-dashboard.php:3774
+msgid "SMS"
+msgstr ""
+
+#. translators: 1: channel, 2: count, 3: total.
+#: includes/admin/class-adc-admin-tab-dashboard.php:3780
+msgid "%1$s: %2$d din %3$d"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-dashboard.php:3785
+msgid "Preferințe pe canal"
+msgstr ""
+
+#. translators: %d: total decisions.
+#: includes/admin/class-adc-admin-tab-dashboard.php:3787
+msgid "Din %d decizii înregistrate"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-dashboard.php:3799
+msgid "Ultimele 30 de zile"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-dashboard.php:3803 includes/admin/class-adc-admin-tab-dashboard.php:3826 includes/admin/class-adc-admin-tab-dashboard.php:3832 includes/admin/class-adc-admin-tab-dashboard.php:3836
+msgid "Activitate magazin"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-dashboard.php:3805
+msgid "Modulul de rapoarte nu este disponibil. Activează colectarea din Rapoarte "
+"pentru a vedea traficul și comenzile aici."
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-dashboard.php:3823
+msgid "Cereri estimate pe zi"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-dashboard.php:3830
+msgid "Comenzi plătite și venit brut pe zi"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-dashboard.php:3838
+msgid "Nicio dată colectată în ultimele 30 de zile. Pornește colectarea traficului "
+"sau a comenzilor din Rapoarte."
+msgstr ""
+
+#. translators: %s: paid orders count.
+#: includes/admin/class-adc-admin-tab-dashboard.php:3868
+msgid "Comenzi plătite: %s"
+msgstr ""
+
+#. translators: %s: gross revenue amount.
+#: includes/admin/class-adc-admin-tab-dashboard.php:3871
+msgid "Venit brut: %s"
 msgstr ""
 
 #: includes/admin/class-adc-admin-tab-events.php:39
@@ -3101,10 +3798,6 @@ msgstr ""
 
 #: includes/admin/class-adc-admin-tab-feeds.php:352
 msgid "Regulă de selectare"
-msgstr ""
-
-#: includes/admin/class-adc-admin-tab-feeds.php:353 templates/admin/analytics-dashboard.php:976
-msgid "Top produse"
 msgstr ""
 
 #: includes/admin/class-adc-admin-tab-feeds.php:354
@@ -4654,10 +5347,6 @@ msgstr ""
 msgid "Neverificat"
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-logs.php:312
-msgid "Atenție"
-msgstr ""
-
 #: includes/admin/class-adc-admin-tab-logs.php:313
 msgid "Disponibil"
 msgstr ""
@@ -5244,6 +5933,468 @@ msgid "Codul de eveniment test este activ — evenimentele Meta nu mai sunt "
 "ignorate. Șterge-l înainte de producție."
 msgstr ""
 
+#: includes/admin/class-adc-admin-tab-offers.php:56
+msgid "Activă"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-offers.php:57
+msgid "Dezactivată"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-offers.php:68
+msgid "Reducere în funcție de cantitate"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-offers.php:69
+msgid "Acordă automat o reducere pentru fiecare linie de produs care atinge "
+"cantitatea minimă."
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-offers.php:74
+msgid "Activează reducerea la cantitate"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-offers.php:75
+msgid "Reducerea este dezactivată implicit și nu afectează comenzile până când o "
+"activezi."
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-offers.php:78
+msgid "Cantitate minimă"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-offers.php:80
+msgid "Cantitatea maximă de unități reduse din fiecare linie eligibilă."
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-offers.php:83
+msgid "Reducere procentuală"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-offers.php:85
+msgid "Procentul se aplică la cel mult numărul de unități stabilit mai sus."
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-offers.php:91
+msgid "Campanie de discount"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-offers.php:92
+msgid "Configurează o reducere globală, opțional programată, independentă de "
+"reducerea la cantitate."
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-offers.php:97
+msgid "Campanie activă"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-offers.php:98
+msgid "Campanie programată"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-offers.php:99
+msgid "Campanie expirată"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-offers.php:100
+msgid "Intervalul campaniei nu este valid"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-offers.php:102
+msgid "Introdu o valoare mai mare decât zero pentru a activa campania."
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-offers.php:103
+msgid "Campanie oprită"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-offers.php:110
+msgid "Activează campania"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-offers.php:111
+msgid "Campania este dezactivată implicit; datele și regulile rămân salvate când o "
+"oprești."
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-offers.php:114
+msgid "Tip reducere"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-offers.php:116
+msgid "Procentuală"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-offers.php:117
+msgid "Sumă fixă"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-offers.php:119
+msgid "Alege un procent din prețul normal sau o sumă fixă scăzută din acesta."
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-offers.php:122
+msgid "Valoare reducere"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-offers.php:124
+msgid "Pentru reducerea procentuală, valoarea maximă acceptată este 100."
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-offers.php:127
+msgid "Data de început"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-offers.php:129
+msgid "Lasă câmpul gol pentru a începe campania imediat ce este activată."
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-offers.php:132
+msgid "Data de sfârșit"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-offers.php:134
+msgid "Ziua aleasă este inclusă până la ora 23:59, în fusul orar al site-ului."
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-offers.php:137
+msgid "Aplicare reducere"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-offers.php:139
+msgid "În prețurile produselor"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-offers.php:140
+msgid "La recalcularea coșului"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-offers.php:142
+msgid "Alege dacă reducerea apare direct în prețurile catalogului sau se aplică pe "
+"liniile coșului."
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-offers.php:145
+msgid "Afișare economie"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-offers.php:146
+msgid "Afișează economia în totalurile coșului și checkoutului clasic"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-offers.php:147
+msgid "Rândul informează despre economia estimată și nu scade încă o dată "
+"reducerea din total."
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-offers.php:150
+msgid "Etichetă pentru economie"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-offers.php:151 includes/class-adc-offers-mass-discount.php:406 includes/class-adc-offers-module.php:124 includes/class-adc-offers-module.php:193
+msgid "Economisești"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-offers.php:152
+msgid "Textul afișat lângă valoarea economisită."
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-offers.php:172
+msgid "Mesaje despre reducere"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-offers.php:173
+msgid "Mesajele apar doar când campania este activă și doar pentru produsele sau "
+"coșurile cărora li se aplică reducerea."
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-offers.php:182
+msgid "Mesaj pe pagina produsului"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-offers.php:183
+msgid "Apare sub preț, înainte de adăugarea în coș. Poți folosi substituentul "
+"{discount}."
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-offers.php:189
+msgid "Mesaj în coș și checkout"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-offers.php:190
+msgid "Apare deasupra coșului și a checkoutului clasic. Poți folosi substituentul "
+"{discount}."
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-offers.php:195
+msgid "Afișează mesajul"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-offers.php:213
+msgid "Etichetă de reducere"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-offers.php:214
+msgid "Imaginea opțională afișată peste produsele reduse, în locul etichetei "
+"implicite a temei."
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-offers.php:219
+msgid "Imaginea etichetei"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-offers.php:224
+msgid "imaginea etichetei de reducere"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-offers.php:226 includes/admin/class-adc-admin-tab-offers.php:293
+msgid "Sunt acceptate doar imagini raster publicate: JPG, PNG, GIF sau WebP."
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-offers.php:230
+msgid "Lățime maximă"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-offers.php:232
+msgid "Între 24 și 400 de pixeli; imaginea își păstrează proporțiile."
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-offers.php:236
+msgid "Poziție"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-offers.php:238
+msgid "Poziția implicită este cea oferită de tema site-ului."
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-offers.php:242
+msgid "Decalaj orizontal"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-offers.php:244
+msgid "Distanța față de marginea laterală, între 0 și 200 de pixeli."
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-offers.php:248
+msgid "Decalaj vertical"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-offers.php:250
+msgid "Distanța față de marginea de sus sau de jos, între 0 și 200 de pixeli."
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-offers.php:269
+msgid "Bannere de campanie"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-offers.php:270
+msgid "Un banner se afișează doar când slotul este activat, campania este activă "
+"și imaginea aleasă este o imagine raster validă."
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-offers.php:280
+msgid "Activat"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-offers.php:285
+msgid "Activare slot"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-offers.php:286
+msgid "Afișează bannerul în acest slot"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-offers.php:287
+msgid "Slotul este oprit implicit; datele rămân salvate când îl dezactivezi."
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-offers.php:291
+msgid "Imaginea bannerului"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-offers.php:292
+msgid "imaginea bannerului %s"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-offers.php:299
+msgid "Lasă gol pentru un banner fără link. Sunt acceptate doar adresele http și "
+"https."
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-offers.php:303
+msgid "Text alternativ"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-offers.php:305
+msgid "Descrie imaginea pentru cititoarele de ecran; dacă rămâne gol, se folosește "
+"textul alternativ al fișierului."
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-offers.php:311
+msgid "Alinierea imaginii în interiorul slotului."
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-offers.php:319
+msgid "Se adaugă la linkul bannerului, dacă linkul este completat."
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-offers.php:334
+msgid "Shortcode-uri disponibile"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-offers.php:335
+msgid "Plasează aceste shortcode-uri în pagini, articole sau șabloanele "
+"constructorului de pagini."
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-offers.php:339
+msgid "Tabelul de reduceri pentru produsul afișat"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-offers.php:340
+msgid "Tabelul de reduceri pentru un produs ales"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-offers.php:341
+msgid "Tabel cu maximum cinci cantități"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-offers.php:342
+msgid "Mesaj pe pagina unui produs"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-offers.php:343
+msgid "Mesaj în coș"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-offers.php:347
+msgid "Banner în slotul %s"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-offers.php:353
+msgid "Copiază shortcode-ul: %s"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-offers.php:357
+msgid "Atributul qty este opțional și limitează cantitatea afișată în tabel. "
+"Bannerele se afișează numai pentru campanii active, cu slotul activat și cu "
+"o imagine raster validă; în orice altă situație shortcode-ul afișează un "
+"spațiu invizibil."
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-offers.php:372
+msgid "Clicuri pe bannere"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-offers.php:373
+msgid "Totaluri agregate pe slot, fără date personale. Cifrele sunt aproximative: "
+"clicurile simultane pot fi numărate o singură dată."
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-offers.php:376
+msgid "Clicuri înregistrate pe fiecare slot de banner"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-offers.php:377
+msgid "Slot"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-offers.php:377
+msgid "Clicuri (aproximativ)"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-offers.php:392
+msgid "Antet (header)"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-offers.php:393 includes/analytics/class-adc-analytics-reports.php:1416
+msgid "Prima pagină"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-offers.php:394
+msgid "Bară laterală"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-offers.php:395
+msgid "Subsol (footer)"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-offers.php:407
+msgid "Sursă campanie (utm_source)"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-offers.php:408
+msgid "Mediu campanie (utm_medium)"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-offers.php:409
+msgid "Nume campanie (utm_campaign)"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-offers.php:410
+msgid "Termen campanie (utm_term)"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-offers.php:411
+msgid "Conținut campanie (utm_content)"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-offers.php:412
+msgid "Identificator campanie (utm_id)"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-offers.php:420
+msgid "Tema site-ului (implicit)"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-offers.php:421
+msgid "Stânga sus"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-offers.php:422
+msgid "Dreapta sus"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-offers.php:423
+msgid "Stânga jos"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-offers.php:424
+msgid "Dreapta jos"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-offers.php:439
+msgid "Stânga"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-offers.php:440
+msgid "Centru"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-offers.php:441
+msgid "Dreapta"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-offers.php:477
+msgid "Selectează %s din biblioteca media"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-offers.php:477
+msgid "Selectează imaginea"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-offers.php:478
+msgid "Elimină imaginea"
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-offers.php:540
+msgid "Nu au fost primite setări valide pentru oferte."
+msgstr ""
+
+#: includes/admin/class-adc-admin-tab-offers.php:548
+msgid "Setările ofertelor au fost salvate."
+msgstr ""
+
 #: includes/admin/class-adc-admin-tab-platforms.php:173
 msgid "containerul GTM web este oprit sau fără ID"
 msgstr ""
@@ -5341,28 +6492,24 @@ msgstr ""
 msgid "Direct"
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-settings.php:201
+#: includes/admin/class-adc-admin-tab-settings.php:216
 msgid "Toate setările, într-un singur loc"
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-settings.php:202
+#: includes/admin/class-adc-admin-tab-settings.php:217
 msgid "Starea este calculată din valorile salvate. Deschide zona de care ai nevoie "
 "— fiecare tab își salvează propriile câmpuri."
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-settings.php:207
+#: includes/admin/class-adc-admin-tab-settings.php:222
 msgid "Zonă"
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-settings.php:209 includes/admin/class-adc-admin-tab-settings.php:228
-msgid "Deschide"
-msgstr ""
-
-#: includes/admin/class-adc-admin-tab-settings.php:244
+#: includes/admin/class-adc-admin-tab-settings.php:259
 msgid "Fără comutator"
 msgstr ""
 
-#: includes/admin/class-adc-admin-tab-settings.php:250
+#: includes/admin/class-adc-admin-tab-settings.php:265
 msgid "Configurare incompletă"
 msgstr ""
 
@@ -6449,10 +7596,6 @@ msgid "7/30/90 de zile încheiate azi, sau un interval personalizat ales cu Data
 "are nevoie de ambele date, altfel se revine la presetul de 30 de zile."
 msgstr ""
 
-#: includes/admin/trait-adc-admin-help-content.php:487 templates/admin/analytics-dashboard.php:649
-msgid "Canale"
-msgstr ""
-
 #: includes/admin/trait-adc-admin-help-content.php:487
 msgid "filtrează doar partea de trafic: afișează cererile de pagină venite din "
 "canalul ales. Nu se aplică comenzilor și veniturilor, pentru că un „venit "
@@ -6643,10 +7786,6 @@ msgstr ""
 msgid "Rata rambursărilor"
 msgstr ""
 
-#: includes/analytics/class-adc-analytics-csv.php:388 includes/analytics/class-adc-analytics-csv.php:397 includes/analytics/class-adc-analytics-csv.php:613 includes/analytics/class-adc-analytics-csv.php:644 templates/admin/analytics-dashboard.php:1162
-msgid "indisponibil"
-msgstr ""
-
 #: includes/analytics/class-adc-analytics-csv.php:389
 msgid "Evaluare eșantion mic"
 msgstr ""
@@ -6669,18 +7808,6 @@ msgstr ""
 
 #: includes/analytics/class-adc-analytics-csv.php:397
 msgid "Perioada anterioară"
-msgstr ""
-
-#: includes/analytics/class-adc-analytics-csv.php:401
-msgid "Indicator"
-msgstr ""
-
-#: includes/analytics/class-adc-analytics-csv.php:417 includes/analytics/class-adc-analytics-csv.php:508 includes/analytics/class-adc-analytics-csv.php:637 templates/admin/analytics-dashboard.php:301
-msgid "Data"
-msgstr ""
-
-#: includes/analytics/class-adc-analytics-csv.php:419 includes/analytics/class-adc-analytics-csv.php:450 includes/analytics/class-adc-analytics-csv.php:481 includes/analytics/class-adc-analytics-csv.php:515 includes/analytics/class-adc-analytics-csv.php:577 includes/analytics/class-adc-analytics-csv.php:680
-msgid "Notă"
 msgstr ""
 
 #: includes/analytics/class-adc-analytics-csv.php:427 includes/analytics/class-adc-analytics-csv.php:460 includes/analytics/class-adc-analytics-csv.php:490 includes/analytics/class-adc-analytics-csv.php:528 includes/analytics/class-adc-analytics-csv.php:591
@@ -6725,14 +7852,6 @@ msgstr ""
 
 #: includes/analytics/class-adc-analytics-csv.php:607
 msgid "Status comandă"
-msgstr ""
-
-#: includes/analytics/class-adc-analytics-csv.php:608 templates/admin/analytics-dashboard.php:988
-msgid "Comenzi"
-msgstr ""
-
-#: includes/analytics/class-adc-analytics-csv.php:638 templates/admin/analytics-dashboard.php:1038
-msgid "Diferență"
 msgstr ""
 
 #: includes/analytics/class-adc-analytics-csv.php:639
@@ -6873,10 +7992,6 @@ msgstr ""
 msgid "Vizitatori unici, conversie și atribuire sunt indisponibile prin design."
 msgstr ""
 
-#: includes/analytics/class-adc-analytics-reports.php:1416
-msgid "Prima pagină"
-msgstr ""
-
 #: includes/analytics/class-adc-analytics-reports.php:1417
 msgid "Blog"
 msgstr ""
@@ -6967,7 +8082,7 @@ msgid "Dacă ați activat statisticile per produs, Adcelerum Commerce Hub număr
 "înainte de publicare; nu reprezintă o afirmație de conformitate."
 msgstr ""
 
-#: includes/analytics/class-adc-product-stats.php:371
+#: includes/analytics/class-adc-product-stats.php:371 includes/class-adc-offers-promotions.php:809
 msgid "Cerere invalidă."
 msgstr ""
 
@@ -7028,10 +8143,6 @@ msgstr ""
 msgid "Adcelerum Commerce Hub - adrese IP vechi din comenzi"
 msgstr ""
 
-#: includes/class-adc-gdpr-compliance.php:168
-msgid "Consimțământ marketing"
-msgstr ""
-
 #: includes/class-adc-gdpr-compliance.php:176
 msgid "Data consimțământ general"
 msgstr ""
@@ -7063,6 +8174,68 @@ msgstr ""
 
 #: includes/class-adc-myaccount-marketing.php:145
 msgid "Eroare de securitate. Vă rugăm să încercați din nou."
+msgstr ""
+
+#: includes/class-adc-offers-module.php:125 includes/class-adc-offers-module.php:194
+msgid "Reducere ({discount})"
+msgstr ""
+
+#: includes/class-adc-offers-module.php:127 includes/class-adc-offers-module.php:196 includes/class-adc-offers-promotions.php:239
+msgid "Reducerea {discount} a fost aplicată automat în coș."
+msgstr ""
+
+#: includes/class-adc-offers-module.php:129 includes/class-adc-offers-module.php:198 includes/class-adc-offers-promotions.php:218
+msgid "Reducerea {discount} se aplică automat în coș."
+msgstr ""
+
+#: includes/class-adc-offers-module.php:285
+msgid "Alege o imagine pentru ofertă"
+msgstr ""
+
+#: includes/class-adc-offers-module.php:286
+msgid "Folosește imaginea"
+msgstr ""
+
+#: includes/class-adc-offers-promotions.php:798
+msgid "Metodă neacceptată."
+msgstr ""
+
+#: includes/class-adc-offers-promotions.php:817
+msgid "Contorul nu este disponibil."
+msgstr ""
+
+#. translators: 1: discount percentage, 2: maximum number of discounted units per product.
+#: includes/class-adc-offers-quantity-discount.php:181
+msgid "Reducerea de %1$s%% este aplicată automat la maximum %2$d bucăți din "
+"fiecare produs eligibil."
+msgstr ""
+
+#. translators: 1: number of units required, 2: discount percentage.
+#: includes/class-adc-offers-quantity-discount.php:187
+msgid "Adaugă cel puțin %1$d bucăți din același produs pentru a primi %2$s%% "
+"reducere la maximum %1$d bucăți."
+msgstr ""
+
+#: includes/class-adc-offers-quantity-discount.php:239
+msgid "%d bucată"
+msgid_plural "%d bucăți"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: 1: number of discounted units, 2: total units in the table row.
+#: includes/class-adc-offers-quantity-discount.php:253
+msgid "Reducerea acoperă %1$d din %2$d bucăți; restul se plătesc la preț întreg."
+msgstr ""
+
+#. translators: 1: minimum quantity, 2: maximum discounted quantity.
+#: includes/class-adc-offers-quantity-discount.php:262
+msgid "Reducerea se aplică automat în coș de la %1$d bucăți identice și acoperă "
+"maximum %2$d bucăți."
+msgstr ""
+
+#. translators: 1: discount percentage, 2: maximum number of discounted units per product.
+#: includes/class-adc-offers-quantity-discount.php:295
+msgid "Reducere %1$s%% (maximum %2$d buc./produs)"
 msgstr ""
 
 #: includes/consent/class-adc-consent-banner.php:70
@@ -8761,42 +9934,58 @@ msgid "Folosită la filtrele din product sets; numărul maxim de etichete per pr
 "este neverificat."
 msgstr ""
 
-#: includes/feeds/class-adc-feed-module.php:43
+#: includes/feeds/class-adc-feed-module.php:48
+msgid "Directorul persistent adc-feeds poate fi scris."
+msgstr ""
+
+#: includes/feeds/class-adc-feed-module.php:49
+msgid "Directorul persistent adc-feeds nu este încă pregătit. Va fi creat automat "
+"la verificarea zilnică sau la prima generare."
+msgstr ""
+
+#: includes/feeds/class-adc-feed-module.php:50
+msgid "Directorul adc-feeds există, dar fișierul de gardă index.php lipsește sau "
+"nu începe cu <?php. Generarea nu poate scrie fișiere acolo; verifică sau "
+"șterge manual index.php."
+msgstr ""
+
+#: includes/feeds/class-adc-feed-module.php:51
+msgid "Directorul persistent adc-feeds nu poate fi creat sau scris. Verifică "
+"permisiunile directorului de uploads."
+msgstr ""
+
+#: includes/feeds/class-adc-feed-module.php:58
 msgid "Verificare informativă: testul HTTP a returnat tokenul; protecția "
 "snapshot-urilor nu este confirmată."
 msgstr ""
 
-#: includes/feeds/class-adc-feed-module.php:44
+#: includes/feeds/class-adc-feed-module.php:59
 msgid "Verificare informativă: testul HTTP nu a returnat tokenul; protecția nu "
 "este confirmată complet."
 msgstr ""
 
-#: includes/feeds/class-adc-feed-module.php:45
+#: includes/feeds/class-adc-feed-module.php:60
 msgid "Verificare informativă, neconfirmată: testul HTTP nu a putut fi finalizat."
 msgstr ""
 
-#: includes/feeds/class-adc-feed-module.php:46
+#: includes/feeds/class-adc-feed-module.php:61
 msgid "Verificare informativă, neconfirmată: testul HTTP nu este disponibil."
 msgstr ""
 
-#: includes/feeds/class-adc-feed-module.php:55
+#: includes/feeds/class-adc-feed-module.php:70
 msgid "WooCommerce este activ."
 msgstr ""
 
-#: includes/feeds/class-adc-feed-module.php:56
+#: includes/feeds/class-adc-feed-module.php:71
 msgid "WooCommerce 9.5 sau o versiune mai nouă este disponibil."
 msgstr ""
 
-#: includes/feeds/class-adc-feed-module.php:57
+#: includes/feeds/class-adc-feed-module.php:72
 msgid "Extensia PHP XMLReader este disponibilă."
 msgstr ""
 
-#: includes/feeds/class-adc-feed-module.php:58
+#: includes/feeds/class-adc-feed-module.php:73
 msgid "Extensia PHP XMLWriter este disponibilă."
-msgstr ""
-
-#: includes/feeds/class-adc-feed-module.php:59
-msgid "Directorul persistent adc-feeds poate fi scris."
 msgstr ""
 
 #: includes/feeds/class-adc-feed-params.php:32
@@ -9795,10 +10984,6 @@ msgstr ""
 msgid "Dovada consimțământului este păstrată pentru comanda #%s"
 msgstr ""
 
-#: templates/admin/analytics-dashboard.php:139
-msgid "Estimativ"
-msgstr ""
-
 #: templates/admin/analytics-dashboard.php:173
 msgid "creștere"
 msgstr ""
@@ -9811,374 +10996,12 @@ msgstr ""
 msgid "față de intervalul anterior"
 msgstr ""
 
-#: templates/admin/analytics-dashboard.php:294
-msgid "Datele graficului (tabel)"
-msgstr ""
-
-#. translators: %d: number of rows.
-#: templates/admin/analytics-dashboard.php:295
-msgid "%d zi"
-msgid_plural "%d zile"
-msgstr[0] ""
-msgstr[1] ""
-
-#: templates/admin/analytics-dashboard.php:297
-msgid "Tabel de date pe zile, derulabil"
-msgstr ""
-
-#: templates/admin/analytics-dashboard.php:306 templates/admin/analytics-dashboard.php:832 templates/admin/analytics-dashboard.php:969 templates/admin/analytics-dashboard.php:970
-msgid "Cereri estimate"
-msgstr ""
-
-#: templates/admin/analytics-dashboard.php:316 templates/admin/analytics-dashboard.php:321
-msgid "sub pragă"
-msgstr ""
-
-#: templates/admin/analytics-dashboard.php:366
-msgid "cu filtrele și intervalul active"
-msgstr ""
-
-#: templates/admin/analytics-dashboard.php:385
-msgid "Element"
-msgstr ""
-
-#: templates/admin/analytics-dashboard.php:387
-msgid "Reprezentare grafică relativă"
-msgstr ""
-
-#: templates/admin/analytics-dashboard.php:389
-msgid "Valoare (fără taxă)"
-msgstr ""
-
-#: templates/admin/analytics-dashboard.php:437 templates/admin/analytics-dashboard.php:858 templates/admin/analytics-dashboard.php:929
-msgid "Fără celule deasupra pragului de confidențialitate pentru acest interval."
-msgstr ""
-
-#: templates/admin/analytics-dashboard.php:441
-msgid "Clasamentul complet"
-msgstr ""
-
-#. translators: %d: number of rows.
-#: templates/admin/analytics-dashboard.php:442 templates/admin/analytics-dashboard.php:1031
-msgid "%d rând"
-msgid_plural "%d rânduri"
-msgstr[0] ""
-msgstr[1] ""
-
-#: templates/admin/analytics-dashboard.php:444
-msgid "Clasament, tabel derulabil"
-msgstr ""
-
-#. translators: %d: number of hidden cells.
-#: templates/admin/analytics-dashboard.php:457
-msgid "%d rânduri sub prag au fost ascunse."
-msgstr ""
-
-#: templates/admin/analytics-dashboard.php:578 templates/admin/analytics-dashboard.php:700
-msgid "Lista"
-msgstr ""
-
-#: templates/admin/analytics-dashboard.php:584 templates/admin/analytics-dashboard.php:724
-msgid "Produs (ID)"
-msgstr ""
-
 #: templates/admin/analytics-dashboard.php:594
 msgid "Starea canalelor"
 msgstr ""
 
-#. translators: %d: minimum cell value.
-#: templates/admin/analytics-dashboard.php:614
-msgid "Prag minim: %d"
-msgstr ""
-
-#: templates/admin/analytics-dashboard.php:623
-msgid "Rapoartele nu sunt disponibile în această instalare"
-msgstr ""
-
-#: templates/admin/analytics-dashboard.php:624
-msgid "Motorul de agregare (ADC_Analytics_Reports) nu este încă încărcat. Setările "
-"de mai jos se pot salva; cifrele nu sunt simulate nicăieri în pagină."
-msgstr ""
-
-#: templates/admin/analytics-dashboard.php:631
-msgid "Filtre raport"
-msgstr ""
-
-#: templates/admin/analytics-dashboard.php:637
-msgid "Interval de timp"
-msgstr ""
-
-#: templates/admin/analytics-dashboard.php:650
-msgid "Canal de proveniență"
-msgstr ""
-
-#: templates/admin/analytics-dashboard.php:665
-msgid "Monedă pentru cifre financiare"
-msgstr ""
-
-#: templates/admin/analytics-dashboard.php:680
-msgid "Filtre avansate"
-msgstr ""
-
-#: templates/admin/analytics-dashboard.php:696
-msgid "Filtrează cifrele de trafic pe un singur tip de pagină."
-msgstr ""
-
-#: templates/admin/analytics-dashboard.php:708
-msgid "Câte rânduri se afișează în clasamente."
-msgstr ""
-
-#: templates/admin/analytics-dashboard.php:714
-msgid "Se folosește doar împreună cu data de sfârșit."
-msgstr ""
-
-#: templates/admin/analytics-dashboard.php:720
-msgid "Capătul intervalului personalizat."
-msgstr ""
-
-#: templates/admin/analytics-dashboard.php:727
-msgid "Limitează produsele și listele la un singur produs."
-msgstr ""
-
-#: templates/admin/analytics-dashboard.php:731
-msgid "Intervalul personalizat și filtrele de tip pagină, listă sau produs se "
-"aplică prin linkul de mai sus (navigare prin URL). Fără JavaScript, "
-"folosiți intervalele prestabilite și editați parametrii din URL: range, "
-"from, to, currency, channel, page_type, top, product."
-msgstr ""
-
-#: templates/admin/analytics-dashboard.php:734
-msgid "JavaScript este dezactivat: filtrele de tip pagină, listă, produs și "
-"intervalul personalizat nu pot fi aplicate din formularele de mai sus; "
-"folosiți linkurile de interval și parametrii din URL."
-msgstr ""
-
-#: templates/admin/analytics-dashboard.php:751
-msgid "Aplică filtrele"
-msgstr ""
-
-#: templates/admin/analytics-dashboard.php:754
-msgid "Resetați filtrele"
-msgstr ""
-
-#: templates/admin/analytics-dashboard.php:763
-msgid "Cifre cheie"
-msgstr ""
-
-#: templates/admin/analytics-dashboard.php:764
-msgid "Valorile intervalului selectat, pe cele două registre separate."
-msgstr ""
-
-#: templates/admin/analytics-dashboard.php:780
-msgid "Alte cifre ale intervalului"
-msgstr ""
-
 #: templates/admin/analytics-dashboard.php:801
 msgid "Față de intervalul anterior:"
-msgstr ""
-
-#: templates/admin/analytics-dashboard.php:816
-msgid "Tendințe pe zile"
-msgstr ""
-
-#: templates/admin/analytics-dashboard.php:817
-msgid "Graficul alături de valorile pe zile: aceeași poveste, două forme."
-msgstr ""
-
-#: templates/admin/analytics-dashboard.php:825
-msgid "Cereri de pagină pe zi"
-msgstr ""
-
-#: templates/admin/analytics-dashboard.php:831
-msgid "Cereri de pagină estimate pe zi"
-msgstr ""
-
-#: templates/admin/analytics-dashboard.php:834
-msgid "Fără date de trafic pentru acest interval"
-msgstr ""
-
-#: templates/admin/analytics-dashboard.php:834
-msgid "Colectarea este activă, dar nu a fost înregistrată nicio celulă de trafic "
-"între datele selectate."
-msgstr ""
-
-#: templates/admin/analytics-dashboard.php:843 templates/admin/analytics-dashboard.php:854
-msgid "Cereri pe zile (valori)"
-msgstr ""
-
-#: templates/admin/analytics-dashboard.php:845
-msgid "Export CSV — trafic"
-msgstr ""
-
-#: templates/admin/analytics-dashboard.php:866
-msgid "Trafic (estimativ)"
-msgstr ""
-
-#: templates/admin/analytics-dashboard.php:872
-msgid "Numărătoarea traficului este oprită"
-msgstr ""
-
-#: templates/admin/analytics-dashboard.php:875
-msgid "Vezi secțiunea de trafic"
-msgstr ""
-
-#: templates/admin/analytics-dashboard.php:887
-msgid "Comenzi și venit pe zi"
-msgstr ""
-
-#: templates/admin/analytics-dashboard.php:893
-msgid "Comenzi plătite (bare) și venit brut (linie), pe zi"
-msgstr ""
-
-#: templates/admin/analytics-dashboard.php:896
-msgid "Venit brut (linie)"
-msgstr ""
-
-#: templates/admin/analytics-dashboard.php:897
-msgid "Comenzi plătite (bare)"
-msgstr ""
-
-#: templates/admin/analytics-dashboard.php:902
-msgid "Fără comenzi înregistrate în acest interval"
-msgstr ""
-
-#: templates/admin/analytics-dashboard.php:903
-msgid "Agregatele financiare sunt goale pentru datele selectate. Comenzile "
-"existente în alte monede nu sunt incluse — alegeți moneda corectă de mai "
-"sus."
-msgstr ""
-
-#: templates/admin/analytics-dashboard.php:913 templates/admin/analytics-dashboard.php:925
-msgid "Comenzi și venit pe zile (valori)"
-msgstr ""
-
-#: templates/admin/analytics-dashboard.php:915
-msgid "Export CSV — comenzi"
-msgstr ""
-
-#: templates/admin/analytics-dashboard.php:916
-msgid "Export CSV — venit"
-msgstr ""
-
-#: templates/admin/analytics-dashboard.php:937
-msgid "Comenzi și venit"
-msgstr ""
-
-#: templates/admin/analytics-dashboard.php:943
-msgid "Raportarea financiară nu este activă"
-msgstr ""
-
-#: templates/admin/analytics-dashboard.php:946
-msgid "Deschideți setările financiare"
-msgstr ""
-
-#: templates/admin/analytics-dashboard.php:963
-msgid "Defalcări și topuri"
-msgstr ""
-
-#: templates/admin/analytics-dashboard.php:964
-msgid "Detaliile pe surse: liste ordonate, fiecare cu exportul ei."
-msgstr ""
-
-#: templates/admin/analytics-dashboard.php:969
-msgid "Canale de proveniență (orientativ)"
-msgstr ""
-
-#: templates/admin/analytics-dashboard.php:969
-msgid "Export CSV — canale"
-msgstr ""
-
-#: templates/admin/analytics-dashboard.php:970
-msgid "Top pagini"
-msgstr ""
-
-#: templates/admin/analytics-dashboard.php:970
-msgid "Export CSV — pagini"
-msgstr ""
-
-#: templates/admin/analytics-dashboard.php:976
-msgid "Export CSV — produse"
-msgstr ""
-
-#: templates/admin/analytics-dashboard.php:981
-msgid "Comenzi pe stare (instantaneu)"
-msgstr ""
-
-#: templates/admin/analytics-dashboard.php:997
-msgid "plătită"
-msgstr ""
-
-#: templates/admin/analytics-dashboard.php:1005
-msgid "Numărul curent pe stare se citește direct din comenzi și nu face parte din "
-"agregatele pe zile."
-msgstr ""
-
-#: templates/admin/analytics-dashboard.php:1016
-msgid "Verificarea datelor"
-msgstr ""
-
-#: templates/admin/analytics-dashboard.php:1017
-msgid "Diferențele se raportează, nu se corectează automat."
-msgstr ""
-
-#: templates/admin/analytics-dashboard.php:1025 templates/admin/analytics-dashboard.php:1073
-msgid "Recalculare (agregate vs. comenzi)"
-msgstr ""
-
-#: templates/admin/analytics-dashboard.php:1030
-msgid "Detaliile recalculării (tabel)"
-msgstr ""
-
-#: templates/admin/analytics-dashboard.php:1033
-msgid "Tabel de recalculare, derulabil"
-msgstr ""
-
-#: templates/admin/analytics-dashboard.php:1037
-msgid "Metric"
-msgstr ""
-
-#: templates/admin/analytics-dashboard.php:1083
-msgid "Interacțiuni"
-msgstr ""
-
-#: templates/admin/analytics-dashboard.php:1098
-msgid "Stare colectare și note"
-msgstr ""
-
-#: templates/admin/analytics-dashboard.php:1099
-msgid "Ce colectează modulul acum și ce nu poate determina din principiile lui."
-msgstr ""
-
-#: templates/admin/analytics-dashboard.php:1105
-msgid "Stare colectare"
-msgstr ""
-
-#: templates/admin/analytics-dashboard.php:1124
-msgid "Cele două registre"
-msgstr ""
-
-#: templates/admin/analytics-dashboard.php:1127
-msgid "Două registre separate: cererile de pagină sunt stimate din logările "
-"serverului, iar cifrele financiare provin din comenzile WooCommerce. Ele nu "
-"se împart una la alta: acest modul nu calculează rată de conversie, "
-"vizitatori unici sau atribuire."
-msgstr ""
-
-#: templates/admin/analytics-dashboard.php:1135
-msgid "Avertismente (%d)"
-msgstr ""
-
-#: templates/admin/analytics-dashboard.php:1138
-msgid "Atenționări și precizii"
-msgstr ""
-
-#: templates/admin/analytics-dashboard.php:1156
-msgid "Ce nu poate determina acest modul"
-msgstr ""
-
-#: templates/admin/analytics-dashboard.php:1174
-msgid "Exportul CSV nu este disponibil în această instalare (motorul de export "
-"lipsește)."
 msgstr ""
 
 #: templates/admin/analytics-dashboard.php:1186

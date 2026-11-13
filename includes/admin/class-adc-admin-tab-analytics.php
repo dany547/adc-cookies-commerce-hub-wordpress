@@ -40,6 +40,7 @@ require_once __DIR__ . '/class-adc-admin-tab-dashboard.php';
 final class ADC_Admin_Tab_Analytics implements ADC_Admin_Tab_Interface {
 
 	use ADC_Admin_Analytics_Stats;
+	use ADC_Admin_Analytics_Report;
 
 	/**
 	 * {@inheritDoc}
@@ -52,7 +53,7 @@ final class ADC_Admin_Tab_Analytics implements ADC_Admin_Tab_Interface {
 	 * {@inheritDoc}
 	 */
 	public function label(): string {
-		return __( 'Analiză (setări)', 'adc-marketing' );
+		return __( 'Rapoarte', 'adc-marketing' );
 	}
 
 	/**
@@ -70,29 +71,38 @@ final class ADC_Admin_Tab_Analytics implements ADC_Admin_Tab_Interface {
 	}
 
 	/**
-	 * Render the settings form half of the analytics template (inner HTML only,
-	 * no form tag, no nonce — the shell provides both).
+	 * Optional shell hook: Rapoarte renders with the v3 components.
+	 */
+	public function uses_hub_ui(): bool {
+		return true;
+	}
+
+	/**
+	 * Render Rapoarte: the v3 report view (ADC_Admin_Analytics_Report), then the
+	 * collection settings in a closed "Setări rapoarte" disclosure. The settings
+	 * half of the analytics template is still legacy markup, so it sits in a
+	 * `.adc-hub-legacy` zone (legacy tokens + dark bridge) until it is migrated.
+	 * No form tag, no nonce: the shell provides both; the save bar saves these
+	 * settings only.
 	 */
 	public function render(): void {
 		if ( ! current_user_can( 'manage_options' ) ) {
-			printf(
-				'<p>%s</p>',
-				esc_html__( 'Acces limitat la administratori.', 'adc-marketing' )
-			);
+			echo ADC_Admin_UI::notice( 'error', __( 'Acces limitat la administratori.', 'adc-marketing' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- ADC_Admin_UI escapes.
 			return;
 		}
 
 		$this->guard_assets();
 
-		$parts = $this->render_sections( $this->build_settings_view() );
+		$report   = $this->render_report( $this->build_stats_view() );
+		$parts    = $this->render_sections( $this->build_settings_view() );
+		$settings = '<details class="adc-disclosure" id="adc-an-settings">'
+			. '<summary class="adc-disclosure__summary">' . esc_html__( 'Setări rapoarte', 'adc-marketing' )
+			. ' <span class="adc-disclosure__count">' . esc_html__( 'colectare, stări plătite, păstrare, prag', 'adc-marketing' ) . '</span></summary>'
+			. '<div class="adc-disclosure__body"><div class="adc-hub-legacy">' . $parts['settings'] . '</div></div>'
+			. '</details>';
 
-		printf(
-			'<p class="adc-an-jump"><a class="button button-secondary" href="%1$s">%2$s</a></p>',
-			esc_url( $this->reports_url() ),
-			esc_html__( 'Vezi rapoartele în Prezentare generală', 'adc-marketing' )
-		);
-
-		echo $parts['settings']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the analytics template escapes its own output.
+		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- report built from ADC_Admin_UI/escaped values; the template escapes its own output.
+		echo '<div class="adc-stack">' . $report . $settings . '</div>';
 	}
 
 	/* --------------------------------------------------------------------- *

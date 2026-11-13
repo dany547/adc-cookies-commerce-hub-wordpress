@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Adcelerum Commerce Hub 2.2.1\n"
 "Report-Msgid-Bugs-To: \n"
-"PO-Revision-Date: 2026-11-13 11:29+0000\n"
+"PO-Revision-Date: 2026-11-13 16:42+0000\n"
 "Last-Translator: Adcelerum Commerce Hub build\n"
 "Language-Team: English\n"
 "Language: en_GB\n"
@@ -9434,3 +9434,660 @@ msgstr "Product feeds for Google Shopping, Meta, and TikTok, built from the "
 
 msgid "%1$s din %2$s produse procesate (%3$s%)"
 msgstr "%1$s of %2$s products processed (%3$s%)"
+
+msgid "Rată consimțământ"
+msgstr "Consent rate"
+
+msgid "Nicio decizie înregistrată încă"
+msgstr "No decision recorded yet"
+
+msgid "%1$d din %2$d decizii · preferințe utilizatori"
+msgstr "%1$d of %2$d decisions · user preferences"
+
+msgid "Din preferințele utilizatorilor"
+msgstr "From user preferences"
+
+msgid "Pe scurt, din datele colectate local. Detaliile complete sunt în Rapoarte."
+msgstr "At a glance, from locally collected data. Full details in Reports."
+
+msgid "Deschide Rapoarte"
+msgstr "Open Reports"
+
+msgid "Nicio decizie de consimțământ înregistrată încă. Bifa din checkout și "
+"pagina „Marketing” din contul clientului populatează aceste date."
+msgstr "No marketing consent decision recorded yet. The checkout checkbox and the "
+"“Marketing” page in the customer account populate this data."
+
+msgid "%1$d%% consimțit (%2$d din %3$d decizii)"
+msgstr "%1$d%% consented (%2$d of %3$d decisions)"
+
+msgid "consimțit"
+msgstr "consented"
+
+msgid "Consimțit"
+msgstr "Consented"
+
+msgid "Neconsimțit"
+msgstr "Not consented"
+
+msgid "Preferințe pe canal"
+msgstr "Channel preferences"
+
+msgid "Din %d decizii înregistrate"
+msgstr "Of %d recorded decisions"
+
+msgid "Ultimele 30 de zile"
+msgstr "Last 30 days"
+
+msgid "Activitate magazin"
+msgstr "Store activity"
+
+msgid "Modulul de rapoarte nu este disponibil. Activează colectarea din Rapoarte "
+"pentru a vedea traficul și comenzile aici."
+msgstr "The reports module is not available. Enable collection in Reports to see "
+"traffic and orders here."
+
+msgid "Cereri estimate pe zi"
+msgstr "Estimated requests per day"
+
+msgid "Comenzi plătite și venit brut pe zi"
+msgstr "Paid orders and gross revenue per day"
+
+msgid "Nicio dată colectată în ultimele 30 de zile. Pornește colectarea traficului "
+"sau a comenzilor din Rapoarte."
+msgstr "No data collected in the last 30 days. Start traffic or order collection in "
+"Reports."
+
+msgid "Comenzi plătite: %s"
+msgstr "Paid orders: %s"
+
+msgid "Venit brut: %s"
+msgstr "Gross revenue: %s"
+
+msgid "Temă interfață"
+msgstr "Interface theme"
+
+msgid "Versiunea %s"
+msgstr "Version %s"
+
+msgid "Secțiuni"
+msgstr "Sections"
+
+msgid "Prezentare"
+msgstr "Overview"
+
+msgid "Tracking"
+msgstr "Tracking"
+
+msgid "Oferte"
+msgstr "Offers"
+
+msgid "Rapoarte"
+msgstr "Reports"
+
+msgid "Instrumente"
+msgstr "Tools"
+
+msgid "Tema aleasă nu este validă."
+msgstr "The selected theme is not valid."
+
+msgid "Tema nu a fost salvată. Se aplică doar până reîncarci pagina."
+msgstr "The theme was not saved. It applies only until you reload the page."
+
+msgid "Configurează reduceri la cantitate și campanii de discount cu setări "
+"independente."
+msgstr "Configure quantity discounts and discount campaigns with independent "
+"settings."
+
+msgid "Setări rapoarte"
+msgstr "Report settings"
+
+msgid "colectare, stări plătite, păstrare, prag"
+msgstr "collection, paid statuses, retention, threshold"
+
+msgid "Față de intervalul anterior: %s"
+msgstr "Versus previous period: %s"
+
+msgid "Nedisponibil: motorul de rapoarte lipsește"
+msgstr "Unavailable: the reports engine is missing"
+
+msgid "Nedisponibil: raportarea financiară este oprită"
+msgstr "Unavailable: financial reporting is off"
+
+msgid "↑ creștere %s față de intervalul anterior"
+msgstr "↑ increase %s versus previous period"
+
+msgid "↓ scădere %s față de intervalul anterior"
+msgstr "↓ decrease %s versus previous period"
+
+msgid "Filtre active: %s"
+msgstr "Active filters: %s"
+
+msgid "Intervalul se alege la „Cifre cheie”; aici canalul, moneda și filtrele "
+"avansate."
+msgstr "The period is chosen under \"Key figures\"; here are the channel, currency "
+"and advanced filters."
+
+msgid "Față de intervalul anterior"
+msgstr "Versus previous period"
+
+msgid "Funcție"
+msgstr "Function"
+
+msgid "Motiv"
+msgstr "Reason"
+
+msgid "Info"
+msgstr "Info"
+
+msgid "Despre: %s"
+msgstr "About: %s"
+
+msgid "Checkbox-ul de marketing este disponibil doar în checkout-ul clasic în "
+"versiunea %s."
+msgstr "The marketing checkbox is available only in the classic checkout in version "
+"%s."
+
+msgid "Pagina de checkout folosește blocul WooCommerce Checkout, deci bifa nu "
+"apare clienților. Nimic nu s-a schimbat în setări."
+msgstr "The checkout page uses the WooCommerce Checkout block, so the checkbox is "
+"not shown to customers. Nothing changed in the settings."
+
+msgid "Checkout cu blocuri detectat"
+msgstr "Block checkout detected"
+
+msgid "Editează pagina de checkout"
+msgstr "Edit checkout page"
+
+msgid "Integrări externe active"
+msgstr "Active external integrations"
+
+msgid "din %d"
+msgstr "of %d"
+
+msgid "%d pornită, cu configurare incompletă"
+msgid_plural "%d pornite, cu configurare incompletă"
+msgstr[0] "%d enabled, with incomplete configuration"
+msgstr[1] "%d enabled, with incomplete configuration"
+
+msgid "Pornite și cu ID-urile completate; conexiunea se verifică în tabul fiecărei "
+"integrări"
+msgstr "Enabled with IDs filled in; the connection is verified in each "
+"integration’s tab"
+
+msgid "Pe scurt"
+msgstr "At a glance"
+
+msgid "Conflicte de tracking"
+msgstr "Tracking conflicts"
+
+msgid "Nicio scanare salvată: pornește „Rescanează” din Instrumente → Conflicte"
+msgstr "No saved scan: run \"Rescan\" from Tools → Conflicts"
+
+msgid "%1$d avertisment · scanat %2$s"
+msgid_plural "%1$d avertismente · scanat %2$s"
+msgstr[0] "%1$d warning · scanned %2$s"
+msgstr[1] "%1$d warnings · scanned %2$s"
+
+msgid "Cookie-uri neclasificate"
+msgstr "Unclassified cookies"
+
+msgid "Nicio cookie detectată încă: rulează scanerul din Instrumente"
+msgstr "No cookies detected yet: run the scanner from Tools"
+
+msgid "Clasificarea se face în Instrumente → Scanner cookie-uri"
+msgstr "Classification is done in Tools → Cookie scanner"
+
+msgid "Deschide %s"
+msgstr "Open %s"
+
+msgid "Module"
+msgstr "Modules"
+
+msgid "Configurează"
+msgstr "Configure"
+
+msgid "Configurează %s"
+msgstr "Configure %s"
+
+msgid "Starea din setările locale; „Activ și configurat” nu înseamnă conexiune "
+"verificată. Activarea integrării nu înlocuiește verificarea "
+"consimțământului."
+msgstr "State from local settings; \"Active and configured\" does not mean a verified "
+"connection. Enabling the integration does not replace consent verification."
+
+msgid "SMS"
+msgstr "SMS"
+
+msgid "%1$s: %2$d din %3$d"
+msgstr "%1$s: %2$d of %3$d"
+
+msgid "Activă"
+msgstr "Active"
+
+msgid "Dezactivată"
+msgstr "Inactive"
+
+msgid "Reducere în funcție de cantitate"
+msgstr "Quantity-based discount"
+
+msgid "Acordă automat o reducere pentru fiecare linie de produs care atinge "
+"cantitatea minimă."
+msgstr "Automatically apply a discount to each product line that reaches the "
+"minimum quantity."
+
+msgid "Activează reducerea la cantitate"
+msgstr "Enable quantity discount"
+
+msgid "Reducerea este dezactivată implicit și nu afectează comenzile până când o "
+"activezi."
+msgstr "The discount is disabled by default and does not affect orders until you "
+"enable it."
+
+msgid "Cantitate minimă"
+msgstr "Minimum quantity"
+
+msgid "Cantitatea maximă de unități reduse din fiecare linie eligibilă."
+msgstr "The maximum number of discounted units per eligible line."
+
+msgid "Reducere procentuală"
+msgstr "Percentage discount"
+
+msgid "Procentul se aplică la cel mult numărul de unități stabilit mai sus."
+msgstr "The percentage applies to at most the number of units set above."
+
+msgid "Campanie de discount"
+msgstr "Discount campaign"
+
+msgid "Configurează o reducere globală, opțional programată, independentă de "
+"reducerea la cantitate."
+msgstr "Configure a global discount, optionally scheduled, independent of the "
+"quantity discount."
+
+msgid "Campanie activă"
+msgstr "Campaign active"
+
+msgid "Campanie programată"
+msgstr "Campaign scheduled"
+
+msgid "Campanie expirată"
+msgstr "Campaign expired"
+
+msgid "Intervalul campaniei nu este valid"
+msgstr "The campaign period is not valid"
+
+msgid "Introdu o valoare mai mare decât zero pentru a activa campania."
+msgstr "Enter a value greater than zero to activate the campaign."
+
+msgid "Campanie oprită"
+msgstr "Campaign off"
+
+msgid "Activează campania"
+msgstr "Enable campaign"
+
+msgid "Campania este dezactivată implicit; datele și regulile rămân salvate când o "
+"oprești."
+msgstr "The campaign is disabled by default; data and rules remain saved when you "
+"turn it off."
+
+msgid "Tip reducere"
+msgstr "Discount type"
+
+msgid "Procentuală"
+msgstr "Percentage"
+
+msgid "Sumă fixă"
+msgstr "Fixed amount"
+
+msgid "Alege un procent din prețul normal sau o sumă fixă scăzută din acesta."
+msgstr "Choose a percentage of the regular price or a fixed amount subtracted from "
+"it."
+
+msgid "Valoare reducere"
+msgstr "Discount value"
+
+msgid "Pentru reducerea procentuală, valoarea maximă acceptată este 100."
+msgstr "For the percentage discount, the maximum accepted value is 100."
+
+msgid "Data de început"
+msgstr "Start date"
+
+msgid "Lasă câmpul gol pentru a începe campania imediat ce este activată."
+msgstr "Leave the field empty to start the campaign as soon as it is enabled."
+
+msgid "Data de sfârșit"
+msgstr "End date"
+
+msgid "Ziua aleasă este inclusă până la ora 23:59, în fusul orar al site-ului."
+msgstr "The chosen day is included until 23:59, in the site’s timezone."
+
+msgid "Aplicare reducere"
+msgstr "Discount application"
+
+msgid "În prețurile produselor"
+msgstr "In product prices"
+
+msgid "La recalcularea coșului"
+msgstr "On cart recalculation"
+
+msgid "Alege dacă reducerea apare direct în prețurile catalogului sau se aplică pe "
+"liniile coșului."
+msgstr "Choose whether the discount appears directly in catalog prices or applies "
+"to cart lines."
+
+msgid "Afișare economie"
+msgstr "Savings display"
+
+msgid "Afișează economia în totalurile coșului și checkoutului clasic"
+msgstr "Show the savings in the cart and classic checkout totals"
+
+msgid "Rândul informează despre economia estimată și nu scade încă o dată "
+"reducerea din total."
+msgstr "The row reports the estimated savings and does not subtract the discount "
+"from the total a second time."
+
+msgid "Etichetă pentru economie"
+msgstr "Savings label"
+
+msgid "Economisești"
+msgstr "You save"
+
+msgid "Textul afișat lângă valoarea economisită."
+msgstr "The text shown next to the saved amount."
+
+msgid "Mesaje despre reducere"
+msgstr "Discount messages"
+
+msgid "Mesaj pe pagina produsului"
+msgstr "Product page message"
+
+msgid "Apare sub preț, înainte de adăugarea în coș. Poți folosi substituentul "
+"{discount}."
+msgstr "Appears below the price, before adding to cart. You can use the {discount} "
+"placeholder."
+
+msgid "Mesaj în coș și checkout"
+msgstr "Cart and checkout message"
+
+msgid "Apare deasupra coșului și a checkoutului clasic. Poți folosi substituentul "
+"{discount}."
+msgstr "Appears above the cart and classic checkout. You can use the {discount} "
+"placeholder."
+
+msgid "Afișează mesajul"
+msgstr "Show the message"
+
+msgid "Etichetă de reducere"
+msgstr "Discount badge"
+
+msgid "Imaginea opțională afișată peste produsele reduse, în locul etichetei "
+"implicite a temei."
+msgstr "The optional image shown over discounted products, instead of the theme’s "
+"default badge."
+
+msgid "Imaginea etichetei"
+msgstr "Badge image"
+
+msgid "imaginea etichetei de reducere"
+msgstr "discount badge image"
+
+msgid "Sunt acceptate doar imagini raster publicate: JPG, PNG, GIF sau WebP."
+msgstr "Only published raster images are accepted: JPG, PNG, GIF or WebP."
+
+msgid "Lățime maximă"
+msgstr "Maximum width"
+
+msgid "Între 24 și 400 de pixeli; imaginea își păstrează proporțiile."
+msgstr "Between 24 and 400 pixels; the image keeps its proportions."
+
+msgid "Poziție"
+msgstr "Position"
+
+msgid "Poziția implicită este cea oferită de tema site-ului."
+msgstr "The default position is the one provided by the site’s theme."
+
+msgid "Decalaj orizontal"
+msgstr "Horizontal offset"
+
+msgid "Distanța față de marginea laterală, între 0 și 200 de pixeli."
+msgstr "Distance from the side edge, between 0 and 200 pixels."
+
+msgid "Decalaj vertical"
+msgstr "Vertical offset"
+
+msgid "Distanța față de marginea de sus sau de jos, între 0 și 200 de pixeli."
+msgstr "Distance from the top or bottom edge, between 0 and 200 pixels."
+
+msgid "Bannere de campanie"
+msgstr "Campaign banners"
+
+msgid "Un banner se afișează doar când slotul este activat, campania este activă "
+"și imaginea aleasă este o imagine raster validă."
+msgstr "A banner is shown only when the slot is enabled, the campaign is active and "
+"the chosen image is a valid raster image."
+
+msgid "Activat"
+msgstr "Enabled"
+
+msgid "Activare slot"
+msgstr "Slot enable"
+
+msgid "Afișează bannerul în acest slot"
+msgstr "Show the banner in this slot"
+
+msgid "Slotul este oprit implicit; datele rămân salvate când îl dezactivezi."
+msgstr "The slot is off by default; data remains saved when you disable it."
+
+msgid "Imaginea bannerului"
+msgstr "Banner image"
+
+msgid "imaginea bannerului %s"
+msgstr "banner image %s"
+
+msgid "Lasă gol pentru un banner fără link. Sunt acceptate doar adresele http și "
+"https."
+msgstr "Leave empty for a banner without a link. Only http and https addresses are "
+"accepted."
+
+msgid "Text alternativ"
+msgstr "Alternative text"
+
+msgid "Descrie imaginea pentru cititoarele de ecran; dacă rămâne gol, se folosește "
+"textul alternativ al fișierului."
+msgstr "Describe the image for screen readers; if left empty, the file’s "
+"alternative text is used."
+
+msgid "Alinierea imaginii în interiorul slotului."
+msgstr "The image alignment inside the slot."
+
+msgid "Se adaugă la linkul bannerului, dacă linkul este completat."
+msgstr "Appended to the banner link, if the link is filled in."
+
+msgid "Shortcode-uri disponibile"
+msgstr "Available shortcodes"
+
+msgid "Plasează aceste shortcode-uri în pagini, articole sau șabloanele "
+"constructorului de pagini."
+msgstr "Place these shortcodes in pages, posts or page-builder templates."
+
+msgid "Tabelul de reduceri pentru produsul afișat"
+msgstr "The discount table for the displayed product"
+
+msgid "Tabelul de reduceri pentru un produs ales"
+msgstr "The discount table for a chosen product"
+
+msgid "Tabel cu maximum cinci cantități"
+msgstr "Table with at most five quantities"
+
+msgid "Mesaj pe pagina unui produs"
+msgstr "Message on a product page"
+
+msgid "Mesaj în coș"
+msgstr "Message in the cart"
+
+msgid "Banner în slotul %s"
+msgstr "Banner in slot %s"
+
+msgid "Copiază shortcode-ul: %s"
+msgstr "Copy shortcode: %s"
+
+msgid "Atributul qty este opțional și limitează cantitatea afișată în tabel. "
+"Bannerele se afișează numai pentru campanii active, cu slotul activat și cu "
+"o imagine raster validă; în orice altă situație shortcode-ul afișează un "
+"spațiu invizibil."
+msgstr "The qty attribute is optional and limits the quantity shown in the table. "
+"Banners are shown only for active campaigns, with the slot enabled and a "
+"valid raster image; in any other case the shortcode shows an invisible "
+"space."
+
+msgid "Clicuri pe bannere"
+msgstr "Banner clicks"
+
+msgid "Totaluri agregate pe slot, fără date personale. Cifrele sunt aproximative: "
+"clicurile simultane pot fi numărate o singură dată."
+msgstr "Aggregated totals per slot, no personal data. Figures are approximate: "
+"simultaneous clicks may be counted once."
+
+msgid "Clicuri înregistrate pe fiecare slot de banner"
+msgstr "Clicks recorded per banner slot"
+
+msgid "Slot"
+msgstr "Slot"
+
+msgid "Clicuri (aproximativ)"
+msgstr "Clicks (approximate)"
+
+msgid "Antet (header)"
+msgstr "Header"
+
+msgid "Bară laterală"
+msgstr "Sidebar"
+
+msgid "Subsol (footer)"
+msgstr "Footer"
+
+msgid "Sursă campanie (utm_source)"
+msgstr "Campaign source (utm_source)"
+
+msgid "Mediu campanie (utm_medium)"
+msgstr "Campaign medium (utm_medium)"
+
+msgid "Nume campanie (utm_campaign)"
+msgstr "Campaign name (utm_campaign)"
+
+msgid "Termen campanie (utm_term)"
+msgstr "Campaign term (utm_term)"
+
+msgid "Conținut campanie (utm_content)"
+msgstr "Campaign content (utm_content)"
+
+msgid "Identificator campanie (utm_id)"
+msgstr "Campaign identifier (utm_id)"
+
+msgid "Tema site-ului (implicit)"
+msgstr "Site theme (default)"
+
+msgid "Stânga sus"
+msgstr "Top left"
+
+msgid "Dreapta sus"
+msgstr "Top right"
+
+msgid "Stânga jos"
+msgstr "Bottom left"
+
+msgid "Dreapta jos"
+msgstr "Bottom right"
+
+msgid "Stânga"
+msgstr "Left"
+
+msgid "Centru"
+msgstr "Centre"
+
+msgid "Dreapta"
+msgstr "Right"
+
+msgid "Selectează %s din biblioteca media"
+msgstr "Select %s from the media library"
+
+msgid "Selectează imaginea"
+msgstr "Select image"
+
+msgid "Elimină imaginea"
+msgstr "Remove image"
+
+msgid "Nu au fost primite setări valide pentru oferte."
+msgstr "No valid offers settings were received."
+
+msgid "Setările ofertelor au fost salvate."
+msgstr "Offers settings saved."
+
+msgid "Reducere ({discount})"
+msgstr "Discount ({discount})"
+
+msgid "Reducerea {discount} a fost aplicată automat în coș."
+msgstr "The {discount} discount was automatically applied in the cart."
+
+msgid "Reducerea {discount} se aplică automat în coș."
+msgstr "The {discount} discount applies automatically in the cart."
+
+msgid "Alege o imagine pentru ofertă"
+msgstr "Choose an image for the offer"
+
+msgid "Folosește imaginea"
+msgstr "Use image"
+
+msgid "Metodă neacceptată."
+msgstr "Method not allowed."
+
+msgid "Contorul nu este disponibil."
+msgstr "The counter is not available."
+
+msgid "Reducerea de %1$s%% este aplicată automat la maximum %2$d bucăți din "
+"fiecare produs eligibil."
+msgstr "The %1$s%% discount is automatically applied to at most %2$d units of each "
+"eligible product."
+
+msgid "Adaugă cel puțin %1$d bucăți din același produs pentru a primi %2$s%% "
+"reducere la maximum %1$d bucăți."
+msgstr "Add at least %1$d units of the same product to get %2$s%% off at most %1$d "
+"units."
+
+msgid "%d bucată"
+msgid_plural "%d bucăți"
+msgstr[0] "%d unit"
+msgstr[1] "%d units"
+
+msgid "Reducerea acoperă %1$d din %2$d bucăți; restul se plătesc la preț întreg."
+msgstr "The discount covers %1$d of %2$d units; the rest are paid at full price."
+
+msgid "Reducerea se aplică automat în coș de la %1$d bucăți identice și acoperă "
+"maximum %2$d bucăți."
+msgstr "The discount applies automatically in the cart from %1$d identical units "
+"and covers at most %2$d units."
+
+msgid "Reducere %1$s%% (maximum %2$d buc./produs)"
+msgstr "%1$s%% discount (max %2$d units/product)"
+
+msgid "Directorul persistent adc-feeds nu este încă pregătit. Va fi creat automat "
+"la verificarea zilnică sau la prima generare."
+msgstr "The persistent adc-feeds directory is not ready yet. It will be created "
+"automatically at the daily check or the first generation."
+
+msgid "Directorul adc-feeds există, dar fișierul de gardă index.php lipsește sau "
+"nu începe cu <?php. Generarea nu poate scrie fișiere acolo; verifică sau "
+"șterge manual index.php."
+msgstr "The adc-feeds directory exists, but the index.php guard file is missing or "
+"does not start with <?php. Generation cannot write files there; check or "
+"manually delete index.php."
+
+msgid "Directorul persistent adc-feeds nu poate fi creat sau scris. Verifică "
+"permisiunile directorului de uploads."
+msgstr "The persistent adc-feeds directory cannot be created or written. Check the "
+"uploads directory permissions."
+
+msgid "Mesajele apar doar când campania este activă și doar pentru produsele sau "
+"coșurile cărora li se aplică reducerea."
+msgstr "Messages appear only when the campaign is active and only for the products "
+"or carts the discount applies to."

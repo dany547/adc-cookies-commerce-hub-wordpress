@@ -1,0 +1,12 @@
+# Design lint gate — files already migrated to DESIGN-v3 (enforce mode).
+#
+# One repo-relative path per line. "#" starts a comment, blank lines are ignored.
+# Every file listed here must be free of the rules in bin/lint-design.py:
+# no raw colour literals, no one-sided accent borders, no box-shadow/gradient,
+# no !important, one font, only token radii, no text-transform: uppercase.
+#
+# A listed file that does not exist yet is SKIPPED with a note, so the gate can
+# be wired into bin/verify-release.sh before the migration finishes. Add paths
+# here as each module/asset is migrated; `--all` enforces every CSS file.
+assets/css/adc-hub-tokens.css
+assets/css/adc-hub-components.css

@@ -1,0 +1,102 @@
+/**
+ * Quantity discount table ([discount_table]) and cart/checkout notice.
+ *
+ * Prefix: .adc-offers-quantity-*. Kept deliberately small so it can sit on top of
+ * any WooCommerce theme without fighting the theme's own table styling.
+ */
+
+.adc-offers-quantity-table {
+	display: flex;
+	flex-direction: column;
+	gap: 0.5em;
+	margin: 1em 0;
+	padding: 0.75em 1em;
+	border: 1px solid rgba(0, 0, 0, 0.1);
+	border-radius: 6px;
+	background: rgba(0, 0, 0, 0.02);
+	font-size: 0.95em;
+}
+
+.adc-offers-quantity-table__table {
+	width: 100%;
+	border-collapse: collapse;
+	background: transparent;
+	margin: 0;
+}
+
+.adc-offers-quantity-table__table th,
+.adc-offers-quantity-table__table td {
+	padding: 0.35em 0.5em;
+	border: 0;
+	background: transparent;
+	vertical-align: middle;
+	text-align: left;
+}
+
+.adc-offers-quantity-table__table th {
+	font-weight: 600;
+	white-space: nowrap;
+}
+
+.adc-offers-quantity-table__table td:last-child {
+	text-align: right;
+	white-space: nowrap;
+}
+
+.adc-offers-quantity-table__sale {
+	font-weight: 700;
+	color: inherit;
+}
+
+.adc-offers-quantity-table__regular {
+	margin-left: 0.5em;
+	opacity: 0.7;
+	font-size: 0.9em;
+}
+
+.adc-offers-quantity-table__badge {
+	display: inline-block;
+	padding: 0.15em 0.5em;
+	border-radius: 999px;
+	background: #2ea44f;
+	color: #fff;
+	font-size: 0.85em;
+	font-weight: 700;
+	line-height: 1.4;
+	white-space: nowrap;
+}
+
+.adc-offers-quantity-table__hint,
+.adc-offers-quantity-table__cap {
+	margin: 0;
+	font-size: 0.85em;
+	line-height: 1.4;
+	opacity: 0.8;
+}
+
+.adc-offers-quantity-table__cap {
+	font-weight: 600;
+	opacity: 0.95;
+}
+
+.adc-offers-quantity-notice {
+	margin-bottom: 1em;
+}
+
+@media (max-width: 480px) {
+	.adc-offers-quantity-table {
+		font-size: 0.9em;
+		padding: 0.6em 0.75em;
+	}
+
+	.adc-offers-quantity-table__table th,
+	.adc-offers-quantity-table__table td {
+		padding: 0.3em 0.25em;
+	}
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.adc-offers-quantity-notice {
+		transition: opacity 0.15s ease-in-out;
+	}
+}

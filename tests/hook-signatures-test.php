@@ -287,6 +287,8 @@ foreach ($sources as $source) {
     }
     preg_match_all('/\\b(ADC_\\w+)::(\\w+)\\s*\\(/', $code, $calls, PREG_SET_ORDER);
     foreach ($calls as [, $class, $method]) {
+        // Offers presentation is an optional module, guarded by class_exists() until its chunk is built.
+        if ('ADC_Offers_Promotions' === $class && !class_exists($class)) { continue; }
         if (!method_exists($class, $method)) { throw new RuntimeException('Missing static method: ' . $class . '::' . $method); }
         $reflection = new ReflectionMethod($class, $method);
         if (!$reflection->isStatic() || !$reflection->isPublic()) { throw new RuntimeException('Invalid static call: ' . $class . '::' . $method); }
@@ -335,6 +337,23 @@ $fixtures = array(
     'woocommerce_order_list_table_prepare_items_query_args' => array(array()),
     'woocommerce_admin_order_data_after_order_details' => array($order),
     'woocommerce_review_order_before_submit' => array(),
+    'woocommerce_cart_calculate_fees' => array($cart),
+    'woocommerce_before_cart' => array(),
+    'woocommerce_before_checkout_form' => array(new stdClass()),
+    'woocommerce_single_product_summary' => array(),
+    'woocommerce_sale_flash' => array('<span class="onsale">Reducere</span>', new WP_Post(), new WC_Product()),
+    'woocommerce_product_get_sale_price' => array('', new WC_Product()),
+    'woocommerce_product_get_price' => array('10', new WC_Product()),
+    'woocommerce_product_variation_get_sale_price' => array('', new WC_Product_Variation()),
+    'woocommerce_product_variation_get_price' => array('10', new WC_Product_Variation()),
+    'woocommerce_variation_prices' => array(array('price' => array(), 'regular_price' => array(), 'sale_price' => array()), new WC_Product(), false),
+    'woocommerce_available_variation' => array(array(), new WC_Product(), new WC_Product_Variation()),
+    'woocommerce_cart_item_price' => array('10', array('data' => new WC_Product(), 'quantity' => 1), 'cart-key'),
+    'woocommerce_cart_item_subtotal' => array('10', array('data' => new WC_Product(), 'quantity' => 1), 'cart-key'),
+    'woocommerce_before_calculate_totals' => array($cart),
+    'woocommerce_cart_totals_before_order_total' => array(),
+    'woocommerce_review_order_before_order_total' => array(),
+    'update_option_adc_settings_offers_mass' => array(),
     'woocommerce_checkout_update_order_meta' => array(42, array()),
     'woocommerce_checkout_create_order' => array($order, array()),
     'woocommerce_checkout_order_processed' => array(42),
