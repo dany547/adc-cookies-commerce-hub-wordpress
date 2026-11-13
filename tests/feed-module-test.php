@@ -12,6 +12,7 @@ $GLOBALS['feed_module_probe_calls'] = 0;
 $GLOBALS['feed_module_prepare_calls'] = 0;
 $GLOBALS['feed_module_storage_inspect'] = '';
 $GLOBALS['feed_module_can_prepare'] = false;
+$GLOBALS['feed_module_storage_path'] = '';
 function add_action(string $hook, callable|array|string $callback, int $priority = 10, int $accepted_args = 1): void
 {
     $GLOBALS['feed_module_hooks'][] = array($hook, $callback, $priority, $accepted_args);
@@ -42,6 +43,12 @@ final class ADC_Feed_Store
     public static function inspect_storage_directory(): string
     {
         $path = $GLOBALS['feed_module_storage_inspect'] ?? '';
+        return is_string($path) ? $path : '';
+    }
+    /** Stub: resolved storage path controlled by the test ('' means no uploads base). */
+    public static function storage_directory(): string
+    {
+        $path = $GLOBALS['feed_module_storage_path'] ?? '';
         return is_string($path) ? $path : '';
     }
     /** Stub: passive "can be prepared later" result controlled by the test. */
@@ -108,6 +115,19 @@ $GLOBALS['feed_module_can_prepare'] = false;
 $blocked_item = ADC_Feed_Module::requirements()[4];
 check($blocked_item['code'] === 'storage_writable' && $blocked_item['ok'] === false, 'storage that cannot be prepared or written is blocking');
 check(str_contains($blocked_item['label'], 'nu poate fi creat sau scris'), 'blocking storage label describes the write failure');
+
+// Existing writable directory whose index.php guard is missing or invalid: blocking, and the label names index.php.
+$guard_dir = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'adc-feed-guard-' . bin2hex(random_bytes(8));
+mkdir($guard_dir, 0775);
+$GLOBALS['feed_module_storage_path'] = $guard_dir;
+$GLOBALS['feed_module_can_prepare'] = true;
+$guard_item = ADC_Feed_Module::requirements()[4];
+check($guard_item['code'] === 'storage_writable' && $guard_item['ok'] === false, 'existing directory with invalid guard is blocking');
+check(str_contains($guard_item['label'], 'index.php'), 'invalid guard label names index.php');
+check(!is_file($guard_dir . '/index.php') && $GLOBALS['feed_module_prepare_calls'] === 0, 'guard case neither writes index.php nor calls prepare');
+rmdir($guard_dir);
+$GLOBALS['feed_module_storage_path'] = '';
+$GLOBALS['feed_module_can_prepare'] = false;
 
 // An existing writable directory reported by inspect makes storage_writable true.
 $GLOBALS['feed_module_storage_inspect'] = sys_get_temp_dir();

@@ -36,12 +36,18 @@ final class ADC_Feed_Module implements ADC_Module_Interface
     {
         // Passive checks only: rendering a tab must never create or write the storage directory.
         $directory = class_exists('ADC_Feed_Store') ? ADC_Feed_Store::inspect_storage_directory() : '';
+        $storage_path = class_exists('ADC_Feed_Store') ? ADC_Feed_Store::storage_directory() : '';
+        $storage_exists = '' !== $storage_path && is_dir($storage_path);
         $storage_ready = '' !== $directory;
-        $storage_preparable = !$storage_ready && class_exists('ADC_Feed_Store') && ADC_Feed_Store::storage_can_be_prepared();
+        // Existing, writable directory that inspection rejected: the guard file is missing or invalid.
+        $storage_guard_invalid = !$storage_ready && $storage_exists && is_writable($storage_path);
+        $storage_preparable = !$storage_ready && !$storage_exists && class_exists('ADC_Feed_Store') && ADC_Feed_Store::storage_can_be_prepared();
         // Not prepared yet is neutral (ok): the cron probe or the first generation creates it.
+        // An existing directory with a missing or invalid index.php is blocking: prepare never overwrites it.
         $storage_label = match (true) {
             $storage_ready => __('Directorul persistent adc-feeds poate fi scris.', 'adc-marketing'),
             $storage_preparable => __('Directorul persistent adc-feeds nu este încă pregătit. Va fi creat automat la verificarea zilnică sau la prima generare.', 'adc-marketing'),
+            $storage_guard_invalid => __('Directorul adc-feeds există, dar fișierul de gardă index.php lipsește sau nu începe cu <?php. Generarea nu poate scrie fișiere acolo; verifică sau șterge manual index.php.', 'adc-marketing'),
             default => __('Directorul persistent adc-feeds nu poate fi creat sau scris. Verifică permisiunile directorului de uploads.', 'adc-marketing'),
         };
         $probe = class_exists('ADC_Feed_Store')
