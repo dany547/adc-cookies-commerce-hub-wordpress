@@ -29,6 +29,10 @@ neatinse până la publicare.
 ### Reparat
 - Dark mode: taburile legacy (Feeduri/Catalog, Instrumente — Conflicte/Scanner/Jurnal, chrome-ul Banner, GTM, Platforme, Evenimente custom, Ajutor) folosesc acum tokeni de temă în loc de culori fixe deschise, deci fundalurile, cardurile, badge-urile și warning-urile urmăresc tema Întunecat. Previzualizarea live a bannerului rămâne intenționat deschisă (redă bannerul public).
 - Responsive: graficele nu mai forțează scroll orizontal la nivel de pagină pe ecrane înguste (plotul avea o lățime minimă derivată din aspect-ratio + min-height); tabelele lungi stau în zone de scroll. Verificat fără overflow la 320/375/768/1024/1440.
+- Responsive: corpul pluginului este fluid pe toată lățimea disponibilă (fără plafonul fix de 1280px), deci răspunde vizibil la redimensionarea ferestrei; layout-urile interne se adaptează prin grile auto-fit și container queries.
+- Contrast: CTA-ul din bannerul promo („Talk to Adcelerum”) era invizibil în Dark pe taburile legacy (text alb pe fundal accent deschis); acum folosește text navy pe albastru-deschis (8.43:1), consistent în ambele teme.
+- Contrast: textul din tabelele și notice-urile tabului Instrumente (detaliile conflictelor, descrierea scannerului de cookie-uri) urmărește tema și rămâne citibil în Dark.
+- Spațiere: distanța dintre bannerul promo și conținutul tabului este acum aceeași (32px) pe toate taburile, nu doar pe Prezentare/Rapoarte.
 - Prezentare: graficul de activitate nu mai apare pe un fundal gri în tema Luminos (resetarea stilului de casetă legacy, scoped pe chart-urile v3); sumarul de venit afișează text curat, fără HTML-ul `wc_price()`.
 
 ## [2.7.5] - în lucru

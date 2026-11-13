@@ -30,7 +30,10 @@
 }
 
 .adc-hub__frame {
-    max-width: var(--adc-content-max);
+    /* Fluid: the body fills the available admin width at every size, so it
+       visibly responds to the window. Inner layouts adapt via auto-fit grids
+       and the adc-shell container queries (no fixed reading cap). */
+    max-width: none;
     padding: 0 var(--adc-gutter) var(--adc-space-8);
     font-size: var(--adc-text-sm);
     line-height: 1.5;
@@ -259,6 +262,13 @@
 }
 
 .adc-hub .adc-hub-content > * + * {
+    margin-block-start: var(--adc-space-7);
+}
+
+/* Same promo→body rhythm in the legacy zone as in the migrated zone (32px),
+   so the banner-to-content gap is identical on every tab. The form's inner
+   wrapper keeps its own 16px, which collapses into this 32px margin. */
+.adc-hub .adc-hub-legacy > * + * {
     margin-block-start: var(--adc-space-7);
 }
 

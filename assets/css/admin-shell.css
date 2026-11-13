@@ -1077,8 +1077,11 @@
     min-height: 36px;
     padding: 0 18px;
     border-radius: 999px;
-    background: var(--adc-accent, #3b6ea5);
-    color: #fff;
+    /* The promo box is dark navy in both themes, so the CTA uses a fixed
+       light-blue fill + navy text (8.43:1) — readable in Light and Dark and
+       never overridden by the generic dark link colour. */
+    background: var(--adc-brand-blue-light, #a7bee3);
+    color: var(--adc-brand-navy, #162237);
     font-size: 13px;
     font-weight: 600;
     text-decoration: none;
@@ -1086,8 +1089,8 @@
 }
 
 .adc-promo__cta:hover {
-    background: var(--adc-accent-hover, #2b5580);
-    color: #fff;
+    background: var(--adc-brand-blue-pale, #cee6f7);
+    color: var(--adc-brand-navy, #162237);
     transform: translateY(-2px);
 }
 
@@ -1214,12 +1217,12 @@
     color: var(--adc-muted);
 }
 
-.adc-hub[data-theme="dark"] .adc-hub-legacy a:not(.button) {
+.adc-hub[data-theme="dark"] .adc-hub-legacy a:not(.button):not(.adc-promo__cta):not(.adc-promo__dismiss) {
     color: var(--adc-accent);
 }
 
-.adc-hub[data-theme="dark"] .adc-hub-legacy a:not(.button):hover,
-.adc-hub[data-theme="dark"] .adc-hub-legacy a:not(.button):focus {
+.adc-hub[data-theme="dark"] .adc-hub-legacy a:not(.button):not(.adc-promo__cta):not(.adc-promo__dismiss):hover,
+.adc-hub[data-theme="dark"] .adc-hub-legacy a:not(.button):not(.adc-promo__cta):not(.adc-promo__dismiss):focus {
     color: var(--adc-accent-hover);
 }
 
@@ -1271,6 +1274,13 @@
 
 .adc-hub[data-theme="dark"] .adc-hub-legacy :is(.notice, div.updated, div.error) {
     background-color: var(--adc-surface);
+    color: var(--adc-ink);
+}
+
+/* WP core forces a dark text colour on table paragraphs and notice text
+   (e.g. .adc-conflicts-detail, the cookie scanner notice); follow the theme
+   so they stay readable on the dark surface. */
+.adc-hub[data-theme="dark"] .adc-hub-legacy :is(.widefat p, .widefat li, .notice p, .notice li) {
     color: var(--adc-ink);
 }
 
