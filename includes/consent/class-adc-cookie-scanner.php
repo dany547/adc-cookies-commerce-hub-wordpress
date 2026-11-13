@@ -50,7 +50,7 @@ final class ADC_Cookie_Scanner implements ADC_Module_Interface
         $add(array('pll_language'), 'preferences', 'Polylang', __('Reține limba aleasă de vizitator.', 'adc-marketing'), '1 an');
         $add(array('wf_loginalerted_*','wfwaf-authcookie-*'), 'necessary', 'Wordfence', __('Securitate: recunoaște dispozitivele de administrare și autentificarea pentru firewall.', 'adc-marketing'), 'sesiune – 1 an');
         $add(array('wp-postpass_*'), 'necessary', 'WordPress', __('Menține accesul la un articol protejat cu parolă.', 'adc-marketing'), '10 zile');
-        $add(array('adc_consent'), 'necessary', 'ADC Marketing', __('Reține alegerile privind cookie-urile.', 'adc-marketing'));
+        $add(array('adc_consent'), 'necessary', 'Adcelerum Commerce Hub', __('Reține alegerile privind cookie-urile.', 'adc-marketing'));
         return $rows;
     }
 

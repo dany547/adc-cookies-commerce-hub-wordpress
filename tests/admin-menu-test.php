@@ -1,6 +1,6 @@
 <?php
 /**
- * WP left menu: "ADC eCOMM Hub" top-level page + one submenu per nav
+ * WP left menu: "Adcelerum Commerce Hub" top-level page + one submenu per nav
  * group, each linking to the group's first tab, and the parent_file /
  * submenu_file filters highlight the submenu that owns the open tab.
  *
@@ -63,8 +63,8 @@ ADC_Admin_Shell::boot();
 ADC_Admin_Shell::register_menu();
 
 $menu = $GLOBALS['adc_menu'][0] ?? array();
-check(($menu['menu_title'] ?? '') === 'ADC eCOMM Hub', 'top-level menu title is "ADC eCOMM Hub"');
-check(($menu['page_title'] ?? '') === 'ADC eCOMM Hub', 'top-level page title is "ADC eCOMM Hub"');
+check(($menu['menu_title'] ?? '') === 'Adcelerum Commerce Hub', 'top-level menu title is "Adcelerum Commerce Hub"');
+check(($menu['page_title'] ?? '') === 'Adcelerum Commerce Hub', 'top-level page title is "Adcelerum Commerce Hub"');
 check(($menu['slug'] ?? '') === 'adc-marketing', 'top-level page slug stays adc-marketing');
 
 $expected = array(
@@ -82,7 +82,7 @@ check(array_column($subs, 'menu_title') === array_keys($expected), 'submenu labe
 
 foreach ($subs as $i => $sub) {
     check($sub['parent'] === 'adc-marketing' && $sub['cap'] === 'manage_options', $sub['menu_title'] . ': parent adc-marketing, cap manage_options');
-    check($sub['page_title'] === 'ADC eCOMM Hub', $sub['menu_title'] . ': page title is the plugin name');
+    check($sub['page_title'] === 'Adcelerum Commerce Hub', $sub['menu_title'] . ': page title is the plugin name');
     [$slug] = $expected[$sub['menu_title']] ?? array(null);
     if (null !== $slug) {
         check($sub['slug'] === $slug, $sub['menu_title'] . ': links to ' . $slug);

@@ -1,4 +1,4 @@
-# ADC eCOMM Hub
+# Adcelerum Commerce Hub
 
 [![CI](https://github.com/dany547/adc-cookies-commerce-hub-wordpress/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/dany547/adc-cookies-commerce-hub-wordpress/actions/workflows/ci.yml?query=branch%3Amain)
 [![Release](https://github.com/dany547/adc-cookies-commerce-hub-wordpress/actions/workflows/release.yml/badge.svg)](https://github.com/dany547/adc-cookies-commerce-hub-wordpress/actions/workflows/release.yml)
@@ -24,9 +24,9 @@ Gestionează cookies, consimțământul vizitatorilor și preferințele de marke
 1. Descarcă `adc-marketing-X.Y.Z.zip` din [GitHub Releases](../../releases) (nu arhiva auto-generată `source.zip`/`tar.gz` a repository-ului — are alt root).
 2. În WordPress: **Pluginuri → Adaugă plugin → Încarcă un plugin**, sau dezarhivează în `wp-content/plugins/` (arhiva conține root-ul `adc-marketing/`).
 3. Activează plugin-ul. Necesită WooCommerce 9.5+ și PHP 8.2+.
-4. Configurează din meniul **ADC eCOMM Hub** (tab **Setări** = indexul tuturor zonelor; **Pro Support** deschide pagina de contact adcelerum.ro).
+4. Configurează din meniul **Adcelerum Commerce Hub** (tab **Setări** = indexul tuturor zonelor; **Pro Support** deschide pagina de contact adcelerum.ro).
 
-Fizic, plugin-ul rămâne `adc-marketing/adc-marketing.php` cu text domain `adc-marketing`; prefixele de cod (`ADC_*`, `adc_`), opțiunile, tabelele și endpointurile neschimbate din 1.0 — rebranduirea din 2.2.0 afectează doar textele afișate.
+Fizic, plugin-ul rămâne `adc-marketing/adc-marketing.php` cu text domain `adc-marketing`; prefixele de cod (`ADC_*`, `adc_`), opțiunile, tabelele și endpointurile neschimbate din 1.0 — rebranduirile afișate (2.2.0, 2.7.5) afectează doar textele afișate.
 
 ## Actualizare
 

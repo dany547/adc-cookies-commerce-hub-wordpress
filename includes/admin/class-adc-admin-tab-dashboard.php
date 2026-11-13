@@ -1,6 +1,6 @@
 <?php
 /**
- * Dashboard tab of the ADC Marketing admin shell + the shared analytics view layer.
+ * Dashboard tab of the Adcelerum Commerce Hub admin shell + the shared analytics view layer.
  *
  * The statistics half of the operational analytics UI (KPI figures, charts,
  * ranked tables, reconciliation, warnings, CSV export links and report filters)

@@ -1,4 +1,4 @@
-=== ADC Cookies & Commerce Hub ===
+=== Adcelerum Commerce Hub ===
 Contributors: Dan Mutu
 Tags: woocommerce, marketing, consent, gdpr, cookies, email, sms
 Requires at least: 6.8
@@ -14,7 +14,7 @@ Gestionează cookies, consimțământul vizitatorilor și preferințele de marke
 
 == Description ==
 
-ADC Cookies & Commerce Hub este un plugin WordPress care gestionează cookies, consimțământul vizitatorilor și preferințele de marketing în WooCommerce. Plugin-ul oferă:
+Adcelerum Commerce Hub este un plugin WordPress care gestionează cookies, consimțământul vizitatorilor și preferințele de marketing în WooCommerce. Plugin-ul oferă:
 
 * **Checkbox opțional la finalizarea comenzii**: clientul bifează voluntar acordul pentru e-mailuri de marketing și promoții prin SMS. Căsuța este nebifată implicit și nu blochează plasarea comenzii. Se afișează la checkout-ul clasic; checkout-ul pe blocuri (Store API) nu afișează încă această căsuță.
 * **Preferințe de marketing în contul clientului**: pagina "Marketing" din "Contul meu" permite gestionarea separată a e-mailului și a SMS-ului, oricând.
@@ -25,9 +25,9 @@ ADC Cookies & Commerce Hub este un plugin WordPress care gestionează cookies, c
 * **Instrumente GDPR**: date exportabile și ștergibile din uneltele WordPress de confidențialitate (Unelte > Date personale).
 * **Banner de cookie-uri**: banner cu patru categorii (necesare, preferințe, statistici, marketing), cu butoane "Acceptă tot" și "Refuză tot" de aceeași importanță, în ordinea Acceptă · Setări · Respinge. Semnalele Google Consent Mode v2 și respectarea Global Privacy Control sunt incluse. Fiecare decizie se înregistrează într-un jurnal de consimțământ.
 * **Evenimente și GTM**: dataLayer pentru evenimentele de e-commerce, container Google Tag Manager și opțiunea de a trimite evenimentele prin Google Tag Manager server-side.
-* **Integrări opționale**: Meta (Pixel și Conversions API), TikTok (Pixel și Events API), Google Analytics 4 (Measurement Protocol) și sGTM. Fiecare se activează separat, din "ADC Cookies & Commerce Hub", și respectă starea consimțământului vizitatorului. Opțiunea GA4 "trimite și când e refuzat" este dezactivată implicit.
+* **Integrări opționale**: Meta (Pixel și Conversions API), TikTok (Pixel și Events API), Google Analytics 4 (Measurement Protocol) și sGTM. Fiecare se activează separat, din "Adcelerum Commerce Hub", și respectă starea consimțământului vizitatorului. Opțiunea GA4 "trimite și când e refuzat" este dezactivată implicit.
 * **Potrivire avansată**: e-mailul și telefonul clientului sunt trimise hash-uite (SHA-256) către platforme, doar cu consimțământ de marketing.
-* **Jurnale și diagnostic**: coada de evenimente, starea trimiterilor și mesajele de depanare sunt vizibile în "ADC Cookies & Commerce Hub > Jurnale & Debug".
+* **Jurnale și diagnostic**: coada de evenimente, starea trimiterilor și mesajele de depanare sunt vizibile în "Adcelerum Commerce Hub > Jurnale & Debug".
 * **Actualizări self-hosted**: verificarea și instalarea din GitHub Releases au loc în contexte de administrare (pagina "Pluginuri", inclusiv AJAX), la programările interne (cron) sau din linia de comandă (WP-CLI) — niciodată în timpul vizitelor pe site. Arhiva oficială `adc-marketing-X.Y.Z.zip` este verificată cu SHA-256. La verificare/descărcare, GitHub vede adresa IP a serverului și un User-Agent static; nu se trimite altă telemetrie.
 * **Fără servicii externe implicite**: datele rămân în baza de date a site-ului. Trimiterea către Meta, TikTok, GA4 sau sGTM are loc doar dacă administratorul activează integrarea respectivă.
 
@@ -36,7 +36,7 @@ ADC Cookies & Commerce Hub este un plugin WordPress care gestionează cookies, c
 1. Descărcați arhiva și încărcați directorul `adc-marketing` în `/wp-content/plugins/`, sau instalați-o din "Pluginuri > Adaugă".
 2. Activați plugin-ul din meniul "Pluginuri".
 3. Asigurați-vă că WooCommerce 9.5 sau mai nou este instalat și activat.
-4. Accesați "ADC Cookies & Commerce Hub" din meniul de administrare pentru a personaliza mesajul și a exporta datele.
+4. Accesați "Adcelerum Commerce Hub" din meniul de administrare pentru a personaliza mesajul și a exporta datele.
 
 == Frequently Asked Questions ==
 
@@ -50,11 +50,11 @@ Nu. Consimțământul de marketing trebuie să fie voluntar, așa că plasarea c
 
 = Cum schimb mesajul de consimțământ? =
 
-Accesați "ADC Cookies & Commerce Hub" > "Mesaje marketing & Export", editați textul în editor și apăsați "Salvează setările". Shortcode-ul [privacy-policy-link] se înlocuiește automat cu linkul către pagina setată ca Politică de Confidențialitate.
+Accesați "Adcelerum Commerce Hub" > "Mesaje marketing & Export", editați textul în editor și apăsați "Salvează setările". Shortcode-ul [privacy-policy-link] se înlocuiește automat cu linkul către pagina setată ca Politică de Confidențialitate.
 
 = Cum exportez lista clienților? =
 
-Accesați "ADC Cookies & Commerce Hub" > "Mesaje marketing & Export". Opțional, completați "Data început" și "Data sfârșit", apoi apăsați "Exportă utilizatori care au consimțit" sau "Exportă utilizatori care NU au consimțit". Fișierul CSV conține e-mailul, telefonul, numele și prenumele, iar numele fișierului conține data exportului.
+Accesați "Adcelerum Commerce Hub" > "Mesaje marketing & Export". Opțional, completați "Data început" și "Data sfârșit", apoi apăsați "Exportă utilizatori care au consimțit" sau "Exportă utilizatori care NU au consimțit". Fișierul CSV conține e-mailul, telefonul, numele și prenumele, iar numele fișierului conține data exportului.
 
 = Pot retrage consimțământul? =
 
@@ -66,13 +66,16 @@ Folosiți "Unelte > Exportă date personale" sau "Unelte > Șterge date personal
 
 = Ce înseamnă "HPOS"? =
 
-High-Performance Order Storage, sistemul de stocare a comenzilor din WooCommerce. ADC Cookies & Commerce Hub funcționează cu ambele variante: cu stocarea clasică și cu HPOS.
+High-Performance Order Storage, sistemul de stocare a comenzilor din WooCommerce. Adcelerum Commerce Hub funcționează cu ambele variante: cu stocarea clasică și cu HPOS.
 
 = Cum actualizez plugin-ul? =
 
 Din ecranul "Pluginuri" din WordPress, după ce plugin-ul este activ (verificarea rulează și la cron și din WP-CLI; vizitatorii nu declanșează nicio cerere). Actualizările provin exclusiv din GitHub Releases (repository-ul `dany547/adc-cookies-commerce-hub-wordpress`). La verificare și descărcare, GitHub vede IP-ul serverului și un User-Agent static al plugin-ului; nu se trimite altfel de telemetrie, iar cererile către WordPress.org pentru acest plugin nu sunt folosite.
 
 == Changelog ==
+
+= 2.7.5 =
+* Rebrand afișat: plugin-ul se numește acum "Adcelerum Commerce Hub". Numele din antet, meniul de administrare, titlurile paginilor, etichetele din uneltele de confidențialitate și textele afișate s-au schimbat; slug-ul, text domain-ul, prefixele de cod, opțiunile, tabelele și endpointurile rămân identice, deci datele și setările existente nu sunt afectate.
 
 = 2.7.1 =
 * Butonul flotant „Cookie-uri” a fost eliminat. Redeschiderea preferințelor se face din shortcode-ul [adc_cookie_preferences] (alias: [adc_consent_settings]), plasat într-o zonă vizibilă a site-ului.

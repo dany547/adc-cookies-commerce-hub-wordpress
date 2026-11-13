@@ -87,7 +87,7 @@ class ADC_Consent_Admin
     }
 
     /**
-     * Menu registration. Since 2.0 the "ADC Marketing" menu is registered by
+     * Menu registration. Since 2.0 the "Adcelerum Commerce Hub" menu is registered by
      * ADC_Admin_Shell, so this hook intentionally adds nothing.
      */
     public function add_admin_menu(): void
@@ -331,7 +331,7 @@ class ADC_Consent_Admin
     }
 
     /**
-     * Enqueue admin assets on the ADC Marketing page only.
+     * Enqueue admin assets on the Adcelerum Commerce Hub page only.
      *
      * @param string $hook Current admin page hook
      */

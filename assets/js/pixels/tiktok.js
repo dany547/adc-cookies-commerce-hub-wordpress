@@ -1,5 +1,5 @@
 /**
- * ADC Marketing — TikTok Pixel loader, direct mode (docs/ARCHITECTURE.md §2.3).
+ * Adcelerum Commerce Hub — TikTok Pixel loader, direct mode (docs/ARCHITECTURE.md §2.3).
  *
  * Contract (docs/research/PLATFORMS.md §4.5–§4.6; §9 D12, D15):
  * - mode 'direct': the pixel is loaded ONLY inside

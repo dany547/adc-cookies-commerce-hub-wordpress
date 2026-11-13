@@ -1,4 +1,4 @@
-/* ADC Marketing 2.0 — admin shell enhancements (vanilla JS, no jQuery, defer).
+/* Adcelerum Commerce Hub — admin shell enhancements (vanilla JS, no jQuery, defer).
  *
  * Behaviours:
  * 1. Tab nav is plain links (no JS needed).

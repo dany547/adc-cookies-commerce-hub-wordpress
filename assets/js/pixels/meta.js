@@ -1,5 +1,5 @@
 /**
- * ADC Marketing — Meta Pixel loader, direct mode (docs/ARCHITECTURE.md §2.3).
+ * Adcelerum Commerce Hub — Meta Pixel loader, direct mode (docs/ARCHITECTURE.md §2.3).
  *
  * Contract (docs/research/PLATFORMS.md §2.9–§2.10; §9 D12, D15):
  * - mode 'direct': the pixel is loaded ONLY inside

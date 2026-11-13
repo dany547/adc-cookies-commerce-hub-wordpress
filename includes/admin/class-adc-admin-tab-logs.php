@@ -57,7 +57,7 @@ final class ADC_Admin_Tab_Logs implements ADC_Admin_Tab_Interface, ADC_Module_In
     }
 
     /**
-     * Enqueue the tab assets on the ADC Marketing admin page only.
+     * Enqueue the tab assets on the Adcelerum Commerce Hub admin page only.
      *
      * @param string $hook_suffix Current admin page hook.
      */
@@ -795,7 +795,7 @@ final class ADC_Admin_Tab_Logs implements ADC_Admin_Tab_Interface, ADC_Module_In
     public static function site_health_test(array $tests): array
     {
         $tests['direct']['adc_marketing_tracking'] = array(
-            'label' => __('ADC eCOMM Hub: pipeline de urmărire', 'adc-marketing'),
+            'label' => __('Adcelerum Commerce Hub: pipeline de urmărire', 'adc-marketing'),
             'test'  => array(self::class, 'run_site_health_check'),
         );
 
@@ -810,10 +810,10 @@ final class ADC_Admin_Tab_Logs implements ADC_Admin_Tab_Interface, ADC_Module_In
     public static function run_site_health_check(): array
     {
         $result = array(
-            'label'       => __('ADC eCOMM Hub: pipeline-ul de trimitere este operațional', 'adc-marketing'),
+            'label'       => __('Adcelerum Commerce Hub: pipeline-ul de trimitere este operațional', 'adc-marketing'),
             'status'      => 'good',
             'badge'       => array(
-                'label' => __('ADC eCOMM Hub', 'adc-marketing'),
+                'label' => __('Adcelerum Commerce Hub', 'adc-marketing'),
                 'color' => 'green',
             ),
             'test'        => 'adc_marketing_tracking',

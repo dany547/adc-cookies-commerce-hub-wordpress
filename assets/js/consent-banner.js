@@ -1,5 +1,5 @@
 /**
- * ADC Marketing cookie banner and preferences modal.
+ * Adcelerum Commerce Hub cookie banner and preferences modal.
  *
  * UI layer over window.adcConsent (consent-manager.js). Vanilla JS, no jQuery.
  * Escape closes the preferences modal and never accepts. The modal, and the

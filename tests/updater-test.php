@@ -144,7 +144,7 @@ function esc_html(string $text): string
 
 function get_file_data(string $file, array $headers): array
 {
-    return array('Name' => 'ADC Cookies & Commerce Hub', 'Description' => 'Hub marketing.');
+    return array('Name' => 'Adcelerum Commerce Hub', 'Description' => 'Hub marketing.');
 }
 
 function get_temp_dir(): string
@@ -339,8 +339,8 @@ function fixture_zip(string $version): string
     if (!isset($memo[$version])) {
         $memo[$version] = make_zip_bytes(array(
             'adc-marketing/'                          => '',
-            'adc-marketing/adc-marketing.php'         => "<?php\n// ADC Marketing {$version} fixture entry (synthetic).\n",
-            'adc-marketing/readme.txt'                => "ADC Cookies & Commerce Hub {$version}\n",
+            'adc-marketing/adc-marketing.php'         => "<?php\n// Adcelerum Commerce Hub {$version} fixture entry (synthetic).\n",
+            'adc-marketing/readme.txt'                => "Adcelerum Commerce Hub {$version}\n",
             'adc-marketing/includes/class-fixture.php' => "<?php // fixture\n",
         ));
     }
@@ -420,7 +420,7 @@ function update_for(array $plugin_data = array()): mixed
 {
     return ADC_Github_Updater::update_response(
         false,
-        array_merge(array('Version' => ADC_MARKETING_VERSION, 'Name' => 'ADC Cookies & Commerce Hub'), $plugin_data),
+        array_merge(array('Version' => ADC_MARKETING_VERSION, 'Name' => 'Adcelerum Commerce Hub'), $plugin_data),
         'adc-marketing/adc-marketing.php',
         array('ro_RO')
     );
@@ -714,7 +714,7 @@ $GLOBALS['ADC_TEST']['transients']['adc_updater_cache']['good']['release']['body
 $info = ADC_Github_Updater::plugin_information(false, 'plugin_information', (object) array('slug' => 'adc-marketing'));
 check($info instanceof stdClass, 'plugins_api: object for our slug');
 check('adc-marketing' === $info->slug, 'plugins_api: slug');
-check('ADC Cookies & Commerce Hub' === $info->name, 'plugins_api: rebranded header name passthrough');
+check('Adcelerum Commerce Hub' === $info->name, 'plugins_api: rebranded header name passthrough');
 check(zip_url_for('2.2.0') === $info->download_link, 'plugins_api: exact download link');
 check(!str_contains((string) $info->sections['changelog'], '<script>alert'), 'plugins_api: changelog HTML escaped');
 check(str_contains((string) $info->sections['changelog'], '&lt;script&gt;'), 'plugins_api: changelog escaped form present');

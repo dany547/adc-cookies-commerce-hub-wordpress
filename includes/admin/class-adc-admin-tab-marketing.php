@@ -1,6 +1,6 @@
 <?php
 /**
- * "Marketing (checkout)" tab of the ADC Marketing admin shell.
+ * "Marketing (checkout)" tab of the Adcelerum Commerce Hub admin shell.
  *
  * @package ADC_Marketing
  */

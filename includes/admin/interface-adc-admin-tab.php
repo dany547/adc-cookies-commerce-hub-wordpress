@@ -12,7 +12,7 @@ if (!defined('ABSPATH')) {
 }
 
 /**
- * One tab of the ADC Marketing admin shell.
+ * One tab of the Adcelerum Commerce Hub admin shell.
  */
 interface ADC_Admin_Tab_Interface
 {

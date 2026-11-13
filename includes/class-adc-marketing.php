@@ -12,7 +12,7 @@ if (!defined('ABSPATH')) {
 }
 
 /**
- * Main ADC Marketing class: legacy boot (1.0 behaviour, unchanged) +
+ * Main Adcelerum Commerce Hub class: legacy boot (1.0 behaviour, unchanged) +
  * 2.0 module registry (docs/ARCHITECTURE.md §1.1).
  */
 final class ADC_Marketing

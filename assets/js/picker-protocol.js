@@ -1,5 +1,5 @@
 /**
- * ADC Marketing — visual picker message protocol (v1).
+ * Adcelerum Commerce Hub — visual picker message protocol (v1).
  *
  * Pure functions only: no DOM access, no message sending, no storage.
  * Sending and origin/source checks are done by the frame (picker-frame.js)

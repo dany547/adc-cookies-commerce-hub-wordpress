@@ -1,6 +1,6 @@
 <?php
 /**
- * The one ADC eCOMM Hub admin page + tab router.
+ * The one Adcelerum Commerce Hub admin page + tab router.
  *
  * Menu slug stays `adc-marketing` (admin.php?page=adc-marketing, screen id
  * toplevel_page_adc-marketing). Tabs are collected from the `adc_admin_tabs`
@@ -214,7 +214,7 @@ final class ADC_Admin_Shell implements ADC_Module_Interface
      */
     public static function plugin_title(): string
     {
-        return __('ADC eCOMM Hub', 'adc-marketing');
+        return __('Adcelerum Commerce Hub', 'adc-marketing');
     }
 
     /**

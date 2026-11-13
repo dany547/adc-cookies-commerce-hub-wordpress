@@ -57,7 +57,7 @@ if (!defined('ABSPATH')) {
 }
 
 /**
- * GitHub release updater for ADC Marketing ("ADC Cookies & Commerce Hub").
+ * GitHub release updater for Adcelerum Commerce Hub ("Adcelerum Commerce Hub").
  */
 final class ADC_Github_Updater implements ADC_Module_Interface
 {
@@ -1128,6 +1128,6 @@ final class ADC_Github_Updater implements ADC_Module_Interface
      */
     private static function download_error(string $code, string $message): object
     {
-        return new WP_Error($code, __('ADC Marketing: ', 'adc-marketing') . $message);
+        return new WP_Error($code, __('Adcelerum Commerce Hub: ', 'adc-marketing') . $message);
     }
 }

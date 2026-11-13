@@ -20,7 +20,7 @@ if (!defined('ABSPATH')) {
 }
 
 /**
- * Autoloader for the ADC Marketing plugin.
+ * Autoloader for the Adcelerum Commerce Hub plugin.
  */
 final class ADC_Autoloader
 {

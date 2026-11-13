@@ -1,4 +1,4 @@
-/* ADC Marketing — visual selector admin panel. */
+/* Adcelerum Commerce Hub — visual selector admin panel. */
 (function (root) {
     'use strict';
 

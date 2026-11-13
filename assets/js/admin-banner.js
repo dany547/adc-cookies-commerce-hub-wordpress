@@ -1,4 +1,4 @@
-/* ADC Marketing — live preview for the "Aspect și poziție" section.
+/* Adcelerum Commerce Hub — live preview for the "Aspect și poziție" section.
  * Vanilla JS; jQuery is used only as thin glue for wp-color-picker. */
 
 /* Collapsible sections (Conținut · Aspect · Categorii).

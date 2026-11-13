@@ -1,6 +1,6 @@
 <?php
 /**
- * "Analytics (setări)" tab of the ADC Marketing admin shell.
+ * "Analytics (setări)" tab of the Adcelerum Commerce Hub admin shell.
  *
  * Operational settings only — collection gates, paid statuses, retention,
  * privacy threshold and the inert legal draft. The statistics (KPI figures,

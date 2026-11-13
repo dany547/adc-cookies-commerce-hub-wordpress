@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Deterministic release builder for ADC Cookies & Commerce Hub.
+"""Deterministic release builder for Adcelerum Commerce Hub.
 
 Produces, inside a NEW output directory (nothing is ever overwritten):
 

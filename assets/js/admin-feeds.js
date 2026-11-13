@@ -1,5 +1,5 @@
 /**
- * ADC Marketing — Catalog ▸ Feeduri: lista de feeduri și wizardul „Feed nou”.
+ * Adcelerum Commerce Hub — Catalog ▸ Feeduri: lista de feeduri și wizardul „Feed nou”.
  *
  * Vanilla JS, fără jQuery. Fiecare cerere merge la adc/v1/feeds cu nonce-ul
  * wp_rest în X-WP-Nonce. Textul venit de la server se scrie doar cu textContent.

@@ -42,7 +42,7 @@ final class ADC_Product_Stats implements ADC_Module_Interface
     {
         if (!function_exists('wp_add_privacy_policy_content')) { return; }
         wp_add_privacy_policy_content(
-            __('Statistici per produs (ADC Marketing)', 'adc-marketing'),
+            __('Statistici per produs (Adcelerum Commerce Hub)', 'adc-marketing'),
             '<p>' . esc_html(self::privacy_policy_text()) . '</p>'
         );
     }
@@ -52,7 +52,7 @@ final class ADC_Product_Stats implements ADC_Module_Interface
     {
         $retention = max(30, min(730, (int) ADC_Settings::get('product_stats', 'retention_days', 180)));
         return sprintf(
-            __('Dacă ați activat statisticile per produs, ADC Marketing numără zilnic vizualizările produselor, adăugările în coș, începuturile finalizării comenzii și achizițiile. Aceste agregate pot fi folosite în viitor pentru dezvoltări Smart Feed și clasamente de produse planificate sau opționale; acestea nu sunt prezentate aici ca funcții curente. Colectarea are loc numai după consimțământul vizitatorului pentru categoria „statistics”; achizițiile sunt numărate numai dacă acel consimțământ a fost salvat la finalizarea comenzii. Tabelul de statistici păstrează ziua, produsul și numărătorile, nu adrese IP sau identificatori de vizitator. Tokenul tehnic se rotește zilnic și este acceptat și în ziua următoare, dar nu dovedește că a avut loc o interacțiune; nu se folosește un ID de vizitator. Începutul finalizării este numărat cel mult o dată în sesiunea WooCommerce existentă. Agregatele se păstrează %d zile, apoi sunt șterse automat. Acest text este un șablon informativ: operatorul trebuie să îl verifice și să îl valideze cu DPO/consilierul juridic pentru magazinul său înainte de publicare; nu reprezintă o afirmație de conformitate.', 'adc-marketing'),
+            __('Dacă ați activat statisticile per produs, Adcelerum Commerce Hub numără zilnic vizualizările produselor, adăugările în coș, începuturile finalizării comenzii și achizițiile. Aceste agregate pot fi folosite în viitor pentru dezvoltări Smart Feed și clasamente de produse planificate sau opționale; acestea nu sunt prezentate aici ca funcții curente. Colectarea are loc numai după consimțământul vizitatorului pentru categoria „statistics”; achizițiile sunt numărate numai dacă acel consimțământ a fost salvat la finalizarea comenzii. Tabelul de statistici păstrează ziua, produsul și numărătorile, nu adrese IP sau identificatori de vizitator. Tokenul tehnic se rotește zilnic și este acceptat și în ziua următoare, dar nu dovedește că a avut loc o interacțiune; nu se folosește un ID de vizitator. Începutul finalizării este numărat cel mult o dată în sesiunea WooCommerce existentă. Agregatele se păstrează %d zile, apoi sunt șterse automat. Acest text este un șablon informativ: operatorul trebuie să îl verifice și să îl valideze cu DPO/consilierul juridic pentru magazinul său înainte de publicare; nu reprezintă o afirmație de conformitate.', 'adc-marketing'),
             $retention
         );
     }

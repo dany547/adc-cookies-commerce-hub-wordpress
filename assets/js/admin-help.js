@@ -1,5 +1,5 @@
 /**
- * ADC Marketing admin help — vanilla JS, no jQuery.
+ * Adcelerum Commerce Hub admin help — vanilla JS, no jQuery.
  *
  * Powers the "info icon + modal" component built by ADC_Admin_Help::icon():
  * clicking an .adc-help-btn moves that option's <template> content into the

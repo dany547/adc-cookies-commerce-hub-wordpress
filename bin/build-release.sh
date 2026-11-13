@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# ADC Cookies & Commerce Hub — release builder (thin wrapper).
+# Adcelerum Commerce Hub — release builder (thin wrapper).
 #
 # Runs bin/version.sh check first, then the deterministic Python builder
 # (bin/lib/build_release.py). Outputs into a fresh directory and REFUSES to

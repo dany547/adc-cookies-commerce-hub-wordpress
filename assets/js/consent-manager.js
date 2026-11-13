@@ -1,5 +1,5 @@
 /**
- * ADC Marketing consent manager: exposes window.adcConsent (docs/ARCHITECTURE.md §2.3).
+ * Adcelerum Commerce Hub consent manager: exposes window.adcConsent (docs/ARCHITECTURE.md §2.3).
  *
  * Loaded in <head> with defer, before any tag that depends on consent. It has no
  * DOM dependency. The decision lives in the first-party cookie adc_consent

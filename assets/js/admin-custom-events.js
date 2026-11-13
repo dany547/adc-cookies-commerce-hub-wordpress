@@ -1,4 +1,4 @@
-/* ADC Marketing — custom-event editor interactions. */
+/* Adcelerum Commerce Hub — custom-event editor interactions. */
 (function (root, factory) {
     'use strict';
 

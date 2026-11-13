@@ -1,6 +1,6 @@
 <?xml version="1.0"?>
-<ruleset name="ADC Marketing">
-    <description>Coding standard: PSR-12 + WordPress Coding Standards (security / i18n / DB sniffs) for the ADC Marketing plugin.</description>
+<ruleset name="Adcelerum Commerce Hub">
+    <description>Coding standard: PSR-12 + WordPress Coding Standards (security / i18n / DB sniffs) for the Adcelerum Commerce Hub plugin.</description>
 
     <file>adc-marketing.php</file>
     <file>uninstall.php</file>

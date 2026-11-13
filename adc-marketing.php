@@ -1,6 +1,6 @@
 <?php
 /**
- * Plugin Name: ADC eCOMM Hub
+ * Plugin Name: Adcelerum Commerce Hub
  * Plugin URI: https://github.com/dany547/adc-cookies-commerce-hub-wordpress
  * Description: Gestionează cookies, consimțământul vizitatorilor și preferințele de marketing. Centralizează integrările de tracking și rapoartele comerciale WooCommerce, cu controale distincte pentru colectarea datelor.
  * Version: 2.7.5
@@ -53,7 +53,7 @@ function adc_marketing_woocommerce_missing_notice(): void
     ?>
     <div class="error">
         <p>
-            <strong><?php esc_html_e('ADC Cookies & Commerce Hub', 'adc-marketing'); ?></strong> 
+            <strong><?php esc_html_e('Adcelerum Commerce Hub', 'adc-marketing'); ?></strong> 
             <?php esc_html_e('necesită WooCommerce pentru a funcționa. Vă rugăm să activați WooCommerce.', 'adc-marketing'); ?>
         </p>
     </div>

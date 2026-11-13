@@ -1,5 +1,5 @@
 /**
- * ADC Marketing — GA4 gtag loader, direct mode (docs/ARCHITECTURE.md §2.3).
+ * Adcelerum Commerce Hub — GA4 gtag loader, direct mode (docs/ARCHITECTURE.md §2.3).
  *
  * Contract (docs/research/PLATFORMS.md §3; §9 D6, D20, U9):
  * - mode 'direct': gtag.js is loaded ONLY inside

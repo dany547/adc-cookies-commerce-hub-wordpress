@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# ADC Cookies & Commerce Hub — SemVer single-source tooling.
+# Adcelerum Commerce Hub — SemVer single-source tooling.
 #
 # The authoritative version is the `Version:` header of adc-marketing.php.
 # This script syncs and verifies the derived locations:

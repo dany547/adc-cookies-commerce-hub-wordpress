@@ -1,4 +1,4 @@
-/* ADC Marketing — visual selector panel (admin). Scope: .adc-pk-* only.
+/* Adcelerum Commerce Hub — visual selector panel (admin). Scope: .adc-pk-* only.
  * Tokens (--adc-*) come from admin-shell.css, which mirrors them on :root,
  * so they resolve inside the <dialog> that admin-picker.js appends to <body>.
  * Layout is mobile-first; from 961px the side panel sits beside the preview. */

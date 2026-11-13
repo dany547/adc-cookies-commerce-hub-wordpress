@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# ADC Marketing smoke harness (docs/ARCHITECTURE.md §5).
+# Adcelerum Commerce Hub smoke harness (docs/ARCHITECTURE.md §5).
 #
 # Usage:
 #   bin/smoke.sh              Offline runtime tests, php -l over all *.php,

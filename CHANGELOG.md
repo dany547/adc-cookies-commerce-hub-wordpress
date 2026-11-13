@@ -21,6 +21,9 @@ neatinse până la publicare.
 ### Adăugat
 - Feed: bara de progres arată câte produse au fost procesate din total, cu procent, la generarea feedului. Totalul se salvează o dată la începutul rulării (`products_total`, versiunea schemei 3); rulările vechi, fără total, păstrează bara nedeterminată.
 
+### Modificat
+- Rebrand afișat: numele plugin-ului devine **Adcelerum Commerce Hub** în antet, în meniul de administrare, în titlurile paginilor, în etichetele din uneltele de confidențialitate și în textele afișate. Slug-ul `adc-marketing`, text domain-ul, prefixele de cod (`ADC_*`, `adc_*`), opțiunile, tabelele, cookie-ul și endpointurile rămân neschimbate, deci nicio instalare existentă nu are nevoie de migrare.
+
 ### Reparat
 - Tracking: adresa paginii trimisă de browser este acceptată doar dacă are exact aceeași origine (schemă, host, port) ca site-ul, fără credențiale în URL; parametrii și fragmentul sunt eliminate.
 - Tracking: cantitatea unui produs într-un eveniment primit din browser este plafonată între 1 și 10000.

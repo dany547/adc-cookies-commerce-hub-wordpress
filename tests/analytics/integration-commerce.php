@@ -16,7 +16,7 @@
 declare(strict_types=1);
 
 if (!defined('ABSPATH') || !class_exists('ADC_Analytics_Store') || !class_exists('WC_Order')) {
-    throw new RuntimeException('Load WordPress, WooCommerce and the ADC Marketing plugin first.');
+    throw new RuntimeException('Load WordPress, WooCommerce and the Adcelerum Commerce Hub plugin first.');
 }
 
 $failures = array();

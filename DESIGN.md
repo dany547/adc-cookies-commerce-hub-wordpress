@@ -1,6 +1,6 @@
 ---
 version: alpha
-name: ADC Cookies & Commerce Hub — wp-admin
+name: Adcelerum Commerce Hub — wp-admin
 description: Branded WordPress admin console — light native canvas, navy instrument boxes, one deepened brand blue
 colors:
   canvas: "#f0f0f1"
@@ -112,7 +112,7 @@ components:
     padding: "16px"
 ---
 
-# Design System: ADC Cookies & Commerce Hub — wp-admin
+# Design System: Adcelerum Commerce Hub — wp-admin
 
 ## 1. Overview
 

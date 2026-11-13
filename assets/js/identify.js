@@ -1,4 +1,4 @@
-/* ADC Marketing 2.0 — advanced matching identify (vanilla JS, no jQuery, defer).
+/* Adcelerum Commerce Hub — advanced matching identify (vanilla JS, no jQuery, defer).
  *
  * Contract (docs/ARCHITECTURE.md §2.3, §3.3, §2.4; D21):
  * - implements window.adcTrack.identify(fields, source) → Promise<{user_data, external_id}>;

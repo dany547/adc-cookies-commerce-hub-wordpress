@@ -503,7 +503,7 @@ final class ADC_Consent_Banner implements ADC_Module_Interface
             array(
                 'name'     => 'adc_consent',
                 'category' => 'necessary',
-                'provider' => 'ADC Cookies & Commerce Hub',
+                'provider' => 'Adcelerum Commerce Hub',
                 'purpose'  => __('Reține alegerile dumneavoastră privind cookie-urile.', 'adc-marketing'),
                 'duration' => __('180 de zile', 'adc-marketing'),
                 'wildcard' => false,

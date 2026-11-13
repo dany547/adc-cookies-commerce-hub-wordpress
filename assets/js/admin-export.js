@@ -1,5 +1,5 @@
 /**
- * ADC Marketing export links: add the optional date range to the export URLs
+ * Adcelerum Commerce Hub export links: add the optional date range to the export URLs
  * and confirm before a range-limited export.
  *
  * Vanilla JS, loaded with defer. The export links are plain admin-post.php

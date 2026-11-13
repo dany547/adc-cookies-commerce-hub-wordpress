@@ -1,4 +1,4 @@
-/* ADC Marketing 2.0 — Logs & Debug tab (vanilla JS, no jQuery, defer).
+/* Adcelerum Commerce Hub — Logs & Debug tab (vanilla JS, no jQuery, defer).
  *
  * Behaviours (endpoints registered server-side by ADC_Admin_Tab_Logs):
  * 1. Retry one outbox row            -> wp_ajax adc_outbox_retry

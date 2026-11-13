@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 if (!defined('ABSPATH') || !class_exists('ADC_Analytics_Schema') || !class_exists('ADC_Analytics_Store')) {
-    throw new RuntimeException('Load WordPress and the ADC Marketing plugin first.');
+    throw new RuntimeException('Load WordPress and the Adcelerum Commerce Hub plugin first.');
 }
 ADC_Analytics_Schema::install();
 global $wpdb;

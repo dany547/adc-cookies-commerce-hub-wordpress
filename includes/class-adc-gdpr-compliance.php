@@ -120,7 +120,7 @@ class ADC_GDPR_Compliance
     public function register_exporter(array $exporters): array
     {
         $exporters[self::PRIVACY_GROUP] = [
-            'exporter_friendly_name' => __('ADC Marketing - consimțământ marketing', 'adc-marketing'),
+            'exporter_friendly_name' => __('Adcelerum Commerce Hub - consimțământ marketing', 'adc-marketing'),
             'callback' => [$this, 'export_personal_data'],
         ];
 
@@ -136,12 +136,12 @@ class ADC_GDPR_Compliance
     public function register_eraser(array $erasers): array
     {
         $erasers[self::PRIVACY_GROUP] = [
-            'eraser_friendly_name' => __('ADC Marketing - consimțământ marketing', 'adc-marketing'),
+            'eraser_friendly_name' => __('Adcelerum Commerce Hub - consimțământ marketing', 'adc-marketing'),
             'callback' => [$this, 'erase_personal_data'],
         ];
 
         $erasers[self::LEGACY_IP_GROUP] = [
-            'eraser_friendly_name' => __('ADC Marketing - adrese IP vechi din comenzi', 'adc-marketing'),
+            'eraser_friendly_name' => __('Adcelerum Commerce Hub - adrese IP vechi din comenzi', 'adc-marketing'),
             'callback' => [$this, 'erase_legacy_ip'],
         ];
 

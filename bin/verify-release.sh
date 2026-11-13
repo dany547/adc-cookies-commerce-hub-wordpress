@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# ADC Cookies & Commerce Hub — release artifact verifier.
+# Adcelerum Commerce Hub — release artifact verifier.
 #
 # Validates a built release zip WITHOUT modifying it:
 #   * opens and CRC-checks every entry (zipfile.testzip)

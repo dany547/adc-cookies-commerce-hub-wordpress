@@ -1,5 +1,5 @@
 /**
- * ADC Marketing — Analytics operațional (admin enhancer, no tracking).
+ * Adcelerum Commerce Hub — Analytics operațional (admin enhancer, no tracking).
  *
  * Scope: the filter controls of templates/admin/analytics-dashboard.php, which
  * are rendered by the Dashboard tab (ADC_Admin_Tab_Dashboard); the settings form
