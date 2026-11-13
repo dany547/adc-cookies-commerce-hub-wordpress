@@ -154,6 +154,10 @@ KEY created_at (created_at)",
         if (!class_exists('ADC_Feed_Store') || !ADC_Feed_Store::delete_all_snapshot_files()) {
             return false;
         }
+        // Cancel queued jobs and recurrences before the tables they write to are dropped.
+        if (class_exists('ADC_Feed_Scheduler')) {
+            ADC_Feed_Scheduler::cancel_all();
+        }
         foreach (self::TABLES as $key) {
             if (false === $wpdb->query('DROP TABLE IF EXISTS ' . self::table($key))) {
                 return false;

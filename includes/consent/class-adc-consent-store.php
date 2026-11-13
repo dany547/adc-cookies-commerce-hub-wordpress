@@ -94,9 +94,10 @@ final class ADC_Consent_Store
      *
      * @param int $user_id WordPress user id.
      * @param int $limit   Max rows (newest first).
+     * @param int $offset  0-based row offset for pagination (newest first).
      * @return array<int, array> Raw rows.
      */
-    public static function for_user(int $user_id, int $limit = 100): array
+    public static function for_user(int $user_id, int $limit = 100, int $offset = 0): array
     {
         global $wpdb;
 
@@ -106,11 +107,13 @@ final class ADC_Consent_Store
 
         $table  = self::table();
         $limit  = max(1, min(1000, $limit));
+        $offset = max(0, $offset);
         $result = $wpdb->get_results(
             $wpdb->prepare(
-                "SELECT * FROM {$table} WHERE user_id = %d ORDER BY id DESC LIMIT %d", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+                "SELECT * FROM {$table} WHERE user_id = %d ORDER BY id DESC LIMIT %d OFFSET %d", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
                 $user_id,
-                $limit
+                $limit,
+                $offset
             ),
             ARRAY_A
         );

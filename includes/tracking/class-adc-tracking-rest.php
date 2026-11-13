@@ -429,7 +429,8 @@ final class ADC_Tracking_Rest implements ADC_Module_Interface
                 continue;
             }
 
-            $qty     = max(1, (int) ($raw['qty'] ?? 1));
+            // Bound client-controlled quantities to prevent inflated event values.
+            $qty     = min(10000, max(1, (int) ($raw['qty'] ?? 1)));
             $price   = 'incl_tax' === $value_mode
                 ? (float) wc_get_price_including_tax($product)
                 : (float) wc_get_price_excluding_tax($product);
@@ -629,8 +630,27 @@ final class ADC_Tracking_Rest implements ADC_Module_Interface
         }
 
         $validated = wp_http_validate_url($raw);
+        if (false === $validated) {
+            return '';
+        }
 
-        return (false !== $validated && str_starts_with($validated, home_url())) ? esc_url_raw($validated) : '';
+        $source = wp_parse_url($validated);
+        $home   = wp_parse_url(home_url('/'));
+        if (!is_array($source) || !is_array($home)) {
+            return '';
+        }
+
+        // Compare the complete origin and reject credentials; discard query/fragment because attribution needs only the page URL, not client-supplied tracking data.
+        if (isset($source['user']) || isset($source['pass'])
+            || strtolower((string) ($source['scheme'] ?? '')) !== strtolower((string) ($home['scheme'] ?? ''))
+            || strtolower((string) ($source['host'] ?? '')) !== strtolower((string) ($home['host'] ?? ''))
+            || (int) ($source['port'] ?? 0) !== (int) ($home['port'] ?? 0)
+        ) {
+            return '';
+        }
+
+        $path = (string) ($source['path'] ?? '/');
+        return esc_url_raw((string) ($home['scheme'] ?? '') . '://' . (string) ($home['host'] ?? '') . (isset($home['port']) ? ':' . (int) $home['port'] : '') . $path);
     }
 
     /**

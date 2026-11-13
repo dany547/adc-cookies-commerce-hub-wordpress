@@ -44,12 +44,12 @@ function do_shortcode(string $value): string { return $value; }
 function get_privacy_policy_url(): string { return ''; }
 function wp_json_encode(mixed $value, int $flags = 0): string|false { return json_encode($value, $flags); }
 
-// Deterministic seal/open: update() recognises the enc1: prefix and never
-// re-seals stored secrets.
+// Deterministic seal/open stub covering both persisted encryption versions.
 final class ADC_Secrets
 {
-    public static function seal(string $value): string { return '' === $value ? '' : 'enc1:' . $value; }
-    public static function open(string $value): string { return str_starts_with($value, 'enc1:') ? substr($value, 5) : $value; }
+    public static function seal(string $value): string { return '' === $value ? '' : 'enc2:s' . $value; }
+    public static function is_sealed(string $value): bool { return str_starts_with($value, 'enc1:') || str_starts_with($value, 'enc2:'); }
+    public static function open(string $value): string { return str_starts_with($value, 'enc1:') ? substr($value, 5) : (str_starts_with($value, 'enc2:s') ? substr($value, 6) : $value); }
 }
 
 // --- Real classes under test ----------------------------------------------
@@ -237,7 +237,7 @@ foreach (scenarios() as $group => $case) {
         $want = $case['expect_seed'][$key] ?? $want;
         $got  = $seeded[$key] ?? null;
         // Secret keys are stored sealed; compare unsealed.
-        if (is_string($got) && str_starts_with($got, 'enc1:')) {
+        if (is_string($got) && ADC_Secrets::is_sealed($got)) {
             $got = ADC_Secrets::open($got);
         }
         check($want === $got, "$group: seed applied for '$key'");
@@ -246,6 +246,13 @@ foreach (scenarios() as $group => $case) {
     // 1. Empty input (maximum partial write): nothing may move.
     $after_empty = ADC_Settings::update($group, array());
     check($seeded === $after_empty, "$group: update(group, []) keeps every stored key");
+    foreach ($case['seed'] as $key => $_value) {
+        if (in_array($key, array('api_secret', 'access_token'), true)) {
+            check(str_starts_with((string) ($after_empty[$key] ?? ''), 'enc2:'), "$group: absent secret remains sealed without resealing");
+            $after_blank_secret = ADC_Settings::update($group, array($key => ''));
+            check($seeded[$key] === ($after_blank_secret[$key] ?? null), "$group: empty secret input keeps stored enc2 value");
+        }
+    }
 
     // 2. Single-key write: only that key may change.
     [$single_key, $single_input, $single_expected] = $case['single'];

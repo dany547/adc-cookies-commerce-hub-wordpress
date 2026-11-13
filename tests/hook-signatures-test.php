@@ -371,6 +371,7 @@ $fixtures = array(
     ADC_Analytics_Commerce::JOB_HOOK => array('placed', 0, 0, '2026-01-01', 0),
     ADC_Feed_Scheduler::JOB_HOOK => array(1),
     ADC_Feed_Scheduler::REFRESH_HOOK => array(1),
+    ADC_Feed_Module::STORAGE_PROBE_HOOK => array(),
     'save_post_product' => array(42, new WP_Post(), true),
     'save_post_product_variation' => array(43, new WP_Post(), true),
     'woocommerce_product_set_stock' => array(new WC_Product()),

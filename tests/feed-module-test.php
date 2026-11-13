@@ -5,6 +5,10 @@ define('ABSPATH', __DIR__ . '/');
 interface ADC_Module_Interface { public static function boot(): void; }
 $GLOBALS['feed_module_hooks'] = array();
 $GLOBALS['feed_module_settings'] = null;
+$GLOBALS['feed_module_transients'] = array();
+$GLOBALS['feed_module_scheduled'] = array();
+$GLOBALS['feed_module_scheduled_events'] = array();
+$GLOBALS['feed_module_probe_calls'] = 0;
 function add_action(string $hook, callable|array|string $callback, int $priority = 10, int $accepted_args = 1): void
 {
     $GLOBALS['feed_module_hooks'][] = array($hook, $callback, $priority, $accepted_args);
@@ -14,15 +18,25 @@ function add_filter(string $hook, callable|array|string $callback, int $priority
     $GLOBALS['feed_module_hooks'][] = array($hook, $callback, $priority, $accepted_args);
 }
 function __(string $text, string $domain = ''): string { return $text; }
+function get_transient(string $key): mixed { return $GLOBALS['feed_module_transients'][$key] ?? false; }
+function wp_next_scheduled(string $hook): int|false { return $GLOBALS['feed_module_scheduled'][$hook] ?? false; }
+function wp_schedule_event(int $timestamp, string $recurrence, string $hook): bool
+{
+    $GLOBALS['feed_module_scheduled_events'][] = array($timestamp, $recurrence, $hook);
+    $GLOBALS['feed_module_scheduled'][$hook] = $timestamp;
+    return true;
+}
 final class ADC_Feed_Store
 {
+    public const STORAGE_PROBE_TRANSIENT = 'adc_feed_storage_probe';
     public static function prepare_storage_directory(): string { return sys_get_temp_dir(); }
+    /** Stub: counts calls so the test can prove requirements() never runs the live HTTP probe. */
     public static function storage_autotest(): array
     {
-        $status = $GLOBALS['feed_module_storage_status'] ?? 'storage_guard_executed';
-        $exposed = 'storage_exposed' === $status;
-        return array('status' => $status, 'ok' => true, 'warning' => 'storage_guard_executed' !== $status, 'exposed' => $exposed);
+        $GLOBALS['feed_module_probe_calls']++;
+        return array('status' => 'storage_guard_executed', 'ok' => true, 'warning' => false, 'exposed' => false);
     }
+    public static function refresh_storage_probe(): array { return self::storage_autotest(); }
 }
 final class ADC_Settings
 {
@@ -44,24 +58,49 @@ function check(bool $condition, string $message): void
     }
 }
 
+$probe_key = ADC_Feed_Store::STORAGE_PROBE_TRANSIENT;
+
+// No cached probe: requirements() must report "unverified" and must not run the HTTP probe.
 $requirements = ADC_Feed_Module::requirements();
 check(count($requirements) === 6 && array_column($requirements, 'code') === array('woocommerce_active', 'woocommerce_version', 'xmlreader', 'xmlwriter', 'storage_writable', 'storage_autotest'), 'requirements expose WooCommerce, runtime, writable storage, and informational autotest');
 check(!$requirements[0]['ok'] && !$requirements[1]['ok'], 'WooCommerce active and minimum version are reported separately when absent');
 check($requirements[2]['ok'] === class_exists('XMLReader'), 'XMLReader requirement reports missing extension separately');
 check($requirements[3]['ok'] === class_exists('XMLWriter'), 'XMLWriter requirement reports missing extension separately');
-$GLOBALS['feed_module_storage_status'] = 'storage_exposed';
+check($GLOBALS['feed_module_probe_calls'] === 0, 'requirements() never runs storage_autotest() when the transient is missing');
+check($requirements[5]['status'] === 'storage_probe_unavailable' && $requirements[5]['ok'] && $requirements[5]['warning']
+    && str_contains($requirements[5]['label'], 'neconfirmată'), 'missing transient is reported as unverified, non-blocking');
+
+// Cached exposed result is read as-is.
+$GLOBALS['feed_module_transients'][$probe_key] = array('status' => 'storage_exposed', 'ok' => true, 'warning' => true, 'exposed' => true, 'checked_at' => 1);
 $exposed_requirements = ADC_Feed_Module::requirements();
 check($exposed_requirements[5]['code'] === 'storage_autotest' && $exposed_requirements[5]['ok']
     && $exposed_requirements[5]['warning'] && $exposed_requirements[5]['status'] === 'storage_exposed'
     && str_contains($exposed_requirements[5]['label'], 'Verificare informativă'), 'exposed PHP content is an explicitly informational warning with a stable UI contract');
-$GLOBALS['feed_module_storage_status'] = 'storage_probe_unavailable';
+check($GLOBALS['feed_module_probe_calls'] === 0, 'cached exposed result is used without running the probe');
+
+// Cached guard-executed result is read as-is.
+$GLOBALS['feed_module_transients'][$probe_key] = array('status' => 'storage_guard_executed', 'ok' => true, 'warning' => false, 'exposed' => false, 'checked_at' => 2);
+$guard_requirements = ADC_Feed_Module::requirements();
+check($guard_requirements[5]['status'] === 'storage_guard_executed' && !$guard_requirements[5]['warning']
+    && str_contains($guard_requirements[5]['label'], 'nu a returnat tokenul'), 'cached guard-executed result is used without running the probe');
+check($GLOBALS['feed_module_probe_calls'] === 0, 'requirements() stays free of HTTP and probe writes with a populated transient');
+
+// Cached unavailable result stays non-blocking.
+$GLOBALS['feed_module_transients'][$probe_key] = array('status' => 'storage_probe_unavailable', 'ok' => true, 'warning' => true, 'exposed' => false, 'checked_at' => 3);
 $unavailable_requirements = ADC_Feed_Module::requirements();
 check($unavailable_requirements[5]['ok'] && $unavailable_requirements[5]['warning']
     && $unavailable_requirements[5]['status'] === 'storage_probe_unavailable'
     && str_contains($unavailable_requirements[5]['label'], 'neconfirmată'), 'nonconclusive probe warnings are explicitly unverified and do not block generation');
+
+// A malformed transient falls back to the unverified state.
+$GLOBALS['feed_module_transients'][$probe_key] = 'corrupt';
+check(ADC_Feed_Module::requirements()[5]['status'] === 'storage_probe_unavailable', 'malformed transient falls back to unverified');
+unset($GLOBALS['feed_module_transients'][$probe_key]);
+
 check(!ADC_Feed_Module::woocommerce_active(), 'WooCommerce is absent in isolated test');
 ADC_Feed_Module::boot();
 check($GLOBALS['feed_module_hooks'] === array(), 'boot registers no hooks without WooCommerce');
+check($GLOBALS['feed_module_scheduled_events'] === array(), 'boot schedules no storage probe without WooCommerce');
 eval('class WooCommerce {}');
 check(ADC_Feed_Module::woocommerce_active(), 'WooCommerce class enables the module');
 $GLOBALS['woocommerce'] = (object) array('version' => '9.5.0');
@@ -70,12 +109,22 @@ check($wc_ready[0]['ok'] && $wc_ready[1]['ok'], 'requirements accept active WooC
 $GLOBALS['woocommerce']->version = '9.4.9';
 check(!ADC_Feed_Module::requirements()[1]['ok'], 'requirements reject WooCommerce versions below 9.5');
 ADC_Feed_Module::boot();
-check(count($GLOBALS['feed_module_hooks']) === 13, 'active module registers settings, schema, scheduler, REST and delivery hooks');
+check(count($GLOBALS['feed_module_hooks']) === 14, 'active module registers settings, schema, scheduler, REST, delivery and storage probe hooks');
 check($GLOBALS['feed_module_hooks'][0][0] === 'adc_register_settings', 'settings registration hook');
 check($GLOBALS['feed_module_hooks'][1][0] === 'plugins_loaded', 'schema upgrade hook');
 check((bool) array_filter($GLOBALS['feed_module_hooks'], static fn(array $hook): bool => 'rest_api_init' === $hook[0]), 'feed REST routes hook is registered');
 check((bool) array_filter($GLOBALS['feed_module_hooks'], static fn(array $hook): bool => ADC_Feed_Scheduler::JOB_HOOK === $hook[0]), 'feed generation job hook is registered');
 check((bool) array_filter($GLOBALS['feed_module_hooks'], static fn(array $hook): bool => 'template_redirect' === $hook[0]), 'public feed delivery hook is registered');
+check((bool) array_filter($GLOBALS['feed_module_hooks'], static fn(array $hook): bool => ADC_Feed_Module::STORAGE_PROBE_HOOK === $hook[0]), 'storage probe cron hook is registered');
+
+// Daily probe is scheduled once and stays idempotent across repeated boots.
+check(count($GLOBALS['feed_module_scheduled_events']) === 1
+    && $GLOBALS['feed_module_scheduled_events'][0][1] === 'daily'
+    && $GLOBALS['feed_module_scheduled_events'][0][2] === ADC_Feed_Module::STORAGE_PROBE_HOOK, 'storage probe is scheduled daily on first boot');
+ADC_Feed_Module::boot();
+check(count($GLOBALS['feed_module_scheduled_events']) === 1, 'repeated boot does not reschedule the storage probe');
+check($GLOBALS['feed_module_probe_calls'] === 0, 'boot does not run the storage probe');
+
 ADC_Feed_Module::register_settings();
 $registered = $GLOBALS['feed_module_settings'];
 check($registered['group'] === 'feeds', 'registers feeds settings group');

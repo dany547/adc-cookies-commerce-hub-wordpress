@@ -201,11 +201,17 @@ final class ADC_Gtm implements ADC_Module_Interface
     }
 
     /**
-     * Public gtm.js URL including environment parameters (empty without a container).
+     * Public gtm.js URL (empty without a container).
      *
+     * Environment (preview) parameters are NOT included by default: the URL
+     * is embedded in cached front-end config and must never expose preview
+     * credentials to visitors. Pass $include_env = true only for privileged
+     * (administrator) output.
+     *
+     * @param bool $include_env Append gtm_auth/gtm_preview/gtm_cookies_win when set.
      * @return string
      */
-    public static function snippet_url(): string
+    public static function snippet_url(bool $include_env = false): string
     {
         $id = self::container_id();
         if ('' === $id) {
@@ -214,15 +220,39 @@ final class ADC_Gtm implements ADC_Module_Interface
 
         $url = 'https://www.googletagmanager.com/gtm.js?id=' . rawurlencode($id);
 
+        return $include_env ? $url . self::env_query() : $url;
+    }
+
+    /**
+     * Query-string suffix with the GTM environment (preview) parameters.
+     * Empty unless both env_auth and env_preview are configured.
+     *
+     * Never call this for visitor-facing output.
+     *
+     * @return string Suffix beginning with '&', or ''.
+     */
+    private static function env_query(): string
+    {
         $auth = sanitize_text_field((string) ADC_Settings::get('gtm', 'env_auth', ''));
         $env  = sanitize_text_field((string) ADC_Settings::get('gtm', 'env_preview', ''));
-        if ('' !== $auth && '' !== $env) {
-            $url .= '&gtm_auth=' . rawurlencode($auth);
-            $url .= '&gtm_preview=' . rawurlencode($env);
-            $url .= '&gtm_cookies_win=x';
+        if ('' === $auth || '' === $env) {
+            return '';
         }
 
-        return $url;
+        return '&gtm_auth=' . rawurlencode($auth)
+            . '&gtm_preview=' . rawurlencode($env)
+            . '&gtm_cookies_win=x';
+    }
+
+    /**
+     * Whether the current request may receive GTM preview credentials
+     * (logged-in administrator only).
+     *
+     * @return bool
+     */
+    private static function can_see_env(): bool
+    {
+        return is_user_logged_in() && current_user_can('manage_options');
     }
 
     /**
@@ -239,19 +269,11 @@ final class ADC_Gtm implements ADC_Module_Interface
             return '';
         }
 
+        // Public URL only: this value reaches visitors via adcConfig, so it
+        // never carries preview credentials.
         $server = self::server_container_url();
         if ('' !== $server) {
-            $url = $server . '/gtm.js?id=' . rawurlencode($id);
-
-            $auth = sanitize_text_field((string) ADC_Settings::get('gtm', 'env_auth', ''));
-            $env  = sanitize_text_field((string) ADC_Settings::get('gtm', 'env_preview', ''));
-            if ('' !== $auth && '' !== $env) {
-                $url .= '&gtm_auth=' . rawurlencode($auth);
-                $url .= '&gtm_preview=' . rawurlencode($env);
-                $url .= '&gtm_cookies_win=x';
-            }
-
-            return $url;
+            return $server . '/gtm.js?id=' . rawurlencode($id);
         }
 
         return self::snippet_url();
@@ -286,21 +308,15 @@ final class ADC_Gtm implements ADC_Module_Interface
             return;
         }
 
-        $id  = self::container_id();
-        $url = self::snippet_url();
-        if ('' === $id || '' === $url) {
+        $id = self::container_id();
+        if ('' === $id) {
             return;
         }
 
+        // Preview params only for logged-in administrators. This markup can sit
+        // in a page cache, so visitors must never receive them. No nonce here.
         $name = self::datalayer_name();
-        $src  = 'https://www.googletagmanager.com/gtm.js?id=' . rawurlencode($id);
-        $auth = sanitize_text_field((string) ADC_Settings::get('gtm', 'env_auth', ''));
-        $env  = sanitize_text_field((string) ADC_Settings::get('gtm', 'env_preview', ''));
-        if ('' !== $auth && '' !== $env) {
-            $src .= '&gtm_auth=' . rawurlencode($auth);
-            $src .= '&gtm_preview=' . rawurlencode($env);
-            $src .= '&gtm_cookies_win=x';
-        }
+        $src  = self::snippet_url(self::can_see_env());
 
         // CSP-nonce friendly (§6): all interpolation through wp_json_encode,
         // printed via wp_print_inline_script_tag.

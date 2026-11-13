@@ -41,7 +41,26 @@ final class ADC_Installer implements ADC_Module_Interface
         'adc_erase_attribution',
         'adc_dispatch_job',
         'adc_cookie_scan_weekly',
+        'adc_feed_generate',
+        'adc_feed_scheduled_refresh',
+        'adc_feed_storage_probe',
+        'adc_product_stats_retry_purchase',
     ];
+
+    /**
+     * Feed hooks scheduled only inside the feed Action Scheduler group.
+     *
+     * @var string[]
+     */
+    private const FEED_HOOKS = [
+        'adc_feed_generate',
+        'adc_feed_scheduled_refresh',
+    ];
+
+    /**
+     * Fallback for the feed Action Scheduler group when ADC_Feed_Module is not loaded.
+     */
+    private const FEED_AS_GROUP = 'adc-feeds';
 
     /**
      * Action Scheduler group used by the dispatcher and retention jobs.
@@ -233,14 +252,7 @@ final class ADC_Installer implements ADC_Module_Interface
             delete_option((string) $name);
         }
 
-        // Scheduled events: WP-Cron (any args) and Action Scheduler (plugin group).
-        foreach (self::CRON_HOOKS as $hook) {
-            wp_clear_scheduled_hook($hook);
-
-            if (function_exists('as_unschedule_all_actions')) {
-                as_unschedule_all_actions($hook, null, self::AS_GROUP);
-            }
-        }
+        self::clear_scheduled_events();
 
         // User meta: a null-object delete removes the key for every user.
         foreach (self::USER_META_KEYS as $meta_key) {
@@ -268,6 +280,34 @@ final class ADC_Installer implements ADC_Module_Interface
             );
         }
         return true;
+    }
+
+    /**
+     * Remove every scheduled event the plugin owns: WP-Cron events (any args) and
+     * Action Scheduler actions. Product-stats hooks may sit in any AS group, so they
+     * are cancelled without a group; feed hooks are cancelled in the feed group, and
+     * the feed scheduler also cancels its own jobs. Queued outbox rows are untouched.
+     */
+    public static function clear_scheduled_events(): void
+    {
+        $feed_group = class_exists('ADC_Feed_Module') ? ADC_Feed_Module::AS_GROUP : self::FEED_AS_GROUP;
+
+        foreach (self::CRON_HOOKS as $hook) {
+            wp_clear_scheduled_hook($hook);
+
+            if (!function_exists('as_unschedule_all_actions')) {
+                continue;
+            }
+            if (in_array($hook, self::FEED_HOOKS, true)) {
+                as_unschedule_all_actions($hook, null, $feed_group);
+            } else {
+                as_unschedule_all_actions($hook);
+            }
+        }
+
+        if (class_exists('ADC_Feed_Scheduler')) {
+            ADC_Feed_Scheduler::cancel_all();
+        }
     }
 
     /**

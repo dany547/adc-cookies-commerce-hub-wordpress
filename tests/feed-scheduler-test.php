@@ -7,6 +7,12 @@ $GLOBALS['scheduler_hooks'] = array();
 $GLOBALS['scheduled_recurring'] = array();
 $GLOBALS['unscheduled_recurring'] = array();
 $GLOBALS['generator_runs'] = array();
+$GLOBALS['cleared_hooks'] = array();
+function wp_clear_scheduled_hook(string $hook): int
+{
+    $GLOBALS['cleared_hooks'][] = $hook;
+    return 0;
+}
 function add_action(string $hook, callable|array|string $callback, int $priority = 10, int $accepted_args = 1): bool
 {
     $GLOBALS['scheduler_hooks'][$hook] = array($callback, $accepted_args);
@@ -52,6 +58,17 @@ ADC_Feed_Scheduler::rebuild_active_refreshes();
 scheduler_check(count($GLOBALS['scheduled_recurring']) === $before + 1, 'activation rebuilds recurring jobs for active non-manual feeds');
 ADC_Feed_Scheduler::cancel_all_refreshes();
 scheduler_check(end($GLOBALS['unscheduled_recurring']) === array(ADC_Feed_Scheduler::REFRESH_HOOK, null, 'adc-feeds'), 'deactivation cancels all feed refresh recurrences in the feed group');
+$before_refresh_only = count($GLOBALS['unscheduled_recurring']);
+ADC_Feed_Scheduler::cancel_all_refreshes();
+scheduler_check(count($GLOBALS['unscheduled_recurring']) === $before_refresh_only + 1 && end($GLOBALS['unscheduled_recurring']) === array(ADC_Feed_Scheduler::REFRESH_HOOK, null, 'adc-feeds'), 'cancel_all_refreshes only cancels the refresh hook');
+$before_all = count($GLOBALS['unscheduled_recurring']);
+ADC_Feed_Scheduler::cancel_all();
+$cancelled_all = array_slice($GLOBALS['unscheduled_recurring'], $before_all);
+scheduler_check($cancelled_all === array(
+    array(ADC_Feed_Scheduler::JOB_HOOK, null, 'adc-feeds'),
+    array(ADC_Feed_Scheduler::REFRESH_HOOK, null, 'adc-feeds'),
+), 'cancel_all cancels both generation and refresh hooks in the feed group');
+scheduler_check(in_array(ADC_Feed_Scheduler::JOB_HOOK, $GLOBALS['cleared_hooks'], true), 'cancel_all clears the single-event fallback for generation jobs');
 ADC_Feed_Scheduler::refresh(8);
 scheduler_check($GLOBALS['generator_runs'] === array(8), 'recurring handler regenerates an active feed');
 ADC_Feed_Store::$feed = array('status' => 'disabled');

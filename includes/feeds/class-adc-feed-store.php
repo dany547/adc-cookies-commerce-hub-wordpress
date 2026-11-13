@@ -15,6 +15,10 @@ final class ADC_Feed_Store
     private const STATUSES = array('draft', 'active', 'disabled');
     private const CONFIG_VERSION = 3;
     public const MAP_KEYS_MAX = 2500;
+    /** Transient holding the last storage probe result for 24 hours. */
+    public const STORAGE_PROBE_TRANSIENT = 'adc_feed_storage_probe';
+    /** Lifetime of the cached storage probe result, in seconds. */
+    private const STORAGE_PROBE_TTL = 86400;
 
     /** Insert a validated feed and return its database ID, or 0 on failure. */
     public static function create(array $data): int
@@ -340,6 +344,31 @@ final class ADC_Feed_Store
             'warning' => $exposed,
             'exposed' => $exposed,
         );
+    }
+
+    /**
+     * Cron callback: run the storage probe and cache its result in a 24-hour transient.
+     *
+     * Runs only from WP-Cron (never from a page render). The stored payload has the shape
+     * {status, ok, warning, exposed, checked_at}, where checked_at is a Unix timestamp.
+     *
+     * @return array{status:string,ok:bool,warning:bool,exposed:bool,checked_at:int}
+     */
+    public static function refresh_storage_probe(): array
+    {
+        $result = self::storage_autotest();
+        $result = array(
+            'status'     => (string) ($result['status'] ?? 'storage_probe_unavailable'),
+            'ok'         => (bool) ($result['ok'] ?? true),
+            'warning'    => (bool) ($result['warning'] ?? true),
+            'exposed'    => (bool) ($result['exposed'] ?? false),
+            'checked_at' => time(),
+        );
+        if (function_exists('set_transient')) {
+            set_transient(self::STORAGE_PROBE_TRANSIENT, $result, self::STORAGE_PROBE_TTL);
+        }
+
+        return $result;
     }
 
     /** Remove managed snapshot and temporary files before dropping feed tables; sidecar config is never touched. */

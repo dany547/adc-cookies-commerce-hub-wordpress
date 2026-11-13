@@ -163,7 +163,7 @@ final class ADC_Settings implements ADC_Module_Interface
             if (!is_string($incoming) || '' === $incoming) {
                 // Empty input = "keep the saved secret" (constant override still wins on read).
                 $sanitized[$secret_key] = $current[$secret_key] ?? '';
-            } elseif (!str_starts_with($incoming, 'enc1:')) {
+            } elseif (!ADC_Secrets::is_sealed($incoming)) {
                 // A brand-new plaintext secret: seal it at rest.
                 $sanitized[$secret_key] = ADC_Secrets::seal($incoming);
             }

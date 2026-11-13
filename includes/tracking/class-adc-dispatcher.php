@@ -96,6 +96,10 @@ final class ADC_Dispatcher implements ADC_Module_Interface
             return array(); // Kill-switch: no server sends at all.
         }
 
+        if (!str_starts_with($event->name, 'custom_') && !ADC_Event_Builder::event_enabled($event->name)) {
+            return array(); // Canonical event disabled in settings; custom events validate their own enabled rule.
+        }
+
         $results = array();
         $consent = self::consent_from_snapshot($event->consent, $event->cid);
 

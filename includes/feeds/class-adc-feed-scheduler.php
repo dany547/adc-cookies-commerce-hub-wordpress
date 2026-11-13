@@ -40,11 +40,31 @@ final class ADC_Feed_Scheduler
         }
     }
 
-    /** Cancel every feed refresh when the plugin is deactivated. */
+    /**
+     * Cancel every feed refresh recurrence. Used on deactivation: recurrences are rebuilt
+     * on activation, while queued one-off generation jobs are kept for later.
+     */
     public static function cancel_all_refreshes(): void
     {
         if (function_exists('as_unschedule_all_actions')) {
             as_unschedule_all_actions(self::REFRESH_HOOK, null, ADC_Feed_Module::AS_GROUP);
+        }
+    }
+
+    /**
+     * Cancel all queued generation jobs and refresh recurrences for every feed.
+     * Used on uninstall, so no run can fire against removed files or tables.
+     */
+    public static function cancel_all(): void
+    {
+        if (function_exists('as_unschedule_all_actions')) {
+            foreach (array(self::JOB_HOOK, self::REFRESH_HOOK) as $hook) {
+                as_unschedule_all_actions($hook, null, ADC_Feed_Module::AS_GROUP);
+            }
+        }
+        // Single-event fallback used when Action Scheduler is unavailable.
+        if (function_exists('wp_clear_scheduled_hook')) {
+            wp_clear_scheduled_hook(self::JOB_HOOK);
         }
     }
 

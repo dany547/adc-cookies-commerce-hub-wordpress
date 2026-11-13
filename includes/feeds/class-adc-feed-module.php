@@ -17,18 +17,26 @@ final class ADC_Feed_Module implements ADC_Module_Interface
     /** Action Scheduler group reserved for feed generation jobs. */
     public const AS_GROUP = 'adc-feeds';
 
+    /** WP-Cron hook that refreshes the cached storage probe result once a day. */
+    public const STORAGE_PROBE_HOOK = 'adc_feed_storage_probe';
+
     /** Determine whether WooCommerce has loaded. */
     public static function woocommerce_active(): bool
     {
         return class_exists('WooCommerce');
     }
 
-    /** Report XML runtime, storage writeability, and informational HTTP probe status. */
+    /**
+     * Report XML runtime, storage writeability, and the cached informational HTTP probe status.
+     *
+     * The HTTP probe itself never runs here: this method is called on every render of the
+     * Logs and Feeds tabs, so it only reads the transient written by the daily cron job.
+     */
     public static function requirements(): array
     {
         $directory = class_exists('ADC_Feed_Store') ? ADC_Feed_Store::prepare_storage_directory() : '';
         $probe = class_exists('ADC_Feed_Store')
-            ? ADC_Feed_Store::storage_autotest()
+            ? self::cached_storage_probe()
             : array('status' => 'storage_unavailable', 'ok' => false, 'warning' => true, 'exposed' => false);
 
         $probe_label = match ($probe['status'] ?? '') {
@@ -73,6 +81,35 @@ final class ADC_Feed_Module implements ADC_Module_Interface
             ADC_Feed_Rest::boot();
         }
         ADC_Feed_Delivery::boot();
+        add_action(self::STORAGE_PROBE_HOOK, array(ADC_Feed_Store::class, 'refresh_storage_probe'));
+        self::schedule_storage_probe();
+    }
+
+    /**
+     * Read the cached storage probe result; when missing or expired, report it as unverified.
+     *
+     * @return array{status:string,ok:bool,warning:bool,exposed:bool,checked_at?:int}
+     */
+    private static function cached_storage_probe(): array
+    {
+        $cached = function_exists('get_transient') ? get_transient(ADC_Feed_Store::STORAGE_PROBE_TRANSIENT) : false;
+        if (!is_array($cached) || !is_string($cached['status'] ?? null)) {
+            return array('status' => 'storage_probe_unavailable', 'ok' => true, 'warning' => true, 'exposed' => false);
+        }
+
+        return $cached;
+    }
+
+    /** Schedule the daily storage probe once; idempotent across requests. */
+    private static function schedule_storage_probe(): void
+    {
+        if (!function_exists('wp_next_scheduled') || !function_exists('wp_schedule_event')) {
+            return;
+        }
+        if (false === wp_next_scheduled(self::STORAGE_PROBE_HOOK)) {
+            // First run a minute from now so the probe does not compete with the activation request.
+            wp_schedule_event(time() + 60, 'daily', self::STORAGE_PROBE_HOOK);
+        }
     }
 
     /** Register the opt-in feed settings group. */

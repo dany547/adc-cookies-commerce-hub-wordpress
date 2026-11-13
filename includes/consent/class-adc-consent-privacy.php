@@ -45,6 +45,14 @@ final class ADC_Consent_Privacy implements ADC_Module_Interface
     public const CRON_HOOK = 'adc_consent_cleanup';
 
     /**
+     * Rows per exporter/eraser page: log rows and order ids share the same
+     * window size. The WP privacy tools call the callback with an increasing
+     * 1-based $page until `done` is true, so every page must be a stable,
+     * duplicate-free window over the same deterministic ordering (id DESC).
+     */
+    public const PAGE_SIZE = 100;
+
+    /**
      * Boot the module: privacy tools, delete_user anonymisation, cron.
      */
     public static function boot(): void
@@ -102,6 +110,12 @@ final class ADC_Consent_Privacy implements ADC_Module_Interface
      * shown, resolved from the `adc_consent_texts` option maintained by C3,
      * D18) + cookie-consent meta + order snapshots.
      *
+     * Paginated: on page $p the log rows and the order snapshots are two
+     * independent windows of PAGE_SIZE entries over the same offset
+     * (($p-1)*PAGE_SIZE); the cookie-consent user meta is exported once, on
+     * page 1 only. `done` is true only when both groups are exhausted
+     * (window returned fewer rows than PAGE_SIZE).
+     *
      * @param string $email_address Requested e-mail.
      * @param int    $page          1-based page number.
      * @return array{data: array, items: array, done: bool}
@@ -110,21 +124,29 @@ final class ADC_Consent_Privacy implements ADC_Module_Interface
     {
         $data  = array();
         $items = array();
+        $done  = true;
         $user  = get_user_by('email', sanitize_email($email_address));
 
         if ($user instanceof WP_User) {
             $user_id = (int) $user->ID;
+            $page    = max(1, $page);
+            $offset  = ($page - 1) * self::PAGE_SIZE;
 
-            $meta_raw = get_user_meta($user_id, self::USER_META, true);
-            if (is_string($meta_raw) && '' !== $meta_raw) {
-                $decoded = json_decode($meta_raw, true);
-                $data[]  = array(
-                    'name'  => __('Preferințe cookie (ultima decizie)', 'adc-marketing'),
-                    'value' => is_array($decoded) ? wp_json_encode($decoded, JSON_PRETTY_PRINT) : $meta_raw,
-                );
+            // The cookie-consent user meta is a single record: export it on
+            // page 1 only so it never repeats on later pages.
+            if (1 === $page) {
+                $meta_raw = get_user_meta($user_id, self::USER_META, true);
+                if (is_string($meta_raw) && '' !== $meta_raw) {
+                    $decoded = json_decode($meta_raw, true);
+                    $data[]  = array(
+                        'name'  => __('Preferințe cookie (ultima decizie)', 'adc-marketing'),
+                        'value' => is_array($decoded) ? wp_json_encode($decoded, JSON_PRETTY_PRINT) : $meta_raw,
+                    );
+                }
             }
 
-            foreach (ADC_Consent_Store::for_user($user_id, 500) as $row) {
+            $log_rows = ADC_Consent_Store::for_user($user_id, self::PAGE_SIZE, $offset);
+            foreach ($log_rows as $row) {
                 $items[] = array(
                     'group_id'    => 'adc-consent-log',
                     'group_label' => __('Jurnal consimțământ cookie', 'adc-marketing'),
@@ -170,8 +192,10 @@ final class ADC_Consent_Privacy implements ADC_Module_Interface
                     ),
                 );
             }
+            $log_done = count($log_rows) < self::PAGE_SIZE;
 
-            foreach (self::order_ids_for_user($user_id) as $order_id) {
+            $order_ids = self::order_ids_for_user($user_id, self::PAGE_SIZE, $offset);
+            foreach ($order_ids as $order_id) {
                 $order = wc_get_order($order_id);
                 if (!$order instanceof WC_Order) {
                     continue;
@@ -203,18 +227,29 @@ final class ADC_Consent_Privacy implements ADC_Module_Interface
                     ),
                 );
             }
+            $orders_done = count($order_ids) < self::PAGE_SIZE;
+
+            // `done` waits for BOTH groups: one exhausted group with data left
+            // in the other must keep the exporter loop running.
+            $done = $log_done && $orders_done;
         }
 
         return array(
             'data'  => $data,
             'items' => $items,
-            'done'  => true,
+            'done'  => $done,
         );
     }
 
     /**
      * Privacy eraser callback: deletes consent log rows, the cookie-consent
      * meta and the order snapshot metas (orders themselves are untouched).
+     *
+     * Paginated: log rows + user meta are wiped once, on page 1 (idempotent);
+     * each page clears the snapshot metas of one PAGE_SIZE window of orders
+     * over the offset (($p-1)*PAGE_SIZE). Deleting order meta never reorders
+     * the id DESC pagination, so windows stay stable between pages. `done`
+     * is true only when the order window returned fewer ids than PAGE_SIZE.
      *
      * @param string $email_address Requested e-mail.
      * @param int    $page          1-based page number.
@@ -223,19 +258,29 @@ final class ADC_Consent_Privacy implements ADC_Module_Interface
     public static function erase_personal_data(string $email_address, int $page = 1): array
     {
         $removed = 0;
+        $done    = true;
         $user    = get_user_by('email', sanitize_email($email_address));
 
         if ($user instanceof WP_User) {
             $user_id = (int) $user->ID;
+            $page    = max(1, $page);
 
-            $removed += ADC_Consent_Store::delete_for_user($user_id);
+            // One-shot cleanup: log rows and the user meta go on the first
+            // page only; later pages walk the order window (re-running the
+            // wipe stays harmless, but we keep it out of the removed count).
+            if (1 === $page) {
+                $removed += ADC_Consent_Store::delete_for_user($user_id);
 
-            if (metadata_exists('user', $user_id, self::USER_META)) {
-                delete_user_meta($user_id, self::USER_META);
-                $removed++;
+                if (metadata_exists('user', $user_id, self::USER_META)) {
+                    delete_user_meta($user_id, self::USER_META);
+                    $removed++;
+                }
             }
 
-            foreach (self::order_ids_for_user($user_id) as $order_id) {
+            $order_ids = self::order_ids_for_user($user_id, self::PAGE_SIZE, ($page - 1) * self::PAGE_SIZE);
+            $done      = count($order_ids) < self::PAGE_SIZE;
+
+            foreach ($order_ids as $order_id) {
                 $order = wc_get_order($order_id);
                 if (!$order instanceof WC_Order) {
                     continue;
@@ -258,7 +303,7 @@ final class ADC_Consent_Privacy implements ADC_Module_Interface
         return array(
             'items_removed'  => $removed,
             'items_retained' => 0,
-            'done'           => true,
+            'done'           => $done,
         );
     }
 
@@ -333,21 +378,35 @@ final class ADC_Consent_Privacy implements ADC_Module_Interface
     }
 
     /**
-     * Order ids of a user (customer id + billing e-mail fallback; HPOS-safe).
+     * Order ids of a user (customer id + billing e-mail fallback; HPOS-safe),
+     * one page of the id DESC list.
      *
      * @param int $user_id User id.
+     * @param int $limit   Page size (max ids per call).
+     * @param int $offset  0-based offset into the id DESC list.
      * @return int[]
      */
-    private static function order_ids_for_user(int $user_id): array
+    private static function order_ids_for_user(int $user_id, int $limit = 500, int $offset = 0): array
     {
         if (!function_exists('wc_get_orders')) {
             return array();
         }
 
+        $limit  = max(1, min(1000, $limit));
+        $offset = max(0, $offset);
+
+        // `offset` is a supported wc_get_orders() arg in BOTH data stores
+        // (verified against WC 9.5 source): HPOS OrdersTableQuery absint()s it
+        // and builds "LIMIT n OFFSET o" (src/Internal/DataStores/Orders/
+        // OrdersTableQuery.php), while the CPT store leaves unknown vars to
+        // pass through WC_Data_Store_WP::get_wp_query_args() to WP_Query,
+        // which honors a native offset. We rely on `offset` instead of
+        // `page`/`paged` to keep both stores on one code path.
         $orders = wc_get_orders(
             array(
                 'customer_id' => $user_id,
-                'limit'       => 500,
+                'limit'       => $limit,
+                'offset'      => $offset,
                 'return'      => 'ids',
                 'orderby'     => 'ID',
                 'order'       => 'DESC',

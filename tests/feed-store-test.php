@@ -18,6 +18,12 @@ function wp_remote_get(string $url, array $args = array()): array
     if (isset($GLOBALS['store_test_probe_body_override'])) { $body = $GLOBALS['store_test_probe_body_override']; }
     return array('status' => $GLOBALS['store_test_http_status'], 'body' => $body);
 }
+$GLOBALS['store_test_transients'] = array();
+function set_transient(string $key, mixed $value, int $expiration = 0): bool
+{
+    $GLOBALS['store_test_transients'][$key] = array('value' => $value, 'expiration' => $expiration);
+    return true;
+}
 function wp_remote_retrieve_response_code(array $response): int { return (int) ($response['status'] ?? 0); }
 function wp_remote_retrieve_body(array $response): string { return (string) ($response['body'] ?? ''); }
 function is_wp_error(mixed $value): bool { return false; }
@@ -156,6 +162,20 @@ store_check(!file_exists($GLOBALS['store_test_upload_dir'] . '/' . basename($GLO
 $GLOBALS['store_test_http_status'] = 403;
 $unavailable = ADC_Feed_Store::storage_autotest();
 store_check($unavailable['status'] === 'storage_probe_unavailable' && $unavailable['warning'] && $unavailable['ok'], 'non-success HTTP responses are non-blocking warnings');
+// Cron refresh: runs the probe once and caches the result for 24 hours.
+$GLOBALS['store_test_http_status'] = 200;
+$GLOBALS['store_test_probe_body_override'] = '';
+$before_refresh = time();
+$refreshed = ADC_Feed_Store::refresh_storage_probe();
+$cached = $GLOBALS['store_test_transients']['adc_feed_storage_probe'] ?? null;
+store_check(is_array($cached) && $cached['expiration'] === 86400 && $cached['value'] === $refreshed
+    && $refreshed['status'] === 'storage_guard_executed' && $refreshed['ok'] === true && $refreshed['warning'] === false
+    && $refreshed['exposed'] === false && $refreshed['checked_at'] >= $before_refresh, 'cron refresh caches {status, ok, warning, exposed, checked_at} in a 24h transient');
+store_check(!file_exists($GLOBALS['store_test_upload_dir'] . '/' . basename($GLOBALS['store_test_probe_url'])), 'cron refresh removes its temporary PHP probe');
+$GLOBALS['store_test_http_status'] = 403;
+store_check(ADC_Feed_Store::refresh_storage_probe()['status'] === 'storage_probe_unavailable', 'cron refresh caches unavailable results without throwing');
+unset($GLOBALS['store_test_probe_body_override']);
+$GLOBALS['store_test_http_status'] = 200;
 $stored_config = json_decode($GLOBALS['wpdb']->tables['wp_adc_feeds'][0]['config_json'], true);
 store_check(($stored_config['schema_version'] ?? null) === 3, 'config schema version is stored in JSON');
 $oversized_config = array('padding' => array_fill(0, 100, str_repeat('x', 750)));

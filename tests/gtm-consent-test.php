@@ -16,6 +16,11 @@ function wp_http_validate_url(string $value): bool { return true; }
 function wp_json_encode($value, int $flags = 0): string|false { return json_encode($value, $flags); }
 function wp_print_inline_script_tag(string $js): void { echo '<script>' . $js . '</script>'; }
 function esc_url(string $value): string { return $value; }
+// Visitor by default; tests flip these to simulate an administrator.
+$GLOBALS['adc_test_logged_in'] = false;
+$GLOBALS['adc_test_can_manage'] = false;
+function is_user_logged_in(): bool { return (bool) $GLOBALS['adc_test_logged_in']; }
+function current_user_can(string $capability): bool { return (bool) $GLOBALS['adc_test_can_manage']; }
 function esc_attr__ (string $value, string $domain): string { return $value; }
 function __(string $value, string $domain): string { return $value; }
 final class ADC_Settings {
@@ -136,5 +141,63 @@ check('' !== $alwaysNoscript, 'always mode emits noscript iframe for compatibili
 $GLOBALS['adc_test_settings']['mode'] = ADC_Gtm::MODE_AFTER;
 $config = ADC_Gtm::filter_config(array());
 check(ADC_Gtm::MODE_AFTER === $config['gtm']['mode'], 'frontend config publishes after_consent mode');
+
+// Preview credentials (env_auth/env_preview) must never reach visitors:
+// not in the default URL, not in adcConfig, not in the loader URL, and not in
+// the head snippet unless the request is an administrator's.
+$GLOBALS['adc_test_settings'] = array(
+    'mode'           => ADC_Gtm::MODE_ALWAYS,
+    'container_id'   => 'GTM-ABC123',
+    'env_auth'       => 'SECRETAUTH',
+    'env_preview'    => 'env-SECRETPREVIEW',
+    'server_container_url' => '',
+);
+$GLOBALS['adc_test_logged_in'] = false;
+$GLOBALS['adc_test_can_manage'] = false;
+
+$public_url = ADC_Gtm::snippet_url();
+check('https://www.googletagmanager.com/gtm.js?id=GTM-ABC123' === $public_url, 'snippet_url() default is the bare public gtm.js URL');
+check(!str_contains($public_url, 'gtm_auth') && !str_contains($public_url, 'gtm_preview'), 'snippet_url() default has no env params');
+
+$preview_url = ADC_Gtm::snippet_url(true);
+check(str_contains($preview_url, '&gtm_auth=SECRETAUTH'), 'snippet_url(true) includes gtm_auth when set');
+check(str_contains($preview_url, '&gtm_preview=env-SECRETPREVIEW'), 'snippet_url(true) includes gtm_preview when set');
+check(str_contains($preview_url, '&gtm_cookies_win=x'), 'snippet_url(true) keeps gtm_cookies_win');
+
+$GLOBALS['adc_test_settings']['env_auth'] = '';
+check(!str_contains(ADC_Gtm::snippet_url(true), 'gtm_auth'), 'snippet_url(true) omits env params when only one half is set');
+$GLOBALS['adc_test_settings']['env_auth'] = 'SECRETAUTH';
+
+$config = ADC_Gtm::filter_config(array());
+check(!str_contains($config['gtm']['snippetUrl'], 'gtm_auth') && !str_contains($config['gtm']['snippetUrl'], 'gtm_preview'), 'adcConfig gtm.snippetUrl carries no preview params');
+check(!str_contains(json_encode($config), 'SECRETAUTH') && !str_contains(json_encode($config), 'SECRETPREVIEW'), 'adcConfig carries no preview credential values');
+check('GTM-ABC123' === $config['gtm']['id'] && ADC_Gtm::MODE_ALWAYS === $config['gtm']['mode'], 'adcConfig keeps id and mode');
+
+$loader = ADC_Gtm::loader_url();
+check(!str_contains($loader, 'gtm_auth') && !str_contains($loader, 'gtm_preview'), 'loader_url() (direct) carries no preview params');
+$GLOBALS['adc_test_settings']['server_container_url'] = 'https://analytics.exemplu.ro';
+$server_loader = ADC_Gtm::loader_url();
+check('https://analytics.exemplu.ro/gtm.js?id=GTM-ABC123' === $server_loader, 'loader_url() via server container is the public first-party URL');
+check(!str_contains($server_loader, 'gtm_auth') && !str_contains($server_loader, 'gtm_preview'), 'loader_url() via server container carries no preview params');
+$GLOBALS['adc_test_settings']['server_container_url'] = '';
+
+// Visitor: head snippet is printed without preview params.
+ob_start(); ADC_Gtm::print_snippet(); $visitor_snippet = ob_get_clean();
+check('' !== $visitor_snippet, 'visitor still gets the head snippet in always mode');
+check(!str_contains($visitor_snippet, 'gtm_auth') && !str_contains($visitor_snippet, 'gtm_preview'), 'visitor head snippet carries no preview params');
+check(!str_contains($visitor_snippet, 'SECRETAUTH') && !str_contains($visitor_snippet, 'SECRETPREVIEW'), 'visitor head snippet carries no preview credential values');
+
+// Logged-in but not an administrator: still no preview params.
+$GLOBALS['adc_test_logged_in'] = true;
+$GLOBALS['adc_test_can_manage'] = false;
+ob_start(); ADC_Gtm::print_snippet(); $subscriber_snippet = ob_get_clean();
+check(!str_contains($subscriber_snippet, 'gtm_auth'), 'non-admin logged-in user gets no preview params');
+
+// Administrator: preview params present so the GTM preview mode works.
+$GLOBALS['adc_test_can_manage'] = true;
+ob_start(); ADC_Gtm::print_snippet(); $admin_snippet = ob_get_clean();
+check(str_contains($admin_snippet, 'gtm_auth=SECRETAUTH') && str_contains($admin_snippet, 'gtm_preview=env-SECRETPREVIEW'), 'administrator head snippet includes preview params');
+$GLOBALS['adc_test_logged_in'] = false;
+$GLOBALS['adc_test_can_manage'] = false;
 
 echo "PASS: GTM consent defaults\n";

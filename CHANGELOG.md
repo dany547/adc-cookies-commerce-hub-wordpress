@@ -21,6 +21,16 @@ neatinse până la publicare.
 ### Adăugat
 - Feed: bara de progres arată câte produse au fost procesate din total, cu procent, la generarea feedului. Totalul se salvează o dată la începutul rulării (`products_total`, versiunea schemei 3); rulările vechi, fără total, păstrează bara nedeterminată.
 
+### Reparat
+- Tracking: adresa paginii trimisă de browser este acceptată doar dacă are exact aceeași origine (schemă, host, port) ca site-ul, fără credențiale în URL; parametrii și fragmentul sunt eliminate.
+- Tracking: cantitatea unui produs într-un eveniment primit din browser este plafonată între 1 și 10000.
+- Tracking: evenimentele standard dezactivate în setări nu mai sunt trimise către integrările server-side; evenimentele personalizate rămân pe regula lor proprie.
+- GTM: credențialele de preview (gtm_auth / gtm_preview) nu mai ajung la vizitatori în configurația publică, în loader sau în snippet; doar administratorul autentificat le primește.
+- Secrete: valorile salvate sunt criptate cu criptare autentificată (sodium secretbox sau AES-256-GCM), fără variantă de rezervă cu Base64; valorile vechi `enc1:` rămân citibile, iar secretele existente nu mai sunt re-criptate la fiecare salvare.
+- Confidențialitate: exportul și ștergerea datelor din jurnalul de consimțământ și din snapshot-urile comenzilor sunt paginate complet, cu `done` corect; metadatele cookie sunt exportate o singură dată, pe prima pagină.
+- Feeduri: proba de storage nu mai rulează la fiecare afișare a taburilor; rulează prin cron zilnic și rezultatul este păstrat 24 de ore.
+- Dezinstalare: toate evenimentele programate (feeduri, statistici de produs) sunt anulate, inclusiv la dezinstalare.
+
 ## [2.7.4] - în lucru
 
 ### Modificat

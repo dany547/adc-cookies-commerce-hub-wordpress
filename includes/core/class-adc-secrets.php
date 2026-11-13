@@ -1,9 +1,9 @@
 <?php
 /**
- * Secret sealing at rest (libsodium secretbox).
+ * Secret sealing at rest with authenticated encryption.
  *
- * Format: prefix "enc1:" + base64(nonce || ciphertext).
- * Key: hex2bin(hash('sha256', wp_salt('auth'))) — site-specific, 32 bytes.
+ * Current formats: enc2:s (sodium secretbox) and enc2:o (OpenSSL AES-256-GCM).
+ * Legacy enc1 values remain readable for migration compatibility.
  *
  * @package ADC_Marketing
  */
@@ -22,7 +22,10 @@ final class ADC_Secrets
     /**
      * Ciphertext prefix stored in the database.
      */
-    private const PREFIX = 'enc1:';
+    private const PREFIX = 'enc2:';
+
+    /** Legacy ciphertext prefix. */
+    private const LEGACY_PREFIX = 'enc1:';
 
     /**
      * sodium_crypto_secretbox nonce length in bytes (fixed by the
@@ -31,12 +34,14 @@ final class ADC_Secrets
      */
     private const NONCE_BYTES = 24;
 
-    /**
-     * Cached raw key bytes.
-     *
-     * @var string|null|false null = not computed, false = sodium unavailable.
-     */
-    private static string|false|null $key = null;
+    /** Cached raw key bytes. */
+    private static ?string $key = null;
+
+    /** Check whether a value uses a recognized sealed format. */
+    public static function is_sealed(string $value): bool
+    {
+        return str_starts_with($value, self::PREFIX) || str_starts_with($value, self::LEGACY_PREFIX);
+    }
 
     /**
      * Seal (encrypt) a plaintext secret. '' stays ''.
@@ -51,14 +56,21 @@ final class ADC_Secrets
         }
 
         $key = self::key();
-        if (null === $key || false === $key) {
-            // Degraded mode: sodium unavailable — base64 is obfuscation only, not encryption.
-            return self::PREFIX . base64_encode($plain);
+        if (function_exists('sodium_crypto_secretbox')) {
+            $nonce = random_bytes(self::NONCE_BYTES);
+            return self::PREFIX . 's' . base64_encode($nonce . sodium_crypto_secretbox($plain, $nonce, $key));
         }
 
-        $nonce = random_bytes(self::NONCE_BYTES);
+        if (function_exists('openssl_encrypt')) {
+            $nonce = random_bytes(12);
+            $tag = '';
+            $ciphertext = openssl_encrypt($plain, 'aes-256-gcm', $key, OPENSSL_RAW_DATA, $nonce, $tag);
+            if (false !== $ciphertext && 16 === strlen($tag)) {
+                return self::PREFIX . 'o' . base64_encode($nonce . $tag . $ciphertext);
+            }
+        }
 
-        return self::PREFIX . base64_encode($nonce . sodium_crypto_secretbox($plain, $nonce, $key));
+        throw new RuntimeException('No supported authenticated encryption method is available.');
     }
 
     /**
@@ -74,51 +86,49 @@ final class ADC_Secrets
             return '';
         }
 
-        if (!str_starts_with($sealed, self::PREFIX)) {
-            return $sealed; // legacy plaintext / passthrough.
-        }
+        if (str_starts_with($sealed, self::PREFIX)) {
+            $method = $sealed[strlen(self::PREFIX)] ?? '';
+            $raw = base64_decode(substr($sealed, strlen(self::PREFIX) + 1), true);
+            if (false === $raw) {
+                return '';
+            }
 
-        $raw = base64_decode(substr($sealed, strlen(self::PREFIX)), true);
-        if (false === $raw) {
+            $key = self::key();
+            if ('s' === $method && function_exists('sodium_crypto_secretbox_open') && strlen($raw) > self::NONCE_BYTES) {
+                $plain = sodium_crypto_secretbox_open(substr($raw, self::NONCE_BYTES), substr($raw, 0, self::NONCE_BYTES), $key);
+                return false === $plain ? '' : $plain;
+            }
+            if ('o' === $method && function_exists('openssl_decrypt') && strlen($raw) > 28) {
+                $plain = openssl_decrypt(substr($raw, 28), 'aes-256-gcm', $key, OPENSSL_RAW_DATA, substr($raw, 0, 12), substr($raw, 12, 16));
+                return false === $plain ? '' : $plain;
+            }
             return '';
         }
 
-        $key = self::key();
-        if (null === $key || false === $key) {
-            // Degraded mode matching seal() above.
-            $plain = base64_decode($raw, true);
-            return false === $plain ? '' : $plain;
+        if (str_starts_with($sealed, self::LEGACY_PREFIX)) {
+            $raw = base64_decode(substr($sealed, strlen(self::LEGACY_PREFIX)), true);
+            if (false === $raw) {
+                return '';
+            }
+            $key = self::key();
+            if (function_exists('sodium_crypto_secretbox_open') && strlen($raw) > self::NONCE_BYTES) {
+                $plain = sodium_crypto_secretbox_open(substr($raw, self::NONCE_BYTES), substr($raw, 0, self::NONCE_BYTES), $key);
+                if (false !== $plain) {
+                    return $plain;
+                }
+            }
+            return 1 === preg_match('/\\A[\\P{C}\\t\\r\\n]*\\z/u', $raw) ? $raw : '';
         }
 
-        if (strlen($raw) <= self::NONCE_BYTES) {
-            return '';
-        }
-
-        $nonce  = substr($raw, 0, self::NONCE_BYTES);
-        $cipher = substr($raw, self::NONCE_BYTES);
-        $plain  = sodium_crypto_secretbox_open($cipher, $nonce, $key);
-
-        return false === $plain ? '' : $plain;
+        return $sealed;
     }
 
-    /**
-     * 32-byte site-specific key. Returns false when sodium is unavailable.
-     *
-     * @return string|false
-     */
-    private static function key(): string|false|null
+    /** Return the 32-byte site-specific encryption key. */
+    private static function key(): string
     {
-        if (null !== self::$key) {
-            return self::$key;
+        if (null === self::$key) {
+            self::$key = hash('sha256', wp_salt('auth'), true);
         }
-
-        if (!function_exists('sodium_crypto_secretbox')) {
-            self::$key = false;
-            return self::$key;
-        }
-
-        self::$key = (string) hex2bin(hash('sha256', wp_salt('auth')));
-
         return self::$key;
     }
 }
