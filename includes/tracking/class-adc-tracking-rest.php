@@ -622,6 +622,19 @@ final class ADC_Tracking_Rest implements ADC_Module_Interface
      * @param string $raw Client URL.
      * @return string
      */
+    private static function origin_port(array $parts): int
+    {
+        if (isset($parts['port'])) {
+            return (int) $parts['port'];
+        }
+
+        return match (strtolower((string) ($parts['scheme'] ?? ''))) {
+            'https' => 443,
+            'http'  => 80,
+            default => 0,
+        };
+    }
+
     private static function source_url(string $raw): string
     {
         $raw = substr(trim($raw), 0, 500);
@@ -644,7 +657,7 @@ final class ADC_Tracking_Rest implements ADC_Module_Interface
         if (isset($source['user']) || isset($source['pass'])
             || strtolower((string) ($source['scheme'] ?? '')) !== strtolower((string) ($home['scheme'] ?? ''))
             || strtolower((string) ($source['host'] ?? '')) !== strtolower((string) ($home['host'] ?? ''))
-            || (int) ($source['port'] ?? 0) !== (int) ($home['port'] ?? 0)
+            || self::origin_port($source) !== self::origin_port($home)
         ) {
             return '';
         }

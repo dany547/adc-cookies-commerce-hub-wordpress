@@ -9,6 +9,8 @@ $GLOBALS['feed_module_transients'] = array();
 $GLOBALS['feed_module_scheduled'] = array();
 $GLOBALS['feed_module_scheduled_events'] = array();
 $GLOBALS['feed_module_probe_calls'] = 0;
+$GLOBALS['feed_module_prepare_calls'] = 0;
+$GLOBALS['feed_module_storage_inspect'] = '';
 function add_action(string $hook, callable|array|string $callback, int $priority = 10, int $accepted_args = 1): void
 {
     $GLOBALS['feed_module_hooks'][] = array($hook, $callback, $priority, $accepted_args);
@@ -29,7 +31,18 @@ function wp_schedule_event(int $timestamp, string $recurrence, string $hook): bo
 final class ADC_Feed_Store
 {
     public const STORAGE_PROBE_TRANSIENT = 'adc_feed_storage_probe';
-    public static function prepare_storage_directory(): string { return sys_get_temp_dir(); }
+    /** Stub: counts calls so the test can prove requirements() never prepares storage. */
+    public static function prepare_storage_directory(): string
+    {
+        $GLOBALS['feed_module_prepare_calls']++;
+        return sys_get_temp_dir();
+    }
+    /** Stub: passive inspection result controlled by the test ('' means storage is not ready). */
+    public static function inspect_storage_directory(): string
+    {
+        $path = $GLOBALS['feed_module_storage_inspect'] ?? '';
+        return is_string($path) ? $path : '';
+    }
     /** Stub: counts calls so the test can prove requirements() never runs the live HTTP probe. */
     public static function storage_autotest(): array
     {
@@ -69,6 +82,21 @@ check($requirements[3]['ok'] === class_exists('XMLWriter'), 'XMLWriter requireme
 check($GLOBALS['feed_module_probe_calls'] === 0, 'requirements() never runs storage_autotest() when the transient is missing');
 check($requirements[5]['status'] === 'storage_probe_unavailable' && $requirements[5]['ok'] && $requirements[5]['warning']
     && str_contains($requirements[5]['label'], 'neconfirmată'), 'missing transient is reported as unverified, non-blocking');
+
+// Storage is only inspected: a missing directory is never created by requirements().
+$missing_dir = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'adc-feed-missing-' . bin2hex(random_bytes(8));
+check(!is_dir($missing_dir), 'temporary storage path starts absent');
+$GLOBALS['feed_module_storage_inspect'] = '';
+$not_ready = ADC_Feed_Module::requirements();
+check(!is_dir($missing_dir), 'requirements() does not create the storage directory');
+check($GLOBALS['feed_module_prepare_calls'] === 0, 'requirements() never calls prepare_storage_directory()');
+check(!$not_ready[4]['ok'], 'storage_writable is false when inspect reports storage is not prepared');
+
+// An existing writable directory reported by inspect makes storage_writable true.
+$GLOBALS['feed_module_storage_inspect'] = sys_get_temp_dir();
+check(ADC_Feed_Module::requirements()[4]['ok'] === true, 'storage_writable is true when inspect returns an existing writable directory');
+check($GLOBALS['feed_module_prepare_calls'] === 0, 'storage_writable check stays passive');
+$GLOBALS['feed_module_storage_inspect'] = '';
 
 // Cached exposed result is read as-is.
 $GLOBALS['feed_module_transients'][$probe_key] = array('status' => 'storage_exposed', 'ok' => true, 'warning' => true, 'exposed' => true, 'checked_at' => 1);

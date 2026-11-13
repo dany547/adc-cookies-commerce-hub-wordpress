@@ -34,7 +34,8 @@ final class ADC_Feed_Module implements ADC_Module_Interface
      */
     public static function requirements(): array
     {
-        $directory = class_exists('ADC_Feed_Store') ? ADC_Feed_Store::prepare_storage_directory() : '';
+        // Passive check only: rendering a tab must never create or write the storage directory.
+        $directory = class_exists('ADC_Feed_Store') ? ADC_Feed_Store::inspect_storage_directory() : '';
         $probe = class_exists('ADC_Feed_Store')
             ? self::cached_storage_probe()
             : array('status' => 'storage_unavailable', 'ok' => false, 'warning' => true, 'exposed' => false);

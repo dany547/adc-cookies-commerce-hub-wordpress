@@ -258,6 +258,34 @@ final class ADC_Feed_Store
         return is_link($base) || is_link($directory) ? '' : $directory;
     }
 
+    /**
+     * Passively check storage: never creates, chmods or writes anything.
+     *
+     * Returns the real path only when the directory already exists, is not a symlink,
+     * is writable, and its index.php guard is a regular readable file starting with "<?php".
+     * Returns '' otherwise, including when storage has not been prepared yet.
+     */
+    public static function inspect_storage_directory(): string
+    {
+        $directory = self::storage_directory();
+        if ('' === $directory || is_link($directory) || !is_dir($directory)) {
+            return '';
+        }
+        $real = realpath($directory);
+        if (false === $real || !is_dir($real) || !is_writable($real)) {
+            return '';
+        }
+        $index = $real . DIRECTORY_SEPARATOR . 'index.php';
+        if (is_link($index) || !is_file($index) || !is_readable($index)) {
+            return '';
+        }
+        $contents = file_get_contents($index);
+        if (!is_string($contents) || !str_starts_with($contents, '<?php')) {
+            return '';
+        }
+        return $real;
+    }
+
     /** Create persistent storage; guarded PHP snapshots do not depend on server config files. */
     public static function prepare_storage_directory(): string
     {

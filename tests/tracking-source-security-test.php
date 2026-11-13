@@ -68,6 +68,16 @@ check('' === $source('https://site.evil.example/product'), 'look-alike host reje
 check('' === $source('https://shop.example.test:8443/product'), 'different port rejected');
 check('' === $source('http://shop.example.test/product'), 'different scheme rejected');
 check('' === $source('https://user:pass@shop.example.test/product'), 'userinfo rejected');
+check('https://shop.example.test/product' === $source('https://shop.example.test:443/product'), 'explicit default https port accepted and omitted in output');
+check('' === $source('https://shop.example.test:80/product'), 'wrong default port for https rejected');
+$GLOBALS['test_home'] = 'https://shop.example.test:443';
+check('https://shop.example.test:443/product' === $source('https://shop.example.test/product'), 'implicit client https port accepted and explicit home port retained');
+$GLOBALS['test_home'] = 'https://shop.example.test';
+check('' === $source('https://shop.example.test:8443/product'), 'non-default https port rejected');
+check('' === $source('http://shop.example.test/product'), 'scheme mismatch against https rejected');
+$GLOBALS['test_home'] = 'http://shop.example.test';
+check('http://shop.example.test/product' === $source('http://shop.example.test:80/product'), 'explicit default http port accepted and omitted in output');
+$GLOBALS['test_home'] = 'https://shop.example.test';
 
 $GLOBALS['test_settings'] = array('events' => array('item_id_source' => 'id'));
 $items = invoke_private(ADC_Tracking_Rest::class, 'rebuild_items', array(array(array('id' => 7, 'qty' => -20), array('id' => 8, 'qty' => 999999999))));
