@@ -125,13 +125,17 @@ final class ADC_Feed_Params
         return $errors;
     }
 
-    /** Apply enabled rows; required values override profile defaults and optional values go to extra. */
-    public static function apply(array $item, array $params, string $channel): array
+    /**
+     * Apply enabled rows; required values override profile defaults and optional values go to extra.
+     *
+     * @param bool $validated True when the caller already ran validate() on these params (skips re-validation per item).
+     */
+    public static function apply(array $item, array $params, string $channel, bool $validated = false): array
     {
         if (!class_exists('ADC_Feed_Field_Registry')) {
             return $item;
         }
-        if (array() !== self::validate($channel, $params)) {
+        if (!$validated && array() !== self::validate($channel, $params)) {
             $item['param_warnings'] = array('params_invalid');
             return $item;
         }

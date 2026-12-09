@@ -323,7 +323,7 @@ final class ADC_Gtm implements ADC_Module_Interface
         $js = '(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({"gtm.start":'
             . 'new Date().getTime(),event:"gtm.js"});var f=d.getElementsByTagName(s)[0],'
             . 'j=d.createElement(s),dl=l!=="dataLayer"?"&l="+l:"";j.async=true;j.src='
-            . wp_json_encode($src, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) . ';'
+            . wp_json_encode($src, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) . '+dl;'
             . 'f.parentNode.insertBefore(j,f);})(window,document,"script",'
             . wp_json_encode($name, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) . ','
             . wp_json_encode($id, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) . ');';

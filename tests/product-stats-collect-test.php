@@ -103,7 +103,7 @@ function wp_salt(string $scheme = 'auth'): string { return 'offline'; }
 function get_transient(string $key): mixed { $GLOBALS['test_transient_reads']++; return $GLOBALS['test_transients'][$key] ?? false; }
 function set_transient(string $key, mixed $value, int $expiration = 0): bool { $GLOBALS['test_transients'][$key] = $value; return true; }
 function get_post(int $id): object|null { return isset($GLOBALS['test_posts'][$id]) ? (object) $GLOBALS['test_posts'][$id] : null; }
-function wc_get_product(int $id): WC_Product|false { return get_post($id) ? new WC_Product($id === 33 ? 31 : 0) : false; }
+function wc_get_product(int $id): WC_Product|false { $GLOBALS['wc_get_product_calls'] = ($GLOBALS['wc_get_product_calls'] ?? 0) + 1; return get_post($id) ? new WC_Product($id === 33 ? 31 : 0) : false; }
 function wc_get_order(int $id): WC_Order|false { return $GLOBALS['test_orders'][$id] ?? false; }
 function is_checkout(): bool { return $GLOBALS['is_checkout']; }
 function is_order_received_page(): bool { return false; }
@@ -140,6 +140,9 @@ ADC_Product_Stats::capture_checkout_consent($checkout_order);
 check_collect($checkout_order->get_meta('_adc_stats_consent') === '1', 'enabled checkout records granted statistics consent');
 $before_reads = $GLOBALS['test_transient_reads'];
 $invalid_token = ADC_Product_Stats::handle_event(new WP_REST_Request(['token' => 'invalid', 'metric' => 'view', 'product_id' => 31]));
+$calls_before = $GLOBALS['wc_get_product_calls'] ?? 0;
+$invalid_token_again = ADC_Product_Stats::handle_event(new WP_REST_Request(['token' => 'invalid', 'metric' => 'view', 'product_id' => 31]));
+check_collect(($GLOBALS['wc_get_product_calls'] ?? 0) === $calls_before && $invalid_token_again instanceof WP_Error, 'invalid token is rejected before the product lookup (wc_get_product not called)');
 check_collect($invalid_token instanceof WP_Error && ($invalid_token->data['status'] ?? 0) === 403 && $GLOBALS['test_transient_reads'] === $before_reads, 'invalid token is rejected without consuming the limiter');
 
 // Token accepts the prior daily period; throttling buckets are metric + canonical product + minute.

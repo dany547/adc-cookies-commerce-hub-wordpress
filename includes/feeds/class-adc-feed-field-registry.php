@@ -41,6 +41,12 @@ final class ADC_Feed_Field_Registry
     /** Supported channels, in display order. */
     private const CHANNELS = array('google', 'meta', 'tiktok');
 
+    /** @var array<string,array<string,array>> Memoized field definitions keyed by "locale|channel". */
+    private static array $fields_cache = array();
+
+    /** @var array<string,string[]> Memoized required keys keyed by "locale|channel". */
+    private static array $required_cache = array();
+
     /**
      * Supported channels.
      *
@@ -60,13 +66,22 @@ final class ADC_Feed_Field_Registry
     public static function fields(string $channel): array
     {
         $channel = strtolower(trim($channel));
+        // Definitions are static per channel and locale; build them once (each build runs ~100+ __() calls).
+        $locale = function_exists('get_locale') ? (string) get_locale() : '';
+        $cache_key = $locale . '|' . $channel;
+        if (isset(self::$fields_cache[$cache_key])) {
+            return self::$fields_cache[$cache_key];
+        }
 
-        return match ($channel) {
+        $fields = match ($channel) {
             'google' => self::google_fields(),
             'meta' => self::meta_fields(),
             'tiktok' => self::tiktok_fields(),
             default => array(),
         };
+        self::$fields_cache[$cache_key] = $fields;
+
+        return $fields;
     }
 
     /**
@@ -77,12 +92,17 @@ final class ADC_Feed_Field_Registry
      */
     public static function required_keys(string $channel): array
     {
+        $cache_key = (function_exists('get_locale') ? (string) get_locale() : '') . '|' . strtolower(trim($channel));
+        if (isset(self::$required_cache[$cache_key])) {
+            return self::$required_cache[$cache_key];
+        }
         $keys = array();
         foreach (self::fields($channel) as $field) {
             if (true === $field['required']) {
                 $keys[] = $field['key'];
             }
         }
+        self::$required_cache[$cache_key] = $keys;
 
         return $keys;
     }

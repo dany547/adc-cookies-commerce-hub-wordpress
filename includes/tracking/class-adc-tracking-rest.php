@@ -437,7 +437,7 @@ final class ADC_Tracking_Rest implements ADC_Module_Interface
 
             $item = array(
                 'item_id'   => 'sku' === $id_source && $product->get_sku() ? $product->get_sku() : (string) $product->get_id(),
-                'item_name' => mb_substr($product->get_name(), 0, 100),
+                'item_name' => self::clamp($product->get_name(), 100),
                 'price'     => $price,
                 'quantity'  => $qty,
             );
@@ -585,7 +585,7 @@ final class ADC_Tracking_Rest implements ADC_Module_Interface
             $attr['client_ip'] = substr($ip, 0, 45);
         }
         if ('' !== $ua) {
-            $attr['user_agent'] = mb_substr($ua, 0, 500);
+            $attr['user_agent'] = self::clamp($ua, 500);
         }
 
         return $attr;
@@ -684,6 +684,18 @@ final class ADC_Tracking_Rest implements ADC_Module_Interface
     {
         $value = $body[$key] ?? '';
 
-        return is_scalar($value) ? mb_substr(trim((string) $value), 0, $max) : '';
+        return is_scalar($value) ? self::clamp(trim((string) $value), $max) : '';
+    }
+
+    /**
+     * Length-capped string, counted in characters when mbstring is available.
+     *
+     * @param string $value Raw value.
+     * @param int    $max   Max length.
+     * @return string Capped value.
+     */
+    private static function clamp(string $value, int $max): string
+    {
+        return function_exists('mb_substr') ? mb_substr($value, 0, $max) : substr($value, 0, $max);
     }
 }

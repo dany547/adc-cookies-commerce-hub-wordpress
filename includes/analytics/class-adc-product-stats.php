@@ -123,10 +123,10 @@ final class ADC_Product_Stats implements ADC_Module_Interface
         if (!in_array($metric, ['view'], true) || !is_numeric($raw_product_id) || (string) (int) $raw_product_id !== (string) $raw_product_id) {
             return $response();
         }
-        $product_id = self::canonical_product_id((int) $raw_product_id);
-        if ($product_id < 1) { return $response(); }
         $token = is_scalar($params['token'] ?? null) ? (string) $params['token'] : '';
         if (!self::valid_token($token)) { return self::rest_error('adc_product_stats_token', 403); }
+        $product_id = self::canonical_product_id((int) $raw_product_id);
+        if ($product_id < 1) { return $response(); }
         $mapped = 'views';
         if (!self::take_rate_limit($mapped, $product_id)) { return $response(); }
         self::increment($mapped, $product_id);

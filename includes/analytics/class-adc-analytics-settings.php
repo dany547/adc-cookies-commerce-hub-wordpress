@@ -83,7 +83,7 @@ final class ADC_Analytics_Settings implements ADC_Module_Interface
             'commerce_ack'                   => false,
             'paid_statuses'                  => array('processing', 'completed'),
             'retention_commerce_days'        => 730,
-            'retention_ledger_days'          => 365,
+            'retention_ledger_days'          => 730,
 
             // B. Traffic counting (real switch + acknowledgement, off by default).
             'enabled_traffic'                => false,
@@ -222,7 +222,7 @@ final class ADC_Analytics_Settings implements ADC_Module_Interface
             'traffic'  => self::clamp_int(ADC_Settings::get(self::GROUP, 'retention_traffic_days', 90), self::RETENTION_TRAFFIC),
             'commerce' => self::clamp_int(ADC_Settings::get(self::GROUP, 'retention_commerce_days', 730), self::RETENTION_COMMERCE),
             'ledger'   => max(
-                self::clamp_int(ADC_Settings::get(self::GROUP, 'retention_ledger_days', 365), self::RETENTION_LEDGER),
+                self::clamp_int(ADC_Settings::get(self::GROUP, 'retention_ledger_days', 730), self::RETENTION_LEDGER),
                 self::retention_days('commerce')
             ),
             default    => 0,

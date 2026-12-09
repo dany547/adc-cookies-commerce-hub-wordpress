@@ -377,7 +377,7 @@ $id = ADC_Feed_Store::create(array(
 ));
 $GLOBALS['generator_options']['adc_feed_lock_' . $id] = array('token' => str_repeat('b', 32), 'expires' => time() - 1);
 $result = ADC_Feed_Generator::run($id);
-generator_check($result['ok'] === true && !empty($GLOBALS['generator_probe_exposed']), 'valid catalog generation continues despite an informational exposed-storage probe');
+generator_check($result['ok'] === true && empty($GLOBALS['generator_probe_exposed']), 'valid catalog generation succeeds and no longer runs the loopback exposure probe per generation');
 generator_check($GLOBALS['wpdb']->option_updates >= 5 && !isset($GLOBALS['generator_options']['adc_feed_lock_' . $id]), 'expired lease is atomically taken over, renewed between pages, and released by its token');
 generator_check($result['examined'] === 250 && $result['exported'] === 250, 'generation paginates across multiple 100-product WooCommerce pages');
 generator_check(count($GLOBALS['wpdb']->progress_updates) >= 3

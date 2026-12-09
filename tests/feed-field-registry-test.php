@@ -21,6 +21,7 @@ if (!function_exists('__')) {
      */
     function __(string $text, string $domain = 'default'): string
     {
+        $GLOBALS['adc_gettext_calls'] = ($GLOBALS['adc_gettext_calls'] ?? 0) + 1;
         return $text;
     }
 }
@@ -315,5 +316,20 @@ if (class_exists('ADC_Feed_Params') && method_exists('ADC_Feed_Params', 'default
         check($param_errors === array(), "{$channel}: registry defaults validate in ADC_Feed_Params (" . json_encode($param_errors) . ')');
     }
 }
+
+// 11. Definitions are memoized: repeated calls (the generator does ~6/product) must not re-run __().
+foreach ($registry::channels() as $channel) {
+    $registry::fields($channel);
+    $registry::required_keys($channel);
+}
+$gettext_before = (int) ($GLOBALS['adc_gettext_calls'] ?? 0);
+for ($i = 0; $i < 100; $i++) {
+    foreach ($registry::channels() as $channel) {
+        $registry::fields($channel);
+        $registry::required_keys($channel);
+        $registry::get($channel, 'title');
+    }
+}
+check((int) ($GLOBALS['adc_gettext_calls'] ?? 0) === $gettext_before, 'repeated fields()/required_keys()/get() calls perform zero __() invocations after the first build');
 
 echo "feed-field-registry-test: PASS\n";

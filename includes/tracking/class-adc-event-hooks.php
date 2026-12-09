@@ -562,7 +562,9 @@ final class ADC_Event_Hooks implements ADC_Module_Interface
             return;
         }
 
-        $event_id = ADC_Event_Id::for_order($user->ID, 'login');
+        // One id per authentication, not per user: a constant login.{id} made
+        // every later login look like a duplicate within the dedup window.
+        $event_id = ADC_Event_Id::random();
         if (self::already_emitted($event_id) || self::user_excluded($user->ID)) {
             return;
         }
@@ -715,9 +717,11 @@ final class ADC_Event_Hooks implements ADC_Module_Interface
     {
         $items = ADC_Event_Builder::product_to_item($product, array('qty' => $qty));
         $mode  = ADC_Event_Builder::value_mode();
+        // Unit price only: with 'qty' these helpers return the line total and
+        // the value below would be inflated by qty once more.
         $price = 'incl_tax' === $mode
-            ? (float) wc_get_price_including_tax($product, array('qty' => $qty))
-            : (float) wc_get_price_excluding_tax($product, array('qty' => $qty));
+            ? (float) wc_get_price_including_tax($product)
+            : (float) wc_get_price_excluding_tax($product);
 
         $state = class_exists('ADC_Consent') ? ADC_Consent::current() : null;
         $user  = null;

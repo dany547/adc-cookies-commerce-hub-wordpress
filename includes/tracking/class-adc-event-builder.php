@@ -63,7 +63,8 @@ final class ADC_Event_Builder
             $user = ADC_Advanced_Matching::from_order($order);
             if (class_exists('ADC_Consent')) {
                 $session_user = ADC_Advanced_Matching::from_session();
-                $user         = $user->merge($session_user); // order billing wins (§3.4).
+                // merge() lets its argument win: order billing over session (§3.4).
+                $user = null !== $session_user ? $session_user->merge($user) : $user;
             }
         }
 
@@ -124,9 +125,11 @@ final class ADC_Event_Builder
         $qty = max(1, (int) ($context['qty'] ?? 1));
         $mode = self::value_mode();
 
+        // Unit price only: passing 'qty' makes these helpers return the line
+        // total, which callers then multiply by qty again (value × qty²).
         $price = 'incl_tax' === $mode
-            ? (float) wc_get_price_including_tax($product, array('qty' => $qty))
-            : (float) wc_get_price_excluding_tax($product, array('qty' => $qty));
+            ? (float) wc_get_price_including_tax($product)
+            : (float) wc_get_price_excluding_tax($product);
 
         $item = array(
             'item_id'   => self::item_id_for($product),
@@ -195,6 +198,7 @@ final class ADC_Event_Builder
             $subtotal = (float) $item->get_subtotal(); // ex-tax, before line discount.
             $total    = (float) $item->get_total();    // ex-tax, after discount.
             $tax_total = (float) $item->get_total_tax();
+            $subtotal_tax = (float) $item->get_subtotal_tax();
 
             $price = 'incl_tax' === $mode
                 ? ($total + $tax_total) / $qty
@@ -208,9 +212,11 @@ final class ADC_Event_Builder
                         'qty'     => $qty,
                         'index'   => $index,
                         'coupon'  => implode(',', $order->get_coupon_codes()),
-                        'discount' => 'incl_tax' === $mode
-                            ? ($subtotal - $total) + $tax_total
-                            : ($subtotal - $total),
+                        // incl_tax: compare both sides with their own tax, so the
+                        // tax of a non-discounted line never reads as a discount.
+                        'discount' => round('incl_tax' === $mode
+                            ? ($subtotal + $subtotal_tax) - ($total + $tax_total)
+                            : ($subtotal - $total), wc_get_price_decimals()),
                     )
                 );
                 $entry['price']    = round($price, wc_get_price_decimals());

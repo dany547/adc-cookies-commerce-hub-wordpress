@@ -125,7 +125,7 @@ final class ADC_Analytics_Store
     {
         if(!self::validDate($before_date))return 0;
         $allowed=[ADC_Analytics_Schema::TRAFFIC,ADC_Analytics_Schema::INTERACTIONS,ADC_Analytics_Schema::COMMERCE,ADC_Analytics_Schema::PRODUCTS,ADC_Analytics_Schema::CAMPAIGNS];
-        if($table_key==='ledger') { $commerce=(int)ADC_Settings::get('analytics','retention_commerce_days',365); $ledger=(int)ADC_Settings::get('analytics','retention_ledger_days',$commerce); if($ledger<$commerce)return 0; $table_key=ADC_Analytics_Schema::LEDGER; $column='stat_date'; }
+        if($table_key==='ledger') { $commerce=ADC_Analytics_Settings::retention_days('commerce'); $ledger=ADC_Analytics_Settings::retention_days('ledger'); if($ledger<$commerce)return 0; $table_key=ADC_Analytics_Schema::LEDGER; $column='stat_date'; }
         else { if(!in_array($table_key,$allowed,true))return 0; $column='stat_date'; }
         global $wpdb; return (int)$wpdb->query($wpdb->prepare('DELETE FROM %i WHERE '.$column.' < %s',self::table($table_key),$before_date));
     }

@@ -278,7 +278,7 @@ final class ADC_Advanced_Matching implements ADC_Module_Interface
 
         switch ($field) {
             case 'em':
-                $email = mb_strtolower($value, 'UTF-8');
+                $email = self::lower($value);
                 if ('ga4' === $platform) {
                     $email = self::ga4_email($email);
                 }
@@ -294,19 +294,30 @@ final class ADC_Advanced_Matching implements ADC_Module_Interface
                 // Lowercase, keep UTF-8 letters (Romanian diacritics), drop punctuation/digits/whitespace.
                 $no_symbols = (string) preg_replace('/[^\p{L}\s]/u', '', $value);
 
-                return (string) preg_replace('/\s+/u', '', mb_strtolower($no_symbols, 'UTF-8'));
+                return (string) preg_replace('/\s+/u', '', self::lower($no_symbols));
 
             case 'st':
             case 'country':
                 $letters = (string) preg_replace('/[^A-Za-z]/', '', $value);
 
-                return substr(mb_strtolower($letters, 'UTF-8'), 0, 2);
+                return substr(self::lower($letters), 0, 2);
 
             case 'zp':
-                return str_replace(' ', '', mb_strtolower($value, 'UTF-8'));
+                return str_replace(' ', '', self::lower($value));
         }
 
         return '';
+    }
+
+    /**
+     * Lowercase a value without requiring mbstring (ASCII fallback only).
+     *
+     * @param string $value Raw value.
+     * @return string Lowercased value.
+     */
+    private static function lower(string $value): string
+    {
+        return function_exists('mb_strtolower') ? mb_strtolower($value, 'UTF-8') : strtolower($value);
     }
 
     /**

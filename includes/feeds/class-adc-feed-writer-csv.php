@@ -130,12 +130,12 @@ final class ADC_Feed_Writer_Csv
     }
 
     /** Serialize one normalized catalog item. */
-    public function write_item(array $item): bool
+    public function write_item(array $item, ?array $mapped = null): bool
     {
         if (!$this->opened) {
             return false;
         }
-        $mapped = $this->profile::map_item($item, $this->config);
+        $mapped ??= $this->profile::map_item($item, $this->config);
         $row = array();
         foreach ($this->fields as $field) {
             $value = $mapped[$field] ?? '';

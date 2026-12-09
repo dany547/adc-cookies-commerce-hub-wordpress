@@ -68,13 +68,13 @@ final class ADC_Feed_Writer_Rss
     }
 
     /** Write one normalized product item using Google attribute names. */
-    public function write_item(array $item): bool
+    public function write_item(array $item, ?array $mapped = null): bool
     {
         if (!$this->opened) {
             return false;
         }
 
-        $mapped = $this->profile::map_item($item, $this->config);
+        $mapped ??= $this->profile::map_item($item, $this->config);
         if (class_exists('XMLWriter')) {
             $writer = $this->writer;
             $writer->startElement('item');

@@ -353,7 +353,7 @@ final class ADC_Feed_Generator
                 $result['examined'] += $examined;
                 foreach ($items as $item) {
                     if (class_exists('ADC_Feed_Params')) {
-                        $item = ADC_Feed_Params::apply($item, $params, $channel);
+                        $item = ADC_Feed_Params::apply($item, $params, $channel, true);
                     }
                     foreach ((array) ($item['param_warnings'] ?? array()) as $warning) {
                         self::add_diagnostic($result, 'warnings', (string) $warning);
@@ -386,6 +386,7 @@ final class ADC_Feed_Generator
                         }
                     }
                     $mapped_item = $profile_class::map_item($item, $config);
+                    $writer_mapped = $mapped_item;
                     unset($mapped_item['price'], $mapped_item['sale_price']);
                     $validation_item = 'google' === $channel ? $item : array_merge($item, $mapped_item);
                     $validation_item = array_merge($validation_item, is_array($item['extra'] ?? null) ? $item['extra'] : array());
@@ -406,7 +407,7 @@ final class ADC_Feed_Generator
                         }
                         continue;
                     }
-                    if (!$writer->write_item($item)) {
+                    if (!$writer->write_item($item, $writer_mapped)) {
                         throw new RuntimeException('feed_write_failed');
                     }
                     ++$result['exported'];
@@ -573,6 +574,38 @@ final class ADC_Feed_Generator
         return $config;
     }
 
+    /**
+     * Resolve the validator callable once per class (reflection + instance), not once per product.
+     *
+     * @return array{reflection:ReflectionMethod,instance:?object,two_args:bool}|null Null when no usable method exists.
+     */
+    private static function resolve_validator(string $class): ?array
+    {
+        static $cache = array();
+        if (array_key_exists($class, $cache)) {
+            return $cache[$class];
+        }
+        $cache[$class] = null;
+        foreach (array('validate_item', 'validate') as $candidate) {
+            if (!method_exists($class, $candidate)) {
+                continue;
+            }
+            try {
+                $reflection = new ReflectionMethod($class, $candidate);
+                $cache[$class] = array(
+                    'reflection' => $reflection,
+                    'instance'   => $reflection->isStatic() ? null : new $class(),
+                    'two_args'   => $reflection->getNumberOfParameters() >= 2,
+                );
+            } catch (Throwable) {
+                $cache[$class] = null;
+            }
+            break;
+        }
+
+        return $cache[$class];
+    }
+
     /** Validate an item with the optional Google validator when it is present. */
     private static function validate_item(array $item, array $config, string $validator_class): array
     {
@@ -580,26 +613,18 @@ final class ADC_Feed_Generator
             return array('errors' => array(), 'warnings' => array());
         }
 
-        $class = $validator_class;
-        $method = null;
-        foreach (array('validate_item', 'validate') as $candidate) {
-            if (method_exists($class, $candidate)) {
-                $method = $candidate;
-                break;
-            }
-        }
-        if (null === $method) {
+        $resolved = self::resolve_validator($validator_class);
+        if (null === $resolved) {
             return array('errors' => array('feed_validator_api_missing'), 'warnings' => array());
         }
 
         try {
-            $reflection = new ReflectionMethod($class, $method);
-            $validator = $reflection->isStatic() ? $class : new $class();
+            $reflection = $resolved['reflection'];
             $arguments = array($item);
-            if ($reflection->getNumberOfParameters() >= 2) {
+            if ($resolved['two_args']) {
                 $arguments[] = $config;
             }
-            $response = $reflection->invokeArgs($reflection->isStatic() ? null : $validator, $arguments);
+            $response = $reflection->invokeArgs($resolved['instance'], $arguments);
             if (is_bool($response)) {
                 return $response
                     ? array('errors' => array(), 'warnings' => array())
@@ -638,7 +663,7 @@ final class ADC_Feed_Generator
     {
         $directory = ADC_Feed_Store::prepare_storage_directory();
         if ('' !== $directory) {
-            ADC_Feed_Store::storage_autotest();
+            // The loopback exposure probe (up to 3s) is not run per generation: its result was discarded.
         }
         return $directory;
     }

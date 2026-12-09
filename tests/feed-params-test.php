@@ -125,6 +125,8 @@ $google[] = array('field' => 'product_type', 'source' => array('type' => 'templa
 $applied = ADC_Feed_Params::apply(array('feed_item_id' => 'p-1', 'title' => 'original', 'availability' => 'in_stock', 'attributes' => array(), '_source_values' => array('sku' => 'sku-1', 'title' => 'Green tea')), $google, 'google');
 params_check(($applied['title'] ?? '') === 'Offer: TEA!', 'ordered transforms run without evaluating code and required values override the normalized item');
 params_check(($applied['extra']['product_type'] ?? '') === 'Green tea - sku-1', 'safe native placeholders are expanded in a template and optional values land in extra');
+$applied_prevalidated = ADC_Feed_Params::apply(array('feed_item_id' => 'p-1', 'title' => 'original', 'availability' => 'in_stock', 'attributes' => array(), '_source_values' => array('sku' => 'sku-1', 'title' => 'Green tea')), $google, 'google', true);
+params_check($applied_prevalidated === $applied, 'apply() with $validated=true yields the same item as the self-validating call');
 $source_values = array(
     'attribute:pa_color' => 'Green', 'taxonomy:product_brand' => 'TeaCo', 'meta:_adc_feed_tagline' => 'Herbal',
     'category_map' => '1234', 'title' => 'Green tea', 'sku' => 'sku-1',
