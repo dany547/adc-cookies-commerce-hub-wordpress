@@ -457,7 +457,7 @@ $GLOBALS['adc_test_cookies']         = array();
 $unavail = render_tab( $dash );
 foreach ( array( 'Conflicte de tracking', 'Cookie-uri neclasificate' ) as $label ) {
 	$item = stat_item( $unavail, $label );
-	check( '' !== $item && str_contains( $item, 'adc-stat--unavailable' ) && str_contains( $item, '—' ), "D4: \"$label\" is unavailable with value — when no data" );
+	check( '' !== $item && str_contains( $item, 'adc-stat--unavailable' ) && str_contains( $item, 'adc-stat__value">-' ), "D4: \"$label\" is unavailable with a hyphen value when no data" );
 }
 
 $GLOBALS['adc_test_conflict_report'] = array( 'findings' => array(), 'summary' => array( 'conflict' => 0, 'warning' => 2 ), 'generated' => 1715294400 );

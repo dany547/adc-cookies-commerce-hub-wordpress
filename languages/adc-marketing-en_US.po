@@ -5,9 +5,9 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Adcelerum Commerce Hub 2.2.1\n"
+"Project-Id-Version: Adcelerum Commerce Hub 2.7.7\n"
 "Report-Msgid-Bugs-To: \n"
-"PO-Revision-Date: 2026-11-13 16:42+0000\n"
+"PO-Revision-Date: 2026-11-26 14:12+0000\n"
 "Last-Translator: Adcelerum Commerce Hub build\n"
 "Language-Team: English\n"
 "Language: en_US\n"
@@ -15,27 +15,6 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
-
-msgid ""
-msgstr "Project-Id-Version: Adcelerum Commerce Hub 2.2.1\nReport-Msgid-Bugs-To: "
-"\nPO-Revision-Date: 2026-11-13 16:42+0000\nLast-Translator: Adcelerum "
-"Commerce Hub build\nLanguage-Team: English\nLanguage: en_US\nMIME-Version: "
-"1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: "
-"8bit\nPlural-Forms: nplurals=2; plural=(n != 1);\n"
-
-msgid ""
-msgstr "Project-Id-Version: Adcelerum Commerce Hub 2.2.1\nReport-Msgid-Bugs-To: "
-"\nPO-Revision-Date: 2026-11-13 16:26+0000\nLast-Translator: Adcelerum "
-"Commerce Hub build\nLanguage-Team: English\nLanguage: en_US\nMIME-Version: "
-"1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: "
-"8bit\nPlural-Forms: nplurals=2; plural=(n != 1);\n"
-
-msgid ""
-msgstr "Project-Id-Version: Adcelerum Commerce Hub 2.2.1\nReport-Msgid-Bugs-To: "
-"\nPO-Revision-Date: 2026-11-11 12:59+0000\nLast-Translator: Adcelerum "
-"Commerce Hub build\nLanguage-Team: English\nLanguage: en_US\nMIME-Version: "
-"1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: "
-"8bit\nPlural-Forms: nplurals=2; plural=(n != 1);\n"
 
 msgid "Adcelerum Commerce Hub"
 msgstr "Adcelerum Commerce Hub"
@@ -71,16 +50,8 @@ msgstr "The form security could not be verified. Reload the page and try again."
 msgid "Tab necunoscut."
 msgstr "Unknown tab."
 
-msgid "Dashboard"
-msgstr "Dashboard"
-
 msgid "Cookies"
 msgstr "Cookies"
-
-msgid "Consimțământ GDPR pentru cookies, măsurare prin GTM și conversii "
-"server-side (Meta, GA4, TikTok) pentru magazinul tău WooCommerce."
-msgstr "GDPR cookie consent, GTM measurement and server-side conversions (Meta, "
-"GA4, TikTok) for your WooCommerce store."
 
 msgid "Măsurare"
 msgstr "Measurement"
@@ -88,26 +59,11 @@ msgstr "Measurement"
 msgid "Integrări"
 msgstr "Integrations"
 
-msgid "Jurnale & Debug"
-msgstr "Logs & Debug"
-
 msgid "Altele"
 msgstr "Other"
 
-msgid "Navigare setări Adcelerum Commerce Hub"
-msgstr "Adcelerum Commerce Hub settings navigation"
-
-msgid "Tab-uri din grupul %s"
-msgstr "Tabs in the %s group"
-
-msgid "Analytics (setări)"
-msgstr "Analytics (settings)"
-
 msgid "Acces limitat la administratori."
 msgstr "Access limited to administrators."
-
-msgid "Vezi rapoartele în Dashboard"
-msgstr "View the reports in the Dashboard"
 
 msgid "Setările de analiză operațională au fost salvate."
 msgstr "Operational analytics settings saved."
@@ -123,38 +79,8 @@ msgstr "Processing"
 msgid "Finalizate"
 msgstr "Completed"
 
-msgid "Draft de notificare (nezvălit, nepublicat): operator [nume firmă, date de "
-"contact]; scop: contoare operaționale agregate pentru paginații și comenzi; "
-"categorii de date: număr de cereri de pagină pe zi, canal și tip de pagină "
-"(agregat, fără identificatori), agregate de comandă pe monedă; temeiuri "
-"propuse: interes legitim evaluat (trafic) și executarea contractului "
-"(raportare financiară din comenzile proprii); referință LIA: [id document / "
-"data]; retenție: trafic [zile], financiar [zile], registru de deduplicare "
-"[zile]; destinatari: niciunul extern — datele rămân în baza de date "
-"WordPress; drepturi: acces, rectificare, ștergere, obiecție, plângere la "
-"ANSPDCP; contact/DPO: [date]. Contorul de trafic este anonim-agregat: nu "
-"instaurează cookie-uri, nu citește sesiuni, ID-uri de utilizator, adrese "
-"IP, user agent sau referer, nu folosește JavaScript de urmărire și nu "
-"amprentează dispozitivele; cererile care trimit Sec-GPC: 1 sau DNT: 1 nu "
-"sunt numărate, iar vizitele administratorilor autentificați pot fi excluse. "
-"Textul nu declară conformitatea; necesită validare juridică înainte de "
-"publicare."
-msgstr "Draft privacy notice (undisclosed, unpublished): controller [company name, "
-"contact details]; purpose: aggregated operational counters for page views "
-"and orders; data categories: page request counts per day, channel and page "
-"type (aggregated, without identifiers), order aggregates per currency; "
-"proposed lawful bases: evaluated legitimate interest (traffic) and "
-"performance of a contract (financial reporting from your own orders); LIA "
-"reference: [document id / date]; retention: traffic [days], financial "
-"[days], deduplication register [days]; recipients: none external — the data "
-"stays in the WordPress database; rights: access, rectification, erasure, "
-"objection, complaint to the supervisory authority; contact/DPO: [details]. "
-"The traffic counter is anonymous and aggregated: it sets no cookies, does "
-"not read sessions, user IDs, IP addresses, user agent or referer, uses no "
-"tracking JavaScript and does not fingerprint devices; requests sending "
-"Sec-GPC: 1 or DNT: 1 are not counted, and visits by logged-in "
-"administrators may be excluded. This text does not declare compliance; it "
-"needs legal review before publication."
+msgid "Draft de notificare (neavizat, nepublicat): operator [nume firmă, date de contact]; scop: contoare operaționale agregate pentru vizualizări de pagină și comenzi; categorii de date: număr de cereri de pagină pe zi, canal și tip de pagină (agregat, fără identificatori), agregate de comandă pe monedă; temeiuri propuse: interes legitim evaluat (trafic) și executarea contractului (raportare financiară din comenzile proprii); referință LIA: [id document / data]; retenție: trafic [zile], financiar [zile], registru de deduplicare [zile]; destinatari: niciunul extern (datele rămân în baza de date WordPress); drepturi: acces, rectificare, ștergere, obiecție, plângere la ANSPDCP; contact/DPO: [date]. Contorul de trafic este anonim-agregat: nu instaurează cookie-uri, nu citește sesiuni, ID-uri de utilizator, adrese IP, user agent sau referer, nu folosește JavaScript de urmărire și nu amprentează dispozitivele; cererile care trimit Sec-GPC: 1 sau DNT: 1 nu sunt numărate, iar vizitele administratorilor autentificați pot fi excluse. Textul nu declară conformitatea; necesită validare juridică înainte de publicare."
+msgstr "Draft privacy notice (not yet reviewed, unpublished): controller [company name, contact details]; purpose: aggregate operational counters for page views and orders; data categories: daily count of page requests by channel and page type (aggregate, no identifiers), order aggregates by currency; proposed legal bases: assessed legitimate interest (traffic) and performance of a contract (financial reporting from own orders); LIA reference: [document ID / date]; retention: traffic [days], financial [days], deduplication register [days]; recipients: none external (data stays in the WordPress database); rights: access, rectification, erasure, objection, complaint to the supervisory authority; contact/DPO: [details]. The traffic counter is anonymous-aggregate: it sets no cookies, does not read sessions, user IDs, IP addresses, user agent or referrer, uses no tracking JavaScript and performs no device fingerprinting; requests sending Sec-GPC: 1 or DNT: 1 are not counted, and logged-in administrators may be excluded. This text does not declare compliance; legal review is required before publishing."
 
 msgid "Bară jos (toată lățimea)"
 msgstr "Bottom bar (full width)"
@@ -179,11 +105,6 @@ msgstr "Consent banner"
 
 msgid "Activare"
 msgstr "Activation"
-
-msgid "Ce face această secțiune: decide dacă bannerul de consimțământ se afișează "
-"pe site și dacă vizitatorii trebuie întrebați din nou."
-msgstr "What this section does: decides whether the consent banner is shown on the "
-"site and whether visitors have to be asked again."
 
 msgid "Banner cookie-uri"
 msgstr "Cookie banner"
@@ -243,28 +164,6 @@ msgstr "If enabled, Adcelerum Commerce Hub counts product page views, add-to-car
 msgid "5. Statistici per produs"
 msgstr "5. Per-product statistics"
 
-msgid "Numărăm zilnic vizualizările produselor, adăugările în coș, începuturile "
-"finalizării comenzii și achizițiile; aceste agregate pot fi folosite în "
-"viitor pentru dezvoltări Smart Feed și clasamente de produse planificate "
-"sau opționale, nu sunt prezentate ca funcții curente."
-msgstr "We count product page views, add-to-cart events, checkout starts and "
-"purchases each day; these aggregates may support future planned or optional "
-"Smart Feed and product-ranking development, not features presented as "
-"current."
-
-msgid "Pluginul nu stochează IP-uri sau identificatori de vizitator în tabelul de "
-"statistici. Colectarea are loc numai când această opțiune este activată și "
-"vizitatorul și-a dat consimțământul pentru categoria „statistics”. Pentru "
-"achiziții se folosește consimțământul salvat la finalizarea comenzii."
-msgstr "The plugin does not store IP addresses or visitor identifiers in the "
-"statistics table. Collection only occurs when this option is enabled and "
-"the visitor has consented to the statistics category. Purchases use the "
-"consent saved during checkout."
-
-msgid "Activarea acestei opțiuni nu înlocuiește și nu obține consimțământul "
-"vizitatorului."
-msgstr "Enabling this option does not replace or obtain the visitor's consent."
-
 msgid "Activează colectarea statisticilor per produs"
 msgstr "Enable per-product statistics collection"
 
@@ -297,11 +196,6 @@ msgstr "Current version: %d. Tick this after you change the texts or categories 
 msgid "Texte"
 msgstr "Texts"
 
-msgid "Ce face această secțiune: controlează cuvintele exacte pe care vizitatorul "
-"le citește în banner și în managerul de consimțământ."
-msgstr "What this section does: controls the exact words the visitor reads in the "
-"banner and in the consent manager."
-
 msgid "Titlu"
 msgstr "Title"
 
@@ -316,9 +210,6 @@ msgstr "You can use [privacy-policy-link]Text[/privacy-policy-link] for the Priv
 msgid "Buton acceptare"
 msgstr "Accept button"
 
-msgid "Buton refuzare"
-msgstr "Reject button"
-
 msgid "Buton personalizare"
 msgstr "Customize button"
 
@@ -331,29 +222,14 @@ msgstr "Pages"
 msgid "Politica de Confidențialitate"
 msgstr "Privacy Policy"
 
-msgid "— Pagina implicită WordPress —"
-msgstr "— Default WordPress page —"
+msgid "- Pagina implicită WordPress -"
+msgstr "- Default WordPress page -"
 
 msgid "Pagina de setări cookie-uri"
 msgstr "Cookie settings page"
 
-msgid "— Fără pagină dedicată —"
-msgstr "— No dedicated page —"
-
-msgid "Buton flotant"
-msgstr "Floating button"
-
-msgid "Afișează butonul „Cookie-uri” pentru redeschiderea setărilor după decizie"
-msgstr "Show the “Cookies” button to reopen the settings after a choice has been "
-"made"
-
-msgid "Aspect și poziție"
-msgstr "Appearance and position"
-
-msgid "Ce face această secțiune: unde apare bannerul pe ecran, ce culori folosește "
-"și cum arată — cu previzualizare live."
-msgstr "What this section does: where the banner appears on the screen, which "
-"colors it uses and how it looks — with a live preview."
+msgid "- Fără pagină dedicată -"
+msgstr "- No dedicated page -"
 
 msgid "Preset culori"
 msgstr "Color preset"
@@ -376,40 +252,13 @@ msgstr "Used by the “Brand color” preset for the Accept button and for links
 msgid "Poziție și format"
 msgstr "Position and format"
 
-msgid "Alegeți cum și unde se așază bannerul pe ecran; miniurile reproduc poziția "
-"reală."
+msgid "Alegeți cum și unde se așază bannerul pe ecran; miniaturile reproduc "
+"poziția reală."
 msgstr "Choose how and where the banner sits on the screen; the thumbnails "
 "reproduce the real position."
 
-msgid "Ordinea și spațierea butoanelor"
-msgstr "Button order and spacing"
-
-msgid "Cum se așază și în ce ordine apar cele trei butoane — ordinea vizuală este "
-"și ordinea din cod (tastatură, cititoare de ecran)."
-msgstr "How the three buttons are arranged and in what order they appear — the "
-"visual order is also the code order (keyboard, screen readers)."
-
 msgid "Ordinea butoanelor"
 msgstr "Button order"
-
-msgid "Ordinea aleasă este și ordinea din codul HTML, deci Tab-ul și cititorul de "
-"ecran parcurg butoanele exact cum le vede vizitatorul. Butonul "
-"„Personalizează” poate fi redenumit în „Setări” din câmpul de mai sus."
-msgstr "The chosen order is also the order in the HTML code, so Tab and screen "
-"readers go through the buttons exactly as the visitor sees them. The "
-"“Customize” button can be renamed to “Settings” in the field above."
-
-msgid "Spațiu după „Acceptă”"
-msgstr "Space after “Accept”"
-
-msgid "Separator între „Acceptă” și celelalte două butoane, pe aceeași linie. "
-"Maxim 48 de pixeli, iar bannerul reduce spațiul la 12% din lățimea "
-"rândului, ca linia să nu se rupă. Pe ecranele înguste butoanele se așază "
-"unul sub altul, iar spațiul devine vertical."
-msgstr "Separator between “Accept” and the other two buttons on the same line. "
-"Maximum 48 pixels; the banner reduces the space to 12% of the row width so "
-"the line does not break. On narrow screens the buttons stack and the space "
-"becomes vertical."
 
 msgid "Culori"
 msgstr "Colors"
@@ -437,13 +286,6 @@ msgstr "Dark overlay"
 msgid "Întunecă fundalul paginii (doar pentru fereastra centrată)"
 msgstr "Dim the page background (cented modal only)"
 
-msgid "Butoanele „Acceptă” și „Refuză” au aceeași mărime, aceeași poziție în rând "
-"și aceeași greutate vizuală, conform GDPR; diferă doar culoarea. Ordinea "
-"implicită este Acceptă · Setări · Refuză."
-msgstr "The “Accept” and “Reject” buttons have the same size, the same position in "
-"the row and the same visual weight, as required by GDPR; only the color "
-"differs. The default order is Accept · Settings · Reject."
-
 msgid "Previzualizare live"
 msgstr "Live preview"
 
@@ -453,13 +295,6 @@ msgstr "Reset to preset"
 msgid "Categorii de cookie-uri"
 msgstr "Cookie categories"
 
-msgid "Ce face această secțiune: definește alegerile pe care vizitatorul le poate "
-"face în banner — și ce se întâmplă pentru fiecare când le acordă sau "
-"refuză."
-msgstr "What this section does: defines the choices the visitor can make in the "
-"banner — and what happens for each of them when they are granted or "
-"refused."
-
 msgid "Nume categorie"
 msgstr "Category name"
 
@@ -468,18 +303,6 @@ msgstr "Category description"
 
 msgid "Lista cookie-urilor"
 msgstr "Cookie list"
-
-msgid "Ce face această secțiune: umple tabelul de cookie-uri din managerul de "
-"consimțământ, pentru transparență și conformitate."
-msgstr "What this section does: fills in the cookie table in the consent manager, "
-"for transparency and compliance."
-
-msgid "Un cookie pe linie: nume | categorie (necessary, preferences, statistics, "
-"marketing) | furnizor | scop | durată | prefix (da/nu). Pentru prefix, "
-"scrieți „da” sau adăugați * la nume."
-msgstr "One cookie per line: name | category (necessary, preferences, statistics, "
-"marketing) | provider | purpose | duration | prefix (yes/no). For a prefix, "
-"write “yes” or add * to the name."
 
 msgid "Setările bannerului au fost salvate."
 msgstr "Banner settings saved."
@@ -701,8 +524,8 @@ msgstr "Page requests are estimates: cache/CDN does not log every visit, and bot
 msgid "Comparație indisponibilă: motorul de rapoarte lipsește."
 msgstr "Comparison unavailable: the reporting engine is missing."
 
-msgid "Interval incomplet — comparația cu perioada anterioară nu este afișată."
-msgstr "Incomplete range — the comparison with the previous period is not shown."
+msgid "Interval incomplet: comparația cu perioada anterioară nu este afișată."
+msgstr "Incomplete range: the comparison with the previous period is not shown."
 
 msgid "Comenzi plătite"
 msgstr "Paid orders"
@@ -764,8 +587,8 @@ msgstr "Estimated page requests"
 msgid "Estimativ: cache/CDN și roboții afectează precizia"
 msgstr "Estimated: cache/CDN and bots affect accuracy"
 
-msgid "Indisponibil — colectarea oprită"
-msgstr "Unavailable — collection is off"
+msgid "Indisponibil: colectarea este oprită"
+msgstr "Unavailable: collection is off"
 
 msgid "Din comenzi WooCommerce"
 msgstr "From WooCommerce orders"
@@ -860,61 +683,53 @@ msgstr "Top %d"
 msgid "Interval personalizat"
 msgstr "Custom range"
 
-msgid "view_item_list — listă de produse"
-msgstr "view_item_list — product list"
+msgid "view_item_list: listă de produse"
+msgstr "view_item_list: product list"
 
-msgid "select_item — selectare produs din listă"
-msgstr "select_item — product selected from a list"
+msgid "select_item: selectare produs din listă"
+msgstr "select_item: product selected from a list"
 
-msgid "view_item — vizualizare produs"
-msgstr "view_item — product view"
+msgid "view_item: vizualizare produs"
+msgstr "view_item: product view"
 
-msgid "add_to_cart — adăugare în coș"
-msgstr "add_to_cart — added to cart"
+msgid "add_to_cart: adăugare în coș"
+msgstr "add_to_cart: added to cart"
 
-msgid "remove_from_cart — eliminare din coș"
-msgstr "remove_from_cart — removed from cart"
+msgid "remove_from_cart: eliminare din coș"
+msgstr "remove_from_cart: removed from cart"
 
-msgid "view_cart — vizualizare coș"
-msgstr "view_cart — cart viewed"
+msgid "view_cart: vizualizare coș"
+msgstr "view_cart: cart viewed"
 
-msgid "begin_checkout — începere finalizare"
-msgstr "begin_checkout — checkout started"
+msgid "begin_checkout: începere finalizare"
+msgstr "begin_checkout: checkout started"
 
-msgid "add_shipping_info — informații livrare"
-msgstr "add_shipping_info — shipping information"
+msgid "add_shipping_info: informații livrare"
+msgstr "add_shipping_info: shipping information"
 
-msgid "add_payment_info — informații plată"
-msgstr "add_payment_info — payment information"
+msgid "add_payment_info: informații plată"
+msgstr "add_payment_info: payment information"
 
-msgid "purchase — comandă plasată"
-msgstr "purchase — order placed"
+msgid "purchase: comandă plasată"
+msgstr "purchase: order placed"
 
-msgid "refund — rambursare"
-msgstr "refund — refund"
+msgid "refund: rambursare"
+msgstr "refund: refund"
 
-msgid "search — căutare"
-msgstr "search — search"
+msgid "search: căutare"
+msgstr "search: search"
 
-msgid "sign_up — cont nou"
-msgstr "sign_up — new account"
+msgid "sign_up: cont nou"
+msgstr "sign_up: new account"
 
-msgid "login — autentificare"
-msgstr "login — login"
+msgid "login: autentificare"
+msgstr "login: login"
 
-msgid "generate_lead — lead (formular)"
-msgstr "generate_lead — lead (form)"
-
-msgid "Evenimente & GTM"
-msgstr "Events & GTM"
+msgid "generate_lead: lead (formular)"
+msgstr "generate_lead: lead (form)"
 
 msgid "Google Tag Manager"
 msgstr "Google Tag Manager"
-
-msgid "Ce face această secțiune: decide dacă și cum se încarcă containerul GTM în "
-"paginile site-ului, pe browserul vizitatorilor."
-msgstr "What this section does: decides whether and how the GTM container loads in "
-"your site's pages, on the visitor's browser."
 
 msgid "ID container GTM"
 msgstr "GTM container ID"
@@ -933,23 +748,10 @@ msgstr "Always (with default consent states)"
 msgid "Doar după acordarea consimțământului"
 msgstr "Only after consent is given"
 
-msgid "Când browserul cere script-ul gtm.js: imediat (dar tag-urile rămân blocate "
-"de Consent Mode) sau abia după ce vizitatorul acceptă."
-msgstr "When the browser requests the gtm.js script: immediately (tags stay blocked "
-"by Consent Mode) or only after the visitor accepts."
-
-msgid "URL server GTM (sGTM)"
-msgstr "GTM server URL (sGTM)"
-
-msgid "Adresa first-party configurată în tabul „Server GTM”; modificată aici, se "
-"suprascrie pentru toate etichetele."
-msgstr "The first-party address configured in the “Server GTM” tab; if changed "
-"here, it overrides it for all tags."
-
 msgid "Nume dataLayer"
 msgstr "dataLayer name"
 
-msgid "Numele variabilei JS în care pluginul scrie evenimentele; schimbă-l doar "
+msgid "Numele variabilei JS în care pluginul scrie evenimentele; schimbați-l doar "
 "dacă containerul dumneavoastră folosește alt nume."
 msgstr "The name of the JS variable the plugin writes events into; change it only "
 "if your container uses a different name."
@@ -973,29 +775,11 @@ msgstr "The preview environment label (for example env-123); both values must be
 msgid "Evenimente urmărite"
 msgstr "Tracked events"
 
-msgid "Ce face această secțiune: alege ce acțiuni ale vizitatorilor sunt măsurate "
-"și trimise către platforme."
-msgstr "What this section does: chooses which visitor actions are measured and sent "
-"to the platforms."
+msgid "server_page_view: page_view și pe server (deconectat implicit, recomandat off)"
+msgstr "server_page_view: send page_view from the server too (off by default, recommended off)"
 
-msgid "server_page_view — page_view și pe server (deconectat implicit, recomandat "
-"off)"
-msgstr "server_page_view — send page_view from the server too (off by default, "
-"recommended off)"
-
-msgid "Evenimentele debifate nu apar în dataLayer și nu se trimit nici către Meta, "
-"GA4 sau TikTok — chiar dacă platformele sunt activate."
-msgstr "Unchecked events do not appear in the dataLayer and are not sent to Meta, "
-"GA4 or TikTok either — even if the platforms are enabled."
-
-msgid "Opțiuni evenimente"
-msgstr "Event options"
-
-msgid "Ce face această secțiune: ajustează cum se calculează și unde se "
-"înregistrează datele evenimentelor (identificatori, sume, statusuri, "
-"excepții)."
-msgstr "What this section does: adjusts how event data is calculated and recorded "
-"(identifiers, amounts, statuses, exclusions)."
+msgid "Evenimentele debifate nu apar în dataLayer și nu se trimit nici către Meta, GA4 sau TikTok, chiar dacă platformele sunt activate."
+msgstr "Unchecked events do not appear in the dataLayer and are not sent to Meta, GA4 or TikTok either, even if the platforms are enabled."
 
 msgid "Sursă item_id"
 msgstr "item_id source"
@@ -1012,7 +796,7 @@ msgstr "Google Listings & Ads (GLA ID)"
 msgid "Ce identificator al produsului ajunge în evenimente; trebuie să fie același "
 "folosit în feedul de catalog, altfel produsele nu se potrivesc."
 msgstr "Which product identifier ends up in the events; it must match the one used "
-"in your catalogue feed, otherwise products will not match."
+"in your catalog feed, otherwise products will not match."
 
 msgid "Semantica valorii (value)"
 msgstr "Value semantics (value)"
@@ -1060,10 +844,8 @@ msgstr "How many seconds the plugin waits before sending, so the payment gateway
 msgid "Roluri excluse din tracking"
 msgstr "Roles excluded from tracking"
 
-msgid "Vizitatorii logați cu aceste roluri nu sunt măsurați deloc — ideal pentru a "
-"ține testele interne afară din rapoarte."
-msgstr "Logged-in visitors with these roles are not measured at all — ideal for "
-"keeping internal tests out of your reports."
+msgid "Vizitatorii logați cu aceste roluri nu sunt măsurați deloc, ideal pentru a ține testele interne afară din rapoarte."
+msgstr "Logged-in visitors with these roles are not measured at all, ideal for keeping internal testing out of reports."
 
 msgid "Taxonomie brand (item_brand)"
 msgstr "Brand taxonomy (item_brand)"
@@ -1089,17 +871,10 @@ msgid "După câte zile se șterg evenimentele eșuate definitiv; păstrați-le 
 msgstr "After how many days permanently failed events are deleted; keep them longer "
 "if you retry errors by hand (default 30)."
 
-msgid "Setările de evenimente și GTM au fost salvate."
-msgstr "Event and GTM settings saved."
-
 msgid "ID-ul containerului GTM nu este valid (format corect: GTM-XXXXXXX). "
 "Valoarea veche a fost păstrată."
 msgstr "The GTM container ID is not valid (correct format: GTM-XXXXXXX). The "
 "previous value was kept."
-
-msgid "URL-ul serverului GTM trebuie să înceapă cu https://. Valoarea invalidă a "
-"fost ignorată."
-msgstr "The GTM server URL must start with https://. The invalid value was ignored."
 
 msgid "Se testează conexiunea…"
 msgstr "Testing the connection…"
@@ -1110,20 +885,11 @@ msgstr "Connection successful"
 msgid "Conexiunea a eșuat"
 msgstr "Connection failed"
 
-msgid "Eroare de rețea — încearcă din nou."
-msgstr "Network error — try again."
+msgid "Eroare de rețea. Încearcă din nou."
+msgstr "Network error. Try again."
 
 msgid "GA4"
 msgstr "GA4"
-
-msgid "GA4 — Measurement Protocol (server-side)"
-msgstr "GA4 — Measurement Protocol (server-side)"
-
-msgid "Ce face această secțiune: trimite evenimentele direct de pe serverul "
-"dumneavoastră către Google Analytics 4, mai fiabil decât o etichetă din "
-"browser."
-msgstr "What this section does: sends events straight from your server to Google "
-"Analytics 4, which is more reliable than a browser tag."
 
 msgid "Trimitere server (Measurement Protocol)"
 msgstr "Server delivery (Measurement Protocol)"
@@ -1136,14 +902,14 @@ msgid "Pornește/oprește complet trimiterea de pe server către GA4; cu opțiun
 msgstr "Turns server delivery to GA4 fully on or off; with this option off, events "
 "stay in the browser only."
 
-msgid "Dezactivat — fără gtag în browser"
-msgstr "Disabled — no gtag in the browser"
+msgid "Dezactivat: fără gtag în browser"
+msgstr "Disabled: no gtag in the browser"
 
 msgid "Gestionat prin Google Tag Manager (recomandat)"
 msgstr "Managed through Google Tag Manager (recommended)"
 
-msgid "Încărcare directă gtag — doar după consimțământul de statistici"
-msgstr "Direct gtag loading — only after statistics consent"
+msgid "Încărcare directă gtag, doar după consimțământul de statistici"
+msgstr "Direct gtag loading, only after statistics consent"
 
 msgid "Mod etichetă în browser"
 msgstr "Browser tag mode"
@@ -1160,8 +926,8 @@ msgid "ID-ul fluxului de date (G-XXXXXXX) în care Google înregistrează "
 "evenimentele trimise de server."
 msgstr "The data stream ID (G-XXXXXXX) Google records the server-sent events in."
 
-msgid "••••• (salvat) — lasă câmpul gol pentru a păstra cheia curentă."
-msgstr "••••• (saved) — leave the field empty to keep the current key."
+msgid "••••• (salvat). Lasă câmpul gol pentru a păstra cheia curentă."
+msgstr "••••• (saved). Leave the field empty to keep the current key."
 
 msgid "Cheia generată în Data Streams → Measurement Protocol → Create; se "
 "stochează criptat și nu se mai afișează după salvare."
@@ -1174,8 +940,8 @@ msgstr "API key (Measurement Protocol)"
 msgid "Regiune colectare"
 msgstr "Data collection region"
 
-msgid "Uniunea Europeană (recomandat — region1.google-analytics.com)"
-msgstr "European Union (recommended — region1.google-analytics.com)"
+msgid "Uniunea Europeană (recomandat, region1.google-analytics.com)"
+msgstr "European Union (recommended, region1.google-analytics.com)"
 
 msgid "Global (www.google-analytics.com)"
 msgstr "Global (www.google-analytics.com)"
@@ -1193,16 +959,14 @@ msgstr "Warning: with the “Server” channel, configure the GA4 tag in GTM so 
 msgid "Canal pentru evenimentul «purchase»"
 msgstr "Channel for the purchase event"
 
-msgid "Browser (recomandat — gtag / GTM)"
-msgstr "Browser (recommended — gtag / GTM)"
+msgid "Browser (recomandat, gtag / GTM)"
+msgstr "Browser (recommended, gtag / GTM)"
 
 msgid "Server (Measurement Protocol)"
 msgstr "Server (Measurement Protocol)"
 
-msgid "Din ce parte se raportează achiziția: browser sau server (NU ambele — GA4 "
-"nu deduplică). „refund” rămâne mereu server-side."
-msgstr "How the purchase is reported: browser or server (never both — GA4 does not "
-"deduplicate). “refund” always stays server-side."
+msgid "Din ce parte se raportează achiziția: browser sau server (NU ambele, pentru că GA4 nu deduplică). „refund” rămâne mereu server-side."
+msgstr "How the purchase is reported: browser or server (never both, as GA4 does not deduplicate). “refund” always stays server-side."
 
 msgid "GA4 nu elimină duplicatele dintre evenimentele trimise din browser "
 "(gtag/GTM) și cele trimise prin Measurement Protocol: dacă ambele surse "
@@ -1221,14 +985,6 @@ msgstr "That is why you should choose ONE channel for purchase. Recommended: "
 "tag from sending purchase (a custom event condition) and check for "
 "duplicates in DebugView."
 
-msgid "Opțiuni avansate"
-msgstr "Advanced options"
-
-msgid "Ce face această secțiune: trei cazuri limită — cum identificăm evenimentele "
-"fără cookie de browser și ce se trimite când vizitatorul refuză."
-msgstr "What this section does: three edge cases — how we identify events with no "
-"browser cookie and what is sent when the visitor refuses."
-
 msgid "Identificator de rezervă (client_id)"
 msgstr "Fallback identifier (client_id)"
 
@@ -1236,10 +992,8 @@ msgid "Folosește identificatorul de consimțământ (cid) când lipsește clien
 "browser"
 msgstr "Use the consent identifier (cid) when the browser client_id is missing"
 
-msgid "Evenimentele fără cookie _ga se pot trimite mai departe, dar sub un "
-"identificator nou — sesiunile nu se mai leagă de cele din browser."
-msgstr "Events without the _ga cookie can still be sent, but under a new identifier "
-"— the sessions no longer link to the browser sessions."
+msgid "Evenimentele fără cookie _ga se pot trimite mai departe, dar sub un identificator nou; sesiunile nu se mai leagă de cele din browser."
+msgstr "Events without the _ga cookie can still be sent, but under a new identifier; the sessions no longer link to the browser sessions."
 
 msgid "Un eveniment GA4 are nevoie de client_id pentru a fi atribuit unei sesiuni. "
 "Când vizitatorul nu a acceptat cookie-urile, _ga lipsește:"
@@ -1258,10 +1012,8 @@ msgstr "Option on: the cid (consent identifier) is used as a substitute, but ONL
 "if the visitor granted statistics; those who refused get no persistent "
 "identifier."
 
-msgid "Sesiunea GA4 rezultată nu se corelează cu cea din browser — bun pentru "
-"numărătoare, slab pentru rapoartele de utilizator."
-msgstr "The resulting GA4 session does not correlate with the browser session — "
-"fine for counting, weak for user reports."
+msgid "Sesiunea GA4 rezultată nu se corelează cu cea din browser: bun pentru numărătoare, slab pentru rapoartele de utilizator."
+msgstr "The resulting GA4 session does not correlate with the browser session: fine for counting, weak for user reports."
 
 msgid "Trimitere chiar și fără consimțământ"
 msgstr "Send even without consent"
@@ -1271,20 +1023,8 @@ msgid "Trimite evenimente server-side chiar și fără consimțământ de statis
 msgstr "Send server-side events even without statistics consent (anonymised, no "
 "identifying data)"
 
-msgid "Numberă și vizitatorii care au refuzat cookie-urile, fără niciun "
-"identificator; activați doar dacă politica de confidențialitate permite "
-"explicit."
-msgstr "Also counts visitors who refused cookies, with no identifier at all; enable "
-"only if your privacy policy explicitly allows it."
-
-msgid "Implicit, refuzul categoriei „statistici” oprește complet trimiterea către "
-"GA4. Cu această opțiune activă, evenimentele se trimit anonim: fără "
-"client_id, fără cid, fără date de identificare — rămân doar numele "
-"evenimentului, valoarea și contextul."
-msgstr "By default, refusing the “statistics” category stops delivery to GA4 "
-"completely. With this option on, events are sent anonymously: no client_id, "
-"no cid, no identifying data — only the event name, value and context "
-"remain."
+msgid "Implicit, refuzul categoriei „statistici” oprește complet trimiterea către GA4. Cu această opțiune activă, evenimentele se trimit anonim: fără client_id, fără cid, fără date de identificare; rămân doar numele evenimentului, valoarea și contextul."
+msgstr "By default, refusing the “statistics” category stops delivery to GA4 completely. With this option on, events are sent anonymously: no client_id, no cid, no identifying data; only the event name, value and context remain."
 
 msgid "Pentru vizitatorii care au refuzat, nu se folosește NICIUN identificator "
 "persistent. Activați doar dacă politica dumneavoastră de confidențialitate "
@@ -1299,10 +1039,8 @@ msgstr "Debug mode"
 msgid "Trimite prin endpoint-ul de validare; evenimentele NU ajung în rapoarte"
 msgstr "Send through the validation endpoint; events do NOT reach the reports"
 
-msgid "Test fără poluarea rapoartelor: evenimentele merg în DebugView-ul Google, "
-"nu în rapoartele reale — dezactivați în producție."
-msgstr "Testing without polluting the reports: events go to Google DebugView, not "
-"to your real reports — turn this off in production."
+msgid "Test fără poluarea rapoartelor: evenimentele merg în DebugView-ul Google, nu în rapoartele reale; dezactivați în producție."
+msgstr "Testing without polluting the reports: events go to Google DebugView, not to your real reports; turn this off in production."
 
 msgid "Testare conexiune"
 msgstr "Connection test"
@@ -1315,18 +1053,11 @@ msgid "Trimite un eveniment sintetic prin endpoint-ul de validare Google; necesi
 msgstr "Sends a synthetic event through the Google validation endpoint; requires a "
 "saved Measurement ID and API key."
 
-msgid "Notă: client_id este luat din cookie-ul _ga capturat la momentul comenzii, "
-"doar cu consimțământ de statistici. Pentru transport first-party (Server "
-"GTM) folosiți tabul „Server GTM”."
-msgstr "Note: client_id is taken from the _ga cookie captured at the time of the "
-"order, only with statistics consent. For first-party transport (Server GTM) "
-"use the “Server GTM” tab."
-
 msgid "Setările GA4 au fost salvate."
 msgstr "GA4 settings saved."
 
-msgid "Measurement ID invalid — se acceptă formatul G-XXXXXXX."
-msgstr "Invalid Measurement ID — the accepted format is G-XXXXXXX."
+msgid "Measurement ID invalid: se acceptă formatul G-XXXXXXX."
+msgstr "Invalid Measurement ID: the accepted format is G-XXXXXXX."
 
 msgid "Achizițiile se raportează din server. Configurați eticheta GA4 din GTM să "
 "NU mai trimită evenimentul purchase, altfel achizițiile se vor dubla (GA4 "
@@ -1340,18 +1071,8 @@ msgid "Modul depanare este activ: evenimentele se verifică prin endpoint-ul de 
 msgstr "Debug mode is on: events are validated through the validation endpoint and "
 "do NOT reach the reports. Turn it off in production."
 
-msgid "Trimiterea fără consimțământ de statistici este activă — asigurați-vă că "
-"politica de confidențialitate permite acest lucru."
-msgstr "Sending without statistics consent is active — make sure your privacy "
-"policy allows this."
-
-msgid "Ce face această pagină: arată ce a trimis pluginul către platforme, ce a "
-"eșuat și ce decizii de consimțământ stau în spatele fiecărei trimiteri."
-msgstr "What this page does: shows what the plugin sent to the platforms, what "
-"failed, and which consent decisions stand behind each delivery."
-
-msgid "Jurnal evenimente (outbox)"
-msgstr "Event log (outbox)"
+msgid "Trimiterea fără consimțământ de statistici este activă; asigurați-vă că politica de confidențialitate permite acest lucru."
+msgstr "Sending without statistics consent is active; make sure your privacy policy allows this."
 
 msgid "Numărătoarea pe stări a cozii de expediere: „În așteptare”, „Trimis”, "
 "„Eșuat definitiv” și „Omis” (fără consimțământ / integrare dezactivată)."
@@ -1382,10 +1103,8 @@ msgstr "“Clear the log” applies the retention limits immediately (sent/dead 
 msgid "Căutare consimțământ după cid"
 msgstr "Consent lookup by cid"
 
-msgid "Lipește identificatorul anonim de consimțământ (UUID) al unui vizitator "
-"pentru a-i vedea deciziile efectiv valabile — util pentru solicitări GDPR."
-msgstr "Paste a visitor's anonymous consent identifier (UUID) to see the decisions "
-"actually in force for them — useful for GDPR requests."
+msgid "Lipește identificatorul anonim de consimțământ (UUID) al unui vizitator pentru a-i vedea deciziile efectiv valabile, util pentru solicitări GDPR."
+msgstr "Paste a visitor's anonymous consent identifier (UUID) to see their effective decisions, useful for GDPR requests."
 
 msgid "Caută"
 msgstr "Search"
@@ -1532,45 +1251,6 @@ msgstr "refused"
 msgid "A apărut o eroare. Reîncarcă pagina."
 msgstr "An error occurred. Reload the page."
 
-msgid "Detectare conflicte (prima pagină)"
-msgstr "Conflict detection (first page)"
-
-msgid "GTM snippet prezent"
-msgstr "GTM snippet present"
-
-msgid "Apel direct gtag()"
-msgstr "Direct gtag() call"
-
-msgid "Meta Pixel direct"
-msgstr "Direct Meta Pixel"
-
-msgid "TikTok Pixel direct"
-msgstr "Direct TikTok Pixel"
-
-msgid "Google Analytics direct"
-msgstr "Direct Google Analytics"
-
-msgid "Alt CMP activ: Complianz"
-msgstr "Another CMP active: Complianz"
-
-msgid "Alt CMP activ: Cookiebot"
-msgstr "Another CMP active: Cookiebot"
-
-msgid "Alt CMP activ: CookieYes"
-msgstr "Another CMP active: CookieYes"
-
-msgid "Protecția snapshot-urilor a fost verificată automat pe acest server: "
-"fișierele sunt .php cu exit la început, deci nu pot fi citite direct. "
-"Feed-ul se servește doar prin adresa /adc-feed/…"
-msgstr "Snapshot protection was verified automatically on this server: files are "
-".php with exit at the beginning, so they cannot be read directly. The feed "
-"is served only through the /adc-feed/… URL."
-
-msgid "Snapshot-urile sunt fișiere .php cu exit la început; verificarea automată "
-"nu a putut confirma protecția pe acest server"
-msgstr "Snapshots are .php files with exit at the beginning; the automatic check "
-"could not confirm protection on this server."
-
 msgid "Atenție"
 msgstr "Warning"
 
@@ -1610,19 +1290,14 @@ msgstr "Lowercase"
 msgid "Mapare valori"
 msgstr "Value mapping"
 
-msgid "1 apariție în HTML."
-msgid_plural "%d apariții în HTML."
-msgstr[0] "1 occurrence in the HTML."
-msgstr[1] "%d occurrences in the HTML."
-
 msgid "Adcelerum Commerce Hub: pipeline de urmărire"
 msgstr "Adcelerum Commerce Hub: tracking pipeline"
 
 msgid "Adcelerum Commerce Hub: pipeline-ul de trimitere este operațional"
-msgstr "Adcelerum Commerce Hub: the delivery pipeline is operational"
+msgstr "Adcelerum Commerce Hub: delivery pipeline is operational"
 
-msgid "Action Scheduler nu este disponibil — coada folosește WP-Cron ca rezervă"
-msgstr "Action Scheduler is not available — the queue falls back to WP-Cron"
+msgid "Action Scheduler nu este disponibil: coada folosește WP-Cron ca rezervă"
+msgstr "Action Scheduler is unavailable: the queue falls back to WP-Cron"
 
 msgid "%d eveniment a eșuat definitiv (dead)."
 msgid_plural "%d evenimente au eșuat definitiv (dead)."
@@ -1647,16 +1322,8 @@ msgstr "No consent"
 msgid "Integrare dezactivată"
 msgstr "Integration disabled"
 
-msgid "Mesaje marketing & Export"
-msgstr "Marketing messages & Export"
-
 msgid "Mesaj consimțământ la finalizarea comenzii"
 msgstr "Checkout consent message"
-
-msgid "Ce face această secțiune: controlează textul de lângă bifa de marketing din "
-"checkout, textul devine proba consimțământului fiecărui client."
-msgstr "What this section does: controls the text next to the marketing tick box in "
-"checkout; that text becomes the proof of consent for each customer."
 
 msgid "Puteți folosi shortcode-ul [privacy-policy-link] pentru link-ul către "
 "Politica de Confidențialitate."
@@ -1666,42 +1333,11 @@ msgstr "You can use the [privacy-policy-link] shortcode for the Privacy Policy "
 msgid "Export bază de date consimțământ"
 msgstr "Consent database export"
 
-msgid "Ce face această secțiune: generează fișiere CSV cu contactele clienților, "
-"în funcție de decizia de consimțământ pe care au luat-o la comandă."
-msgstr "What this section does: generates CSV files with customer contacts, based "
-"on the consent decision they made at checkout."
-
-msgid "Exportă doar consimțământele acordate după această dată (inclusiv). Gol = "
-"fără limită inferioară."
-msgstr "Export only consents granted after this date (inclusive). Empty = no lower "
-"bound."
-
-msgid "Exportă doar consimțământele acordate până în această dată (inclusiv). Gol "
-"= fără limită superioară."
-msgstr "Export only consents granted up to this date (inclusive). Empty = no upper "
-"bound."
-
 msgid "Exportă utilizatori care au consimțit"
 msgstr "Export users who consented"
 
 msgid "Exportă utilizatori care NU au consimțit"
 msgstr "Export users who did NOT consent"
-
-msgid "Fișierul CSV (email, telefon, prenume, nume) se descarcă direct în "
-"browserul dumneavoastră; primul buton listează contactele permise, al "
-"doilea pe cei care NU trebuie contactați."
-msgstr "The CSV file (email, phone, first name, last name) downloads straight to "
-"your browser; the first button lists the contacts you may reach, the second "
-"those you must NOT contact."
-
-msgid "Status Conformitate GDPR"
-msgstr "GDPR compliance status"
-
-msgid "Ce face această secțiune: verifică pe ecran dacă setările curente "
-"îndeplinesc condițiile de bază pentru consimțământ valid (nu se salvează "
-"nimic aici)."
-msgstr "What this section does: checks on screen whether the current settings meet "
-"the basic conditions for valid consent (nothing is saved here)."
 
 msgid "Politică de Confidențialitate"
 msgstr "Privacy Policy page"
@@ -1722,13 +1358,13 @@ msgid "Consimțământ opțional"
 msgstr "Optional consent"
 
 msgid "Da - checkbox-ul este opțional"
-msgstr "Yes - the check box is optional"
+msgstr "Yes - the checkbox is optional"
 
 msgid "Consimțământ explicit"
 msgstr "Explicit consent"
 
 msgid "Da - checkbox-ul este nebifat implicit"
-msgstr "Yes - the check box is unticked by default"
+msgstr "Yes - the checkbox is unchecked by default"
 
 msgid "Retragere consimțământ"
 msgstr "Consent withdrawal"
@@ -1757,12 +1393,6 @@ msgstr "Settings saved successfully."
 
 msgid "Potrivire avansată"
 msgstr "Advanced matching"
-
-msgid "Ce face această secțiune: pregătește datele de contact ale clienților "
-"(hash) pentru ca platformele de reclamă să atribuie comenzile campaniilor "
-"corect."
-msgstr "What this section does: prepares your customers' contact data (hashed) so "
-"ad platforms can attribute orders to the right campaigns."
 
 msgid "Activare potrivire avansată"
 msgstr "Enable advanced matching"
@@ -1794,11 +1424,6 @@ msgstr "Collect from account / login"
 msgid "Captează datele din contul de utilizator la crearea contului și la "
 "autentificare"
 msgstr "Capture data from the user account at account creation and at login"
-
-msgid "Permite potrivirea evenitmentelor și din afara checkout-ului (cont nou, "
-"login), nu doar de la comandă."
-msgstr "Allows events to be matched outside checkout too (new account, login), not "
-"only from orders."
 
 msgid "Prefix telefonic implicit"
 msgstr "Default phone prefix"
@@ -1837,8 +1462,8 @@ msgid "Adaugă un ID stabil, criptat (util pentru public custom-uri pe "
 msgstr "Adds a stable, encrypted ID (useful for Meta/TikTok custom audiences); only "
 "the hash is sent, never the raw ID."
 
-msgid "Criptat (sha256_*) — implicit"
-msgstr "Encrypted (sha256_*) — default"
+msgid "Criptat (sha256_*, implicit)"
+msgstr "Hashed (sha256_*, default)"
 
 msgid "Text clar (tag-ul GTM criptează)"
 msgstr "Plain text (the GTM tag encrypts)"
@@ -1871,15 +1496,6 @@ msgstr "You enabled the “plain text” format in the dataLayer: the email, pho
 msgid "Meta"
 msgstr "Meta"
 
-msgid "Meta — Conversions API & Pixel"
-msgstr "Meta — Conversions API & Pixel"
-
-msgid "Ce face această secțiune: conectează magazinul la Meta (Facebook/Instagram) "
-"pentru ca evenimentele — produse, coș, comenzi — să ajungă la reclame și "
-"publicuri."
-msgstr "What this section does: connects the shop to Meta (Facebook/Instagram) so "
-"the events — products, cart, orders — reach your ads and audiences."
-
 msgid "Trimitere server (CAPI)"
 msgstr "Server delivery (CAPI)"
 
@@ -1891,11 +1507,11 @@ msgid "Pornește expedierea de pe server; evenimentele pleacă doar pentru "
 msgstr "Starts server delivery; events leave only for visitors with marketing "
 "consent ticked."
 
-msgid "Dezactivat — fără pixel în browser"
-msgstr "Disabled — no pixel in the browser"
+msgid "Dezactivat: fără pixel în browser"
+msgstr "Disabled: no pixel in the browser"
 
-msgid "Încărcare directă — doar după consimțământul de marketing"
-msgstr "Direct loading — only after marketing consent"
+msgid "Încărcare directă, doar după consimțământul de marketing"
+msgstr "Direct loading, only after marketing consent"
 
 msgid "Mod pixel în browser"
 msgstr "Browser pixel mode"
@@ -1913,8 +1529,8 @@ msgid "Identificatorul contului țintă din Events Manager; evenimentele server-
 msgstr "The target account ID from Events Manager; the server-side events are "
 "attached to this ID."
 
-msgid "••••• (salvat) — lasă câmpul gol pentru a păstra tokenul curent."
-msgstr "••••• (saved) — leave the field empty to keep the current token."
+msgid "••••• (salvat). Lasă câmpul gol pentru a păstra tokenul curent."
+msgstr "••••• (saved). Leave the field empty to keep the current token."
 
 msgid "Tokenul din Events Manager; se stochează criptat și nu se mai afișează după "
 "salvare."
@@ -1935,22 +1551,11 @@ msgstr "The Meta API version used for delivery (for example v26.0); change it on
 msgid "Cod eveniment test"
 msgstr "Test event code"
 
-msgid "Atenție: cu un cod de test activ, evenimentele nu mai ajung în rapoartele "
-"reale — ștergeți codul în producție."
-msgstr "Warning: with an active test code, events no longer reach the real reports "
-"— delete the code in production."
+msgid "Atenție: cu un cod de test activ, evenimentele nu mai ajung în rapoartele reale. Ștergeți codul în producție."
+msgstr "Warning: with an active test code, events no longer reach the real reports. Delete the code in production."
 
-msgid "Gol = evenimente reale. Completat, toate evenimentele se directionează doar "
-"în Test Events."
-msgstr "Empty = real events. Filled in, every event is routed to Test Events only."
-
-msgid "Codul de eveniment test (TEST123...) se generează în Meta Events Manager → "
-"Test Events. Cât timp este salvat aici, NICIUN eveniment nu mai este "
-"raportat ca producție — toate merg în fereastra de test, inclusiv comenzile "
-"reale."
-msgstr "The test event code (TEST123...) is generated in Meta Events Manager → Test "
-"Events. While it is saved here, NO event is reported as production — they "
-"all go to the test window."
+msgid "Codul de eveniment test (TEST123...) se generează în Meta Events Manager > Test Events. Cât timp este salvat aici, NICIUN eveniment nu mai este raportat ca producție; toate merg în fereastra de test, inclusiv comenzile reale."
+msgstr "The test event code (TEST123...) is generated in Meta Events Manager > Test Events. While it is saved here, NO event is reported as production; they all go to the test window, including real orders."
 
 msgid "Folosiți-l temporar pentru verificare, apoi ștergeți câmpul și salvați. "
 "Pluginul afișează un avertisment la fiecare salvare cât timp codul este "
@@ -1963,48 +1568,31 @@ msgid "Trimite un eveniment sintetic către Test Events; necesită Pixel/Dataset
 msgstr "Sends a synthetic event to Test Events; requires a saved Pixel/Dataset ID, "
 "token and test event code."
 
-msgid "Notă: Limited Data Use (data_processing_options) este un mecanism dedicat "
-"legilor americane privind confidențialitatea și nu este folosit; pentru "
-"UE/România poarta corectă este consimțământul — fără consimțământ, "
-"evenimentul nu se trimite deloc."
-msgstr "Note: Limited Data Use (data_processing_options) is a mechanism dedicated "
-"to US privacy laws and is not used; for the EU/Romania the correct gate is "
-"consent — without consent the event is not sent at all."
-
 msgid "Setările Meta au fost salvate."
 msgstr "Meta settings saved."
 
-msgid "Codul de eveniment test este activ — evenimentele Meta nu mai sunt "
-"ignorate. Șterge-l înainte de producție."
-msgstr "The test event code is active — Meta events are no longer ignored. Delete "
-"it before production."
+msgid "Codul de eveniment test este activ: evenimentele Meta nu mai sunt ignorate. Șterge-l înainte de producție."
+msgstr "The test event code is active: Meta events are no longer ignored. Delete it before production."
+
+msgid "Campanie"
+msgstr "Campaign"
+
+msgid "Pachete"
+msgstr "Bundles"
+
+msgid "Indisponibilă"
+msgstr "Unavailable"
 
 msgid "Server GTM"
 msgstr "Server GTM"
 
-msgid "Server GTM — transport first-party"
-msgstr "Server GTM — first-party transport"
-
-msgid "Ce face această secțiune: face ca etichetele de măsurare să fie încărcate "
-"de pe domeniul dumneavoastră, nu de pe domeniile Google."
-msgstr "What this section does: makes the measurement tags load from your own "
-"domain instead of Google's domains."
-
 msgid "Activează Server GTM (transport first-party)"
 msgstr "Enable Server GTM (first-party transport)"
 
-msgid "Pornește transportul; rămâne inactiv până salvați un URL valid de container "
+msgid "Porniți transportul; rămâne inactiv până salvați un URL valid de container "
 "server."
 msgstr "Starts the transport; it stays inactive until you save a valid server "
 "container URL."
-
-msgid "Atenție: folosiți un domeniu oferit de un provider implicit (ex. *.run.app) "
-"— în acest caz cookie-urile setate de container nu au beneficiu first-party "
-"(rămân cookie-uri JavaScript). Pentru avantaj complet folosiți un domeniu "
-"propriu."
-msgstr "Warning: if you use a domain provided by an implicit host (for example "
-"*.run.app), the cookies the container sets get no first-party benefit (they "
-"stay JavaScript cookies). For the full advantage use your own domain."
 
 msgid "URL container server"
 msgstr "Server container URL"
@@ -2018,10 +1606,8 @@ msgstr "The https address of the server container on your own domain (for exampl
 msgid "Mod"
 msgstr "Mode"
 
-msgid "Transport (recomandat) — gtag/GTM își trimit evenimentele prin containerul "
-"server"
-msgstr "Transport (recommended) — gtag/GTM sends its events through the server "
-"container"
+msgid "Transport (recomandat): gtag/GTM își trimit evenimentele prin containerul server"
+msgstr "Transport (recommended): gtag/GTM send their events through the server container"
 
 msgid "Experimental: forward MP din server către container"
 msgstr "Experimental: forward MP from the server to the container"
@@ -2052,36 +1638,20 @@ msgid "În modul „Transport” confirmă configurarea URL-ului; în modul expe
 msgstr "In “Transport” mode it confirms the URL configuration; in experimental mode "
 "it sends a synthetic event into the container."
 
-msgid "În containerul GTM (Server), clientul GA4 este preinstalat — nu sunt "
-"necesare modificări de cod în container pentru ca evenimentele gtag să "
-"ajungă la el."
-msgstr "In the GTM (Server) container the GA4 client is preinstalled — no code "
-"changes in the container are needed for gtag events to reach it."
+msgid "În containerul GTM (Server), clientul GA4 este preinstalat, deci nu sunt necesare modificări de cod în container pentru ca evenimentele gtag să ajungă la el."
+msgstr "In the GTM (Server) container, the GA4 client is pre-installed, so no code changes are needed in the container for gtag events to reach it."
 
-msgid "Setările Server GTM au fost salvate."
-msgstr "Server GTM settings saved."
-
-msgid "URL invalid — se acceptă doar adrese https valide."
-msgstr "Invalid URL — only valid https addresses are accepted."
+msgid "URL invalid: se acceptă doar adrese https valide."
+msgstr "Invalid URL: only valid https addresses are accepted."
 
 msgid "Fără URL de container server, Server GTM rămâne inactiv."
 msgstr "Without a server container URL, Server GTM stays inactive."
 
-msgid "Modul experimental „forward MP” este activ: funcție neverificată oficial de "
-"documentația Google — testați în DebugView înainte de producție."
-msgstr "The experimental “forward MP” mode is active: the feature is not officially "
-"verified by Google documentation — test in DebugView before production."
+msgid "Modul experimental „forward MP” este activ: funcție neverificată oficial de documentația Google, testați în DebugView înainte de producție."
+msgstr "Experimental “forward MP” mode is active: not officially verified by Google documentation, so test in DebugView before production."
 
 msgid "TikTok"
 msgstr "TikTok"
-
-msgid "TikTok — Events API & Pixel"
-msgstr "TikTok — Events API & Pixel"
-
-msgid "Ce face această secțiune: trimite evenimentele de magazin către TikTok "
-"pentru optimizarea reclamelor și crearea de publicuri."
-msgstr "What this section does: sends your shop's events to TikTok to optimize ads "
-"and build audiences."
 
 msgid "Trimitere server (Events API)"
 msgstr "Server delivery (Events API)"
@@ -2107,22 +1677,11 @@ msgid "Access-Token din TikTok Events Manager; se stochează criptat și nu se m
 msgstr "The Access-Token from TikTok Events Manager; it is stored encrypted and is "
 "never shown again after saving."
 
-msgid "Atenție: cu un cod de test activ, evenimentele ajung în Test Events, nu în "
-"rapoartele reale — ștergeți codul în producție."
-msgstr "Warning: with an active test code, events land in Test Events, not in the "
-"real reports — delete the code in production."
+msgid "Atenție: cu un cod de test activ, evenimentele ajung în Test Events, nu în rapoartele reale. Ștergeți codul în producție."
+msgstr "Warning: with an active test code, events land in Test Events, not in the real reports. Delete the code in production."
 
-msgid "Gol = evenimente reale. Completat, evenimentele se directionează în Test "
-"Events pentru verificare."
-msgstr "Empty = real events. Filled in, events are routed to Test Events for "
-"verification."
-
-msgid "Codul de test se generează în TikTok Events Manager → Test Events. Cât timp "
-"este salvat aici, evenimentele — inclusiv comenzile reale — apar doar în "
-"fereastra de test, nu în rapoartele campaniilor."
-msgstr "The test code is generated in TikTok Events Manager → Test Events. While it "
-"is saved here, the events — including real orders — appear only in the test "
-"window, not in your production reports."
+msgid "Codul de test se generează în TikTok Events Manager > Test Events. Cât timp este salvat aici, evenimentele (inclusiv comenzile reale) apar doar în fereastra de test, nu în rapoartele campaniilor."
+msgstr "The test code is generated in TikTok Events Manager > Test Events. While it is saved here, the events (including real orders) appear only in the test window, not in your campaign reports."
 
 msgid "Folosiți-l temporar pentru verificare, apoi ștergeți câmpul și salvați; "
 "pluginul avertizează la fiecare salvare cât timp codul este activ."
@@ -2137,10 +1696,8 @@ msgstr "Sends a synthetic event to Test Events; requires a saved pixel code, tok
 msgid "Setările TikTok au fost salvate."
 msgstr "TikTok settings saved."
 
-msgid "Codul de eveniment test este activ — evenimentele TikTok ajung în Test "
-"Events. Șterge-l înainte de producție."
-msgstr "The test event code is active — TikTok events land in Test Events. Delete "
-"it before production."
+msgid "Codul de eveniment test este activ: evenimentele TikTok ajung în Test Events. Șterge-l înainte de producție."
+msgstr "The test event code is active: TikTok events land in Test Events. Delete it before production."
 
 msgid "Când activați trimiterea server-side, fiecare eveniment urmărit de plugin "
 "(produse, coș, comandă) este trimis către Meta Conversions API de pe "
@@ -2254,12 +1811,8 @@ msgstr "Events still go to the destinations configured in the container (GA4, Me
 msgid "Atenție:"
 msgstr "Warning:"
 
-msgid "funcția rămâne inactivă până salvați un URL https valid. Modul experimental "
-"„forward MP” nu este verificat oficial de Google — folosiți-l doar după "
-"test în DebugView."
-msgstr "the feature stays inactive until you save a valid https URL. The "
-"experimental “forward MP” mode is not officially verified by Google — use "
-"it only after testing in DebugView."
+msgid "funcția rămâne inactivă până salvați un URL https valid. Modul experimental „forward MP” nu este verificat oficial de Google, deci folosiți-l doar după test în DebugView."
+msgstr "the feature stays inactive until you save a valid https URL. Experimental “forward MP” mode is not officially verified by Google, so use it only after testing in DebugView."
 
 msgid "Potrivirea avansată (matching) ajută platformele de advertising să "
 "recunoască un client între browser și server, deci să atribuie comenzile "
@@ -2289,10 +1842,8 @@ msgid "Fiecare valoare este normalizată (micșor, fără spații, telefon în f
 msgstr "Each value is normalized (lowercased, trimmed, phone in international "
 "format) and hashed with SHA-256; only the hashes go to the platforms."
 
-msgid "Un hash este ireversibil — platformele îl folosesc doar pentru comparare, "
-"nu pot reconstrui identitatea din el."
-msgstr "A hash is irreversible — the platforms use it only for comparison, they "
-"cannot rebuild an identity from it."
+msgid "Un hash este ireversibil: platformele îl folosesc doar pentru comparare, nu pot reconstrui identitatea din el."
+msgstr "A hash is irreversible: platforms use it only for matching and cannot reconstruct an identity from it."
 
 msgid "Trimiterea are loc doar pentru vizitatorii care au acordat consimțământul "
 "pentru categoria „marketing”. Dezactivați opțiunea dacă politica "
@@ -2301,12 +1852,8 @@ msgstr "Delivery happens only for visitors who granted consent for the “market
 "category. Turn the option off if your privacy policy does not mention this "
 "process."
 
-msgid "Categoriile sunt alegerile pe care vizitatorii le văd în banner și în "
-"managerul de consimțământ. Doar „Necesare” este blocat pe „da” — fără ele "
-"site-ul nu funcționează (cookie de sesiune, security token)."
-msgstr "The categories are the choices visitors see in the banner and in the "
-"consent manager. Only “Necessary” is locked to “yes” — without them the "
-"site does not work (session cookie, security token)."
+msgid "Categoriile sunt alegerile pe care vizitatorii le văd în banner și în managerul de consimțământ. Doar „Necesare” este blocat pe „da”, pentru că fără ele site-ul nu funcționează (cookie de sesiune, security token)."
+msgstr "Categories are the choices visitors see in the banner and consent manager. Only “Necessary” is locked to “yes”, as the site cannot function without it (session cookie, security token)."
 
 msgid "Preferințe"
 msgstr "Preferences"
@@ -2353,22 +1900,11 @@ msgstr "When any color is changed, the preset automatically switches to “Custo
 msgid "Regulă GDPR de care țineți cont:"
 msgstr "GDPR rule to keep in mind:"
 
-msgid "butoanele „Acceptă” și „Refuză” trebuie să rămână la fel de vizibile — "
-"aceeași mărime și greutate vizuală, diferă doar culoarea. Panoul de "
-"conformitate de mai jos vă avertizează dacă paleta curentă încalcă acest "
-"principiu sau dacă textul are contrast sub 4,5:1 (WCAG AA)."
-msgstr "the “Accept” and “Reject” buttons must stay equally visible — same size and "
-"visual weight, only the color differs. The compliance panel below warns you "
-"if the current palette breaks that principle or if the text contrast is "
-"below 4.5:1 (WCAG AA)."
+msgid "butoanele „Acceptă” și „Refuză” trebuie să rămână la fel de vizibile (aceeași mărime și greutate vizuală, diferă doar culoarea). Panoul de conformitate de mai jos vă avertizează dacă paleta curentă încalcă acest principiu sau dacă textul are contrast sub 4,5:1 (WCAG AA)."
+msgstr "the “Accept” and “Reject” buttons must remain equally prominent (same size and visual weight, differing only in colour). The compliance panel below warns you if the current palette breaks this rule or if text contrast drops below 4.5:1 (WCAG AA)."
 
-msgid "Previzualizarea reproduce bannerul real, cu textele, culorile și poziția "
-"selectate, modificat live când editați câmpurile. Butoanele din "
-"previzualizare nu sunt clicabile — testează pe site-ul publicat după "
-"salvare."
-msgstr "The preview reproduces the real banner with the selected texts, colors and "
-"position, updating live as you edit the fields. The buttons in the preview "
-"are not clickable — test on the published site after saving."
+msgid "Previzualizarea reproduce bannerul real, cu textele, culorile și poziția selectate, modificat live când editați câmpurile. Butoanele din previzualizare nu sunt clicabile; testați pe site-ul publicat după salvare."
+msgstr "The preview mirrors the real banner with your chosen texts, colours and position, updating live as you edit. Preview buttons are not clickable; test on the live site after saving."
 
 msgid "Fereastra „Fundal întunecat” apare doar pentru layoutul „Fereastră "
 "centrată”."
@@ -2410,10 +1946,8 @@ msgid "Selectați „Exportă utilizatori care au consimțit” pentru a obține
 msgstr "Choose “Export users who consented” to get the contact list allowed for "
 "email/SMS campaigns."
 
-msgid "Lista „fără consimțământ” se exportă pentru a dovedi că NU le trimiteți "
-"mesaje — nu este o listă de trimitere."
-msgstr "The “no consent” list is exported to prove you do NOT message them — it is "
-"not a sending list."
+msgid "Lista „fără consimțământ” se exportă pentru a dovedi că NU le trimiteți mesaje; nu este o listă de trimitere."
+msgstr "The “without consent” list is exported to prove you are NOT messaging them; it is not a mailing list."
 
 msgid "Datele pleacă doar ca fișier descărcat în browserul dumneavoastră; nimic nu "
 "se trimite către servicii externe."
@@ -2430,12 +1964,8 @@ msgid "Accesul este limitat la administratori (capability manage_options + nonce
 msgstr "Access is limited to administrators (manage_options capability + nonce); "
 "keep the CSV file safe, it contains personal data."
 
-msgid "Acest text se afișează lângă bifa de marketing de pe pagina de checkout "
-"(WooCommerce). Vizitatorul trebuie să bifeze obligatoriu pentru a-și da "
-"consimțământul — caseta nu este bifată implicit."
-msgstr "This text is shown next to the marketing tick box on the checkout page "
-"(WooCommerce). The visitor must actively tick it to give consent — the box "
-"is not ticked by default."
+msgid "Acest text se afișează lângă bifa de marketing de pe pagina de checkout (WooCommerce). Vizitatorul trebuie să bifeze obligatoriu pentru a-și da consimțământul; caseta nu este bifată implicit."
+msgstr "This text is displayed next to the marketing checkbox on the WooCommerce checkout page. The visitor must explicitly tick it to give consent; the box is never pre-checked."
 
 msgid "Shortcode-ul [privacy-policy-link]Text[/privacy-policy-link] se transformă "
 "într-un link către pagina de Politică de Confidențialitate setată în "
@@ -2482,15 +2012,6 @@ msgstr "no consent or integration disabled."
 msgid "Retenție:"
 msgstr "Retention:"
 
-msgid "rândurile „Trimis” se șterg după 14 zile, cele „Eșuat definitiv” după 30 de "
-"zile (modificabil din tabul „Evenimente & GTM”). Butonul „Curăță jurnalul” "
-"aplică imediat aceste limite. Conținutul jurnalului este vizibil doar "
-"administratorilor."
-msgstr "“Sent” rows are deleted after 14 days, “Failed permanently” rows after 30 "
-"days (changeable in the “Events & GTM” tab). The “Clear the log” button "
-"applies these limits immediately. The log content is visible only to "
-"administrators."
-
 msgid "Cid-ul (consent ID) este identificatorul anonim, format UUID, atașat "
 "consimțământului browserului unui vizitator. Îl găsiți în cookie-ul de "
 "consimțământ sau în jurnalul de evenimente al unei sesiuni."
@@ -2514,19 +2035,11 @@ msgstr "The button sends a synthetic test event through the real pipeline (queue
 "consent check → active platforms), so you can verify end-to-end operation "
 "without placing an order."
 
-msgid "Folosește consimțământul browserului DUMNEAVOASTRĂ: dacă ați refuzat "
-"categoriile în banner, testul va fi omis în mod intenționat. Evenimentul "
-"apare în jurnal ca oricare altul — curățați jurnalul după test."
-msgstr "It uses YOUR browser's consent: if you refused categories in the banner, "
-"the test is intentionally skipped. The event appears in the log like any "
-"other — clear the log after the test."
+msgid "Butonul folosește consimțământul browserului DUMNEAVOASTRĂ: dacă ați refuzat categoriile în banner, testul va fi omis în mod intenționat. Evenimentul apare în jurnal ca oricare altul, așa că curățați jurnalul după test."
+msgstr "The button uses YOUR browser's consent: if you declined the categories in the banner, the test is intentionally skipped. The event appears in the log like any other, so clean up the log after testing."
 
-msgid "ID-ul container (ex. GTM-ABC123) determină pluginul să insereze snippet-ul "
-"oficial GTM în antetul paginii. Dacă lăsați câmpul gol, containerul nu se "
-"încarcă deloc — evenimentele merg doar server-side."
-msgstr "The container ID (for example GTM-ABC123) makes the plugin insert the "
-"official GTM snippet in the page head. If you leave the field empty, the "
-"container does not load at all — events go only server-side."
+msgid "ID-ul container (ex. GTM-ABC123) determină pluginul să insereze snippet-ul oficial GTM în antetul paginii. Dacă lăsați câmpul gol, containerul nu se încarcă deloc, iar evenimentele merg doar server-side."
+msgstr "The container ID (e.g. GTM-ABC123) inserts the official GTM snippet in the page head. Leaving it empty disables the web container completely, so events are sent server-side only."
 
 msgid "Modurile de încărcare:"
 msgstr "Loading modes:"
@@ -2572,18 +2085,14 @@ msgstr "paid order (the most important one for ads);"
 msgid "trimitere formular (newsletter/contact)."
 msgstr "form submission (newsletter/contact)."
 
-msgid "trimite page_view și din server, nu doar din browser; măsurarea server-side "
-"este mai puțin blocată de browsere — porniți-o doar dacă vreți să comparați "
-"traficul browser vs. server."
-msgstr "sends page_view from the server too, not only from the browser; server-side "
-"measurement is blocked less by browsers — turn it on only if you want to "
-"compare browser vs. server traffic."
+msgid "trimite page_view și din server, nu doar din browser; măsurarea server-side este mai puțin blocată de browsere, deci porniți-o doar dacă vreți să comparați traficul browser vs. server."
+msgstr "sends page_view from the server as well as the browser; server-side tracking is less affected by ad blockers, so enable it only if you want to compare browser vs. server traffic."
 
 msgid "ID-ul produsului (item_id) ajunge la platforme ca identificator în "
 "rapoartele de catalog. Alegeți ce folosește magazinul în feedurile "
 "existente:"
-msgstr "The product ID (item_id) reaches the platforms as the identifier in "
-"catalogue reports. Choose what your shop already uses in its feeds:"
+msgstr "The product ID (item_id) reaches the platforms as the identifier in catalog "
+"reports. Choose what your shop already uses in its feeds:"
 
 msgid "ID WooCommerce"
 msgstr "WooCommerce ID"
@@ -2621,14 +2130,8 @@ msgstr "The cart total (including taxes and shipping) is still sent separately a
 "revenue reported per order on those platforms. The change shows in the "
 "reports from the new events onwards."
 
-msgid "Vizitatorii logați cu unul dintre rolurile bifate aici nu sunt măsurați "
-"deloc (nici în dataLayer, nici server-side). Implicit: administrator și "
-"manager de magazin — astfel testele și comenzile de probă interne nu umflă "
-"rapoartele de conversii."
-msgstr "Logged-in visitors with one of the roles ticked here are not measured at "
-"all (neither in the dataLayer nor server-side). Default: administrator and "
-"shop manager — so internal tests and sample orders do not inflate your "
-"conversion reports."
+msgid "Vizitatorii logați cu unul dintre rolurile bifate aici nu sunt măsurați deloc (nici în dataLayer, nici server-side). Implicit: administrator și manager de magazin, astfel încât testele și comenzile de probă interne să nu umfle rapoartele de conversii."
+msgstr "Logged-in visitors with any of these roles are not measured at all (neither in the dataLayer nor server-side). Defaults to administrator and shop manager, so internal tests and test orders do not inflate conversion reports."
 
 msgid "Câte zile păstrați în jurnalul de evenimente intrările deja trimise (sent) "
 "și pe cele eșuate definitiv (dead). Până la aceste limite puteți reîncerca "
@@ -2775,39 +2278,26 @@ msgstr "The traffic counter answers a single question: how many page visits the 
 msgid "Ce se stochează:"
 msgstr "What is stored:"
 
-msgid "pe fiecare zi, un contor de accesări grupat după tipul de pagină (produs, "
-"articol, coș, cont…) și după canalul de proveniență (direct, căutare, rețea "
-"socială, trimitere de pe alt site, intern). Datele sunt agregate: „vineri, "
-"40 de accesări pe o pagină de produs” — fără nicio legătură cu o persoană "
-"anume."
-msgstr "per day, a visit counter grouped by page type (product, post, cart, "
-"account…) and by source channel (direct, search, social network, sent from "
-"another site, internal). The data is aggregated, not per visitor."
+msgid "pe fiecare zi, un contor de accesări grupat după tipul de pagină (produs, articol, coș, cont…) și după canalul de proveniență (direct, căutare, rețea socială, trimitere de pe alt site, intern). Datele sunt agregate („vineri, 40 de accesări pe o pagină de produs”), fără nicio legătură cu o persoană anume."
+msgstr "for each day, a hit counter grouped by page type (product, post, cart, account…) and traffic channel (direct, search, social, referral, internal). The data is aggregate (“Friday, 40 hits on a product page”), with no link to any individual."
 
 msgid "Ce NU se colectează niciodată:"
 msgstr "What is never collected:"
 
-msgid "adresa IP — nu este citită, nu este logată și nici nu este păstrată nici "
-"hash-uită;"
-msgstr "the IP address — it is not read, not logged and not even stored hashed;"
+msgid "adresa IP: nu este citită, nu este logată și nici nu este păstrată nici hash-uită;"
+msgstr "IP address: never read, never logged and never stored, not even hashed;"
 
-msgid "cookie-uri sau identificatoare de browser/sesiune — modulul nu scrie și nu "
-"citește niciun cookie;"
-msgstr "cookies or browser/session identifiers — the module neither writes nor "
-"reads any cookie;"
+msgid "cookie-uri sau identificatoare de browser/sesiune: modulul nu scrie și nu citește niciun cookie;"
+msgstr "cookies or browser/session identifiers: the module neither writes nor reads any cookie;"
 
 msgid "ID-ul de utilizator sau de client;"
 msgstr "the user or customer ID;"
 
-msgid "user agent-ul — este doar comparat cu un model de robot și apoi uitat; nu "
-"este stocat;"
-msgstr "the user agent — it is only compared against a bot pattern and then "
-"forgotten; it is not stored;"
+msgid "user agent-ul: este doar comparat cu un model de robot și apoi uitat; nu este stocat;"
+msgstr "the user agent: only matched against a bot pattern and discarded; never stored;"
 
-msgid "URL-ul referer — doar domeniul de origine este transformat într-un canal, "
-"el nu se salvează;"
-msgstr "the referer URL — only its origin domain is turned into a channel, it is "
-"not saved;"
+msgid "URL-ul referer: doar domeniul de origine este transformat într-un canal, el nu se salvează;"
+msgstr "the referrer URL: only the origin domain is mapped to a channel, the URL itself is not saved;"
 
 msgid "JavaScript de urmărire, amprentarea dispozitivului, parametrii UTM sau "
 "orice altă etichetă de campanie."
@@ -2853,12 +2343,8 @@ msgid "Câte zile păstrați contoarele de trafic pe zi (între 30 și 180, impl
 msgstr "How many days you keep the daily traffic counters (between 30 and 180, "
 "default 90). Rows older than this are deleted automatically by cron."
 
-msgid "Alegeți 30–60 de zile dacă vă interesează doar tendința recentă; 180 de "
-"zile dacă vreți comparații sezoniere (de exemplu, aceeași lună din toamna "
-"trecută). O perioadă mai scurtă înseamnă și o bază de date mai mică."
-msgstr "Choose 30–60 days if you only care about the recent trend; 180 days if you "
-"want seasonal comparisons (for example the same month last autumn). A "
-"shorter period also means a smaller database."
+msgid "Alegeți 30-60 de zile dacă vă interesează doar tendința recentă; 180 de zile dacă vreți comparații sezoniere (de exemplu, aceeași lună din toamna trecută). O perioadă mai scurtă înseamnă și o bază de date mai mică."
+msgstr "Choose 30-60 days if you only care about the recent trend; 180 days if you want seasonal comparisons (for instance, the same month last autumn). A shorter period also keeps the database smaller."
 
 msgid "Retenția nu are efect retroactiv peste datele deja șterse: dacă reduceți "
 "perioada, agregatele care ies din limită sunt eliminate la următorul run de "
@@ -2900,24 +2386,11 @@ msgid "Indiferent de aceste setări, un browser care trimite „Sec-GPC: 1” sa
 msgstr "Regardless of these settings, a browser sending “Sec-GPC: 1” or “DNT: 1” is "
 "never counted."
 
-msgid "Acesta este pragul de confidențialitate: orice celulă de raport (o zi, un "
-"canal, un tip de pagină, un produs) cu o valoare mai mică decât cifră de "
-"aici nu este afișată pe ecran și nu apare în exporturile CSV. Nu este "
-"înlocuită cu 0 — pur și simplu lipsește."
-msgstr "This is the privacy threshold: any report cell (a day, a channel, a page "
-"type, a product) with a value lower than this number is not shown on screen "
-"and does not appear in the CSV exports. It is not replaced with a zero."
+msgid "Acesta este pragul de confidențialitate: orice celulă de raport (o zi, un canal, un tip de pagină, un produs) cu o valoare mai mică decât cifră de aici nu este afișată pe ecran și nu apare în exporturile CSV. Nu este înlocuită cu 0, pur și simplu lipsește."
+msgstr "This is the privacy threshold: any report cell (a day, a channel, a page type, a product) below this number is hidden on screen and omitted from CSV exports. It is not replaced with 0; it is simply absent."
 
-msgid "De ce există: o celulă cu 1–2 evenimente poate fi recunoscută de cineva "
-"care știe deja despre ce comandă este vorba (de exemplu „produsul X, "
-"vineri, 1 bucată”). Cu un prag de 5, astfel de celule devin invizibile. Se "
-"aplică și listelor de produse și canale, deci și rapoartelor financiare, nu "
-"doar traficului."
-msgstr "Why it exists: a cell with 1–2 events can be recognised by someone who "
-"already knows which order it refers to (for example “product X, Friday, 1 "
-"piece”). With a threshold of 5 such cells become invisible. It also applies "
-"to product and channel lists, so to the financial reports too, not only to "
-"traffic."
+msgid "De ce există: o celulă cu 1-2 evenimente poate fi recunoscută de cineva care știe deja despre ce comandă este vorba (de exemplu „produsul X, vineri, 1 bucată”). Cu un prag de 5, astfel de celule devin invizibile. Se aplică și listelor de produse și canale, deci și rapoartelor financiare, nu doar traficului."
+msgstr "Why it exists: a cell with 1-2 events can be recognised by someone who already knows which order it was (e.g. “product X, Friday, 1 item”). With a threshold of 5, such cells become invisible. It applies to product and channel lists too, so to financial reports as well as traffic."
 
 msgid "Majorați valoarea pe un magazin mic (de exemplu 10); pe un magazin cu "
 "volume mari o puteți coborî spre 3. Totalurile de perioadă se compară cu "
@@ -3015,23 +2488,8 @@ msgstr "It would mean counting how many times each product was added to the cart
 "per day, so you can see which items create buying intent before an order is "
 "placed."
 
-msgid "adăugarea în coș este un semnal de intenție, folosit în mod normal pentru "
-"publicuri asemănătoare și retargetare, deci pentru marketing — are nevoie "
-"de un temei juridic separat și de consimțământ pe categoria respectivă. În "
-"plus, produsul poate fi adăugat și prin Store API / AJAX, iar un contor "
-"bazat doar pe hook-ul clasic WooCommerce ar fi incomplet, deci înșelător."
-msgstr "add-to-cart is an intent signal normally used for look-alike audiences and "
-"retargeting, i.e. for marketing — it needs a separate lawful basis and "
-"consent for that category. On top of that, a product can also be added "
-"through the Store API / AJAX, and a counter based only on the classic "
-"WooCommerce hook would be incomplete, therefore misleading."
-
-msgid "Ce aveți în schimb: topul produselor vândute, din comenzi plătite, este "
-"disponibil în Dashboard și este complet, pentru că pornește de la comanda "
-"fermă."
-msgstr "What you get instead: the top of sold products, from paid orders, is "
-"available in the Dashboard and is complete, because it starts from the "
-"confirmed order."
+msgid "adăugarea în coș este un semnal de intenție, folosit în mod normal pentru publicuri asemănătoare și retargetare, deci pentru marketing; are nevoie de un temei juridic separat și de consimțământ pe categoria respectivă. În plus, produsul poate fi adăugat și prin Store API / AJAX, iar un contor bazat doar pe hook-ul clasic WooCommerce ar fi incomplet, deci înșelător."
+msgstr "adding to cart is an intent signal typically used for lookalike audiences and retargeting, i.e. for marketing; it requires a separate legal basis and consent under that category. In addition, products can be added via Store API / AJAX, so a counter built only on the classic WooCommerce hook would be incomplete and misleading."
 
 msgid "Ar însemna să numărăm începerile de finalizare a comenzii, ca să estimăm "
 "abandonurile de coș (începuturi de checkout care nu au devenit comandă)."
@@ -3190,12 +2648,8 @@ msgid "numărarea traficului; este un volum separat, care nu se împarte la come
 msgstr "the traffic counting; it is a separate volume that is never divided into "
 "orders."
 
-msgid "De ce nu vedeți aici rată de conversie: ar trebui să împărțiți o estimare "
-"de trafic la comenzi reale, iar cei doi termeni nu măsoară aceeași "
-"populație — traficul are vizitatori, comenzile au clienți."
-msgstr "Why you do not see a conversion rate here: you would have to divide an "
-"estimated traffic figure by real orders, and the two terms do not measure "
-"the same population — traffic has visitors, orders have customers."
+msgid "De ce nu vedeți aici rată de conversie: ar trebui să împărțiți o estimare de trafic la comenzi reale, iar cei doi termeni nu măsoară aceeași populație (traficul are vizitatori, comenzile au clienți)."
+msgstr "Why there is no conversion rate here: you would have to divide an estimated traffic figure by actual orders, and the two do not measure the same population (traffic counts visitors, orders count customers)."
 
 msgid "Un indicator poate apărea gol, nu cu 0. Înseamnă fie că toate celulele din "
 "perioadă sunt sub pragul de confidențialitate, fie că moneda aleasă nu are "
@@ -3243,11 +2697,6 @@ msgstr "rebuilding the aggregates for a period re-reads the orders and overwrite
 "the daily figures. It is an internal operation: it sends data nowhere and "
 "does not modify the orders."
 
-msgid "Până la reconstrucție, cifrele din Dashboard rămân cele din agregate; "
-"diferențele de aici nu se adaugă la venit."
-msgstr "Until the rebuild, the figures in the Dashboard stay the ones from the "
-"aggregates; the differences shown here are not added to revenue."
-
 msgid "Aici sunt limitările care atârnă cifrelor de mai sus. Le ținem pe același "
 "ecran ca să nu existe un raport fără note de subsol."
 msgstr "Here are the limitations that weigh on the figures above. We keep them on "
@@ -3265,10 +2714,8 @@ msgid "Canalul „direct” înseamnă și „referer lipsă”, nu doar acces d
 msgstr "The “direct” channel also means “missing referer”, not only a typed direct "
 "visit; it is not attribution."
 
-msgid "Celulele sub pragul de confidențialitate sunt ascunse, nu înlocuite cu 0 — "
-"deci un total de listă poate fi mai mic decât totalul perioadei."
-msgstr "Cells below the privacy threshold are hidden, not replaced with 0 — so a "
-"list total can be smaller than the period total."
+msgid "Celulele sub pragul de confidențialitate sunt ascunse, nu înlocuite cu 0, deci un total de listă poate fi mai mic decât totalul perioadei."
+msgstr "Cells below the privacy threshold are hidden, not replaced with 0, so a list total can be lower than the period total."
 
 msgid "Sumele sunt raportate pe o singură monedă și folosesc definițiile acestui "
 "modul, deci pot diferi de WooCommerce Analytics sau de rapoartele "
@@ -3633,8 +3080,69 @@ msgstr "For GDPR compliance, please set a Privacy Policy page."
 msgid "Setări > Confidențialitate"
 msgstr "Settings > Privacy"
 
-msgid "Eroare de securitate. Vă rugăm să încercați din nou."
+msgid "Eroare de securitate. Încearcă din nou."
 msgstr "Security error. Please try again."
+
+msgid "Pachetul nu este disponibil."
+msgstr "The bundle is not available."
+
+msgid "Coșul nu este disponibil."
+msgstr "The cart is not available."
+
+msgid "Pachetul nu a putut fi adăugat. Încearcă din nou."
+msgstr "The bundle could not be added. Please try again."
+
+msgid "Pachetul nu mai este disponibil pentru acest produs."
+msgstr "The bundle is no longer available for this product."
+
+msgid "Produsul principal nu mai este disponibil."
+msgstr "The main product is no longer available."
+
+msgid "Alege o variantă pentru a adăuga pachetul în coș."
+msgstr "Choose a variation to add the bundle to the cart."
+
+msgid "Varianta aleasă nu aparține acestui produs."
+msgstr "The selected variation does not belong to this product."
+
+msgid "Varianta aleasă nu este disponibilă în cantitatea cerută."
+msgstr "The selected variation is not available in the requested quantity."
+
+msgid "Produsul principal nu este disponibil în cantitatea cerută."
+msgstr "The main product is not available in the requested quantity."
+
+msgid "Produsul recomandat nu mai este disponibil."
+msgstr "The recommended product is no longer available."
+
+msgid "Produsul recomandat nu mai este în stoc în cantitatea cerută."
+msgstr "The recommended product is no longer in stock in the requested quantity."
+
+msgid "Produsul principal nu a putut fi adăugat în coș."
+msgstr "The main product could not be added to the cart."
+
+msgid "Produsul recomandat nu a putut fi adăugat, astfel că pachetul nu a fost "
+"inclus în coș."
+msgstr "The recommended product could not be added, so the bundle was not added to "
+"the cart."
+
+msgid "Pachetul a fost adăugat. Reducerea de %s se aplică automat în coș."
+msgstr "The bundle has been added. The %s discount applies automatically in the "
+"cart."
+
+msgid "Pachet {main} + {extra}: {discount} reducere aplicată."
+msgstr "{main} + {extra} bundle: {discount} discount applied."
+
+msgid "Economisești %s."
+msgstr "You save %s."
+
+msgid "Pachet"
+msgstr "Bundle"
+
+msgid "Pachet: %1$s + %2$s (−%3$s)"
+msgstr "Bundle: %1$s + %2$s (−%3$s)"
+
+msgid "Pachetul a fost adăugat. Reducerea de {discount} se aplică automat în coș."
+msgstr "The bundle has been added. The {discount} discount applies automatically in "
+"the cart."
 
 msgid "Butoanele „Acceptă” și „Refuză” au exact aceleași culori, deci arată "
 "identic. Mențineți aceeași mărime, dar alegeți fundaluri diferite, ca "
@@ -3643,14 +3151,8 @@ msgstr "The “Accept” and “Reject” buttons have exactly the same colors, 
 "look identical. Keep the same size but choose different backgrounds so the "
 "visitor can tell the two options apart."
 
-msgid "Fundalul butonului „Refuză” (%1$s) este practic identic cu fundalul "
-"bannerului (%2$s): contrast %3$s:1. Refuzul trebuie să fie la fel de "
-"vizibil și de ușor de apăsat ca acceptul — așa cum este setat acum, "
-"consimțământul poate fi considerat nevalid (dark pattern)."
-msgstr "The “Reject” button background (%1$s) is practically identical to the "
-"banner background (%2$s): contrast %3$s:1. Rejecting must be as visible and "
-"as easy to press as accepting — as it is set now, consent could be "
-"considered invalid (dark pattern)."
+msgid "Fundalul butonului „Refuză” (%1$s) este practic identic cu fundalul bannerului (%2$s): contrast %3$s:1. Refuzul trebuie să fie la fel de vizibil și de ușor de apăsat ca acceptul; așa cum este setat acum, consimțământul poate fi considerat nevalid (dark pattern)."
+msgstr "The “Reject” button background (%1$s) is practically identical to the banner background (%2$s): contrast %3$s:1. Rejecting must be just as visible and easy to click as accepting; as configured now, consent may be considered invalid (dark pattern)."
 
 msgid "Butonul „Acceptă” se detașează de fundal (contrast %1$s:1), dar „Refuză” "
 "abia se vede (%2$s:1, sub pragul de %3$s:1). Alegeți un fundal mai "
@@ -3826,8 +3328,8 @@ msgstr "180 days"
 msgid "Setări cookie-uri"
 msgstr "Cookie settings"
 
-msgid "Adcelerum Commerce Hub — consimțământ cookie"
-msgstr "Adcelerum Commerce Hub — cookie consent"
+msgid "Adcelerum Commerce Hub: consimțământ cookie"
+msgstr "Adcelerum Commerce Hub: cookie consent"
 
 msgid "Preferințe cookie (ultima decizie)"
 msgstr "Cookie preferences (last decision)"
@@ -3896,14 +3398,14 @@ msgstr "Meta (CAPI + Pixel)"
 msgid "Transport configurat: %s"
 msgstr "Transport configured: %s"
 
-msgid "Transport configurat (fără container GTM — loader-ul public va fi folosit)."
-msgstr "Transport configured (no GTM container — the public loader will be used)."
+msgid "Transport configurat (fără container GTM; loader-ul public va fi folosit)."
+msgstr "Transport configured (no GTM container; the public loader will be used)."
 
 msgid "TikTok (Events API + Pixel)"
 msgstr "TikTok (Events API + Pixel)"
 
-msgid "Adcelerum Commerce Hub — date de atribuire"
-msgstr "Adcelerum Commerce Hub — attribution data"
+msgid "Adcelerum Commerce Hub: date de atribuire"
+msgstr "Adcelerum Commerce Hub: attribution data"
 
 msgid "Atribuire marketing (comandă #%s)"
 msgstr "Marketing attribution (order #%s)"
@@ -3976,9 +3478,6 @@ msgstr "Source channel"
 msgid "Monedă pentru cifre financiare"
 msgstr "Currency for financial figures"
 
-msgid "Personalizat"
-msgstr "Custom"
-
 msgid "Lista"
 msgstr "List"
 
@@ -4004,9 +3503,6 @@ msgstr "JavaScript is disabled: the page-type, list, product and custom range "
 "filters cannot be applied from the forms above; use the range links and the "
 "URL parameters."
 
-msgid "Interval activ: %1$s → %2$s"
-msgstr "Active range: %1$s → %2$s"
-
 msgid "Rapoartele nu sunt disponibile în această instalare"
 msgstr "The reports are not available in this installation"
 
@@ -4025,8 +3521,8 @@ msgstr "Compared with the previous range:"
 msgid "Cereri de pagină pe zi"
 msgstr "Page requests per day"
 
-msgid "Export CSV — trafic"
-msgstr "CSV export — traffic"
+msgid "Export CSV: trafic"
+msgstr "CSV export: traffic"
 
 msgid "Fără date de trafic pentru acest interval"
 msgstr "No traffic data for this range"
@@ -4051,20 +3547,17 @@ msgstr "See the traffic section"
 msgid "Comenzi și venit pe zi"
 msgstr "Orders and revenue per day"
 
-msgid "Export CSV — comenzi"
-msgstr "CSV export — orders"
+msgid "Export CSV: comenzi"
+msgstr "CSV export: orders"
 
-msgid "Export CSV — venit"
-msgstr "CSV export — revenue"
+msgid "Export CSV: venit"
+msgstr "CSV export: revenue"
 
 msgid "Fără comenzi înregistrate în acest interval"
 msgstr "No orders recorded in this range"
 
-msgid "Agregatele financiare sunt goale pentru datele selectate. Comenzile "
-"existente în alte monede nu sunt incluse — alegeți moneda corectă de mai "
-"sus."
-msgstr "The financial aggregates are empty for the selected data. Orders in other "
-"currencies are not included — choose the correct currency above."
+msgid "Agregatele financiare sunt goale pentru datele selectate. Comenzile existente în alte monede nu sunt incluse; alegeți moneda corectă de mai sus."
+msgstr "The financial aggregates are empty for the selected data. Orders in other currencies are not included; choose the right currency above."
 
 msgid "Comenzi plătite (bare) și venit brut (linie), pe zi"
 msgstr "Paid orders (bars) and gross revenue (line), per day"
@@ -4081,20 +3574,20 @@ msgstr "Open the financial settings"
 msgid "Canale de proveniență (orientativ)"
 msgstr "Source channels (indicative)"
 
-msgid "Export CSV — canale"
-msgstr "CSV export — channels"
+msgid "Export CSV: canale"
+msgstr "CSV export: channels"
 
 msgid "Top pagini"
 msgstr "Top pages"
 
-msgid "Export CSV — pagini"
-msgstr "CSV export — pages"
+msgid "Export CSV: pagini"
+msgstr "CSV export: pages"
 
 msgid "Top produse"
 msgstr "Top products"
 
-msgid "Export CSV — produse"
-msgstr "CSV export — products"
+msgid "Export CSV: produse"
+msgstr "CSV export: products"
 
 msgid "Interacțiuni"
 msgstr "Interactions"
@@ -4136,21 +3629,8 @@ msgstr "Warnings and caveats"
 msgid "Ce nu poate determina acest modul"
 msgstr "What this module cannot determine"
 
-msgid "Setări analiză operațională"
-msgstr "Operational analytics settings"
-
 msgid "1. Rapoarte financiare din comenzi"
 msgstr "1. Financial reports from orders"
-
-msgid "Ce face: adună pe zile valorile comenzilor din WooCommerce (comenzi "
-"plătite, venit, TVA, livrare, reduceri, rambursări) și le afișează în "
-"Dashboard. Datele provin din comenzile proprii ale magazinului, rămân în "
-"baza de date WordPress și nu se transmit nicăieri; funcționează independent "
-"de bannerul de consimțământ."
-msgstr "What it does: it groups WooCommerce order values by day (paid orders, "
-"revenue, VAT, shipping, discounts, refunds) and shows them in the "
-"Dashboard. The data comes from the shop's own orders, is never sent "
-"anywhere and sets no cookies."
 
 msgid "Înregistrez agregate financiare pe zile, din comenzile WooCommerce"
 msgstr "I record daily financial aggregates from WooCommerce orders"
@@ -4196,21 +3676,8 @@ msgstr "Between 90 and 3650 days; aggregates older than this are deleted "
 msgid "Retenție registru de deduplicare (zile)"
 msgstr "Deduplication register retention (days)"
 
-msgid "Regitrul conține ID-uri interne de comandă pentru a preveni dublarea; nu "
-"poate fi reținut mai puțin decât agregatele financiare."
-msgstr "The register holds internal order IDs to prevent double counting; it cannot "
-"be retained for less than the financial aggregates."
-
 msgid "2. Contor statistic de trafic (fără identificatori)"
 msgstr "2. Statistical traffic counter (no identifiers)"
-
-msgid "Ce face: numărul de accesări de pagină pe zi, grupat pe tip de pagină și pe "
-"canalul de proveniență. Numărarea se face pe server, fără cookie, fără "
-"JavaScript și fără niciun identificator de vizitator; datele rămân în baza "
-"de date WordPress."
-msgstr "What it does: the number of page visits per day, grouped by page type and "
-"by source channel. The counting is done on the server, without cookies, "
-"without JavaScript and without any visitor identifier."
 
 msgid "Se numără: cereri de pagină pe zi, grupate pe tip de pagină (produs, "
 "articol, coș etc.) și pe canalul de proveniență (direct, căutare, rețea "
@@ -4247,11 +3714,8 @@ msgid "Am actualizat Politica de Confidențialitate și descriu acolo acest cont
 msgstr "I have updated the Privacy Policy and describe this anonymous-aggregated "
 "counter there, including the right to object."
 
-msgid "Fără această confirmare, contorul rămâne oprit chiar dacă primul câmp este "
-"bifat — este momentul în care vă asumați activarea măsurării."
-msgstr "Without this confirmation the counter stays off even if the first field is "
-"ticked — this is the moment you take responsibility for enabling "
-"measurement."
+msgid "Fără această confirmare, contorul rămâne oprit chiar dacă primul câmp este bifat; acesta este momentul în care vă asumați activarea măsurării."
+msgstr "Without this confirmation the counter stays off even if the first field is ticked; this is the step where you assume responsibility for enabling measurement."
 
 msgid "Retenție agregate trafic (zile)"
 msgstr "Traffic aggregates retention (days)"
@@ -4293,8 +3757,8 @@ msgstr "The fields below are only for keeping an internal record of the legal "
 "assessment. They do not start any collection and do not replace the "
 "confirmation tick box above."
 
-msgid "— fără temei stabilit —"
-msgstr "— no basis established —"
+msgid "- fără temei stabilit -"
+msgstr "- no basis established -"
 
 msgid "Interes legitim (evaluare LIA)"
 msgstr "Legitimate interest (LIA assessment)"
@@ -4361,20 +3825,6 @@ msgstr "It would be the basis for the cart abandonment calculation. WooCommerce 
 msgid "4. Retenție și dezinstalare"
 msgstr "4. Retention and uninstall"
 
-msgid "Ce vedeți aici: perioadele de păstrare active acum. Le modificați în "
-"secțiunile 1 (financiar) și 2 (trafic); aici sunt doar reamintite."
-msgstr "What you see here: the retention periods active now. You change them in "
-"sections 1 (financial) and 2 (traffic); here they are only recalled."
-
-msgid "Agregate financiare: %d zile"
-msgstr "Financial aggregates: %d days"
-
-msgid "Registru de deduplicare: %d zile"
-msgstr "Deduplication register: %d days"
-
-msgid "Trafic: %d zile"
-msgstr "Traffic: %d days"
-
 msgid "Ștergerea la dezinstalare urmează opțiunea existentă „Șterge datele la "
 "dezinstalare” din setările de consimțământ; acest modul nu adaugă un al "
 "doilea comutator."
@@ -4393,9 +3843,6 @@ msgid "Exportul CSV nu este disponibil în această instalare (motorul de export
 "lipsește)."
 msgstr "The CSV export is not available in this installation (the export engine is "
 "missing)."
-
-msgid "Cookie-uri"
-msgstr "Cookies"
 
 msgid "Nu există cookie-uri înregistrate."
 msgstr "No cookies are registered."
@@ -4435,13 +3882,32 @@ msgstr "Save preferences"
 msgid "Preferințe cookie"
 msgstr "Cookie preferences"
 
+msgid "A doua recomandare"
+msgstr "Second recommendation"
+
+msgid "Pachet recomandat"
+msgstr "Recommended bundle"
+
+msgid "Adaugă și acesta"
+msgstr "Add this one too"
+
+msgid "Adaugă ambele în coș"
+msgstr "Add both to cart"
+
+msgid "de la %s"
+msgstr "from %s"
+
+msgid "Alege o variantă pentru a vedea prețul pachetului."
+msgstr "Choose a variation to see the bundle price."
+
+msgid "Reducerea se aplică automat în coș."
+msgstr "The discount applies automatically in the cart."
+
+msgid "Pachet: %1$s plus %2$s, preț total %3$s, cu reducere %4$s."
+msgstr "Bundle: %1$s plus %2$s, total price %3$s, with a %4$s discount."
+
 msgid "Scanner cookie-uri"
 msgstr "Cookie scanner"
-
-msgid "Identificați cookie-urile folosite pe site, apoi confirmați categoria și "
-"scopul fiecăruia."
-msgstr "Identify the cookies used on the site, then confirm the category and "
-"purpose of each one."
 
 msgid "Informați vizitatorii: adăugați shortcode-ul [adc_cookie_table] în pagina "
 "Politicii de cookie-uri."
@@ -4459,13 +3925,6 @@ msgstr "Copy shortcode"
 
 msgid "Scanează acum"
 msgstr "Scan now"
-
-msgid "Cookie-urile setate de trackere apar în scanarea din browser numai dacă "
-"administratorul și-a acordat consimțământul pe site. Scanarea săptămânală "
-"din fundal vede doar cookie-urile setate de server."
-msgstr "Cookies set by trackers appear in the browser scan only if the "
-"administrator has given consent on the site. The weekly background scan "
-"only sees cookies set by the server."
 
 msgid "Filtrare cookie-uri"
 msgstr "Cookie filters"
@@ -4488,8 +3947,8 @@ msgstr "Description"
 msgid "Durată de expirare"
 msgstr "Expiry period"
 
-msgid "— alegeți —"
-msgstr "— choose —"
+msgid "- alegeți -"
+msgstr "- choose -"
 
 msgid "Salvează"
 msgstr "Save"
@@ -4638,9 +4097,6 @@ msgstr "(opens in a new tab)"
 msgid "Ascunde acest mesaj"
 msgstr "Dismiss this message"
 
-msgid "Adcelerum Commerce Hub"
-msgstr "Adcelerum Commerce Hub"
-
 msgid "Cifrele magazinului și starea colectării datelor, pe intervalul ales."
 msgstr "Store figures and data collection status for the selected date range."
 
@@ -4711,15 +4167,6 @@ msgstr "Platforms"
 
 msgid "Jurnale"
 msgstr "Logs"
-
-msgid "Navigare Adcelerum Commerce Hub"
-msgstr "Adcelerum Commerce Hub navigation"
-
-msgid "Analiză (setări)"
-msgstr "Analytics (settings)"
-
-msgid "Vezi rapoartele în Prezentare generală"
-msgstr "View reports in Overview"
 
 msgid "Afișat pe site"
 msgstr "Visible on site"
@@ -4866,11 +4313,11 @@ msgstr "URL is missing"
 msgid "Stare acum:"
 msgstr "Current status:"
 
-msgid "Container web — %s"
-msgstr "Web container — %s"
+msgid "Container web: %s"
+msgstr "Web container: %s"
 
-msgid "Server GTM — %s"
-msgstr "Server-side GTM — %s"
+msgid "Server GTM: %s"
+msgstr "Server-side GTM: %s"
 
 msgid "Browser"
 msgstr "Browser"
@@ -4923,13 +4370,6 @@ msgstr "When unchecked, the GTM snippet is removed from the site, but the ID "
 msgid "Server GTM (opțional)"
 msgstr "Server-side GTM (optional)"
 
-msgid "„Transport first-party” înseamnă că etichetele de măsurare se încarcă de pe "
-"domeniul dumneavoastră, nu de pe serverele Google — cookie-urile rămân ale "
-"site-ului și nu sunt blocate de browsere."
-msgstr "“First-party transport” means measurement tags load from your domain "
-"instead of Google’s servers. Cookies remain first-party and are not blocked "
-"by browsers."
-
 msgid "Mod loader / MP"
 msgstr "Loader / MP mode"
 
@@ -4941,12 +4381,6 @@ msgstr "Events sent"
 
 msgid "Instrumente și setări avansate"
 msgstr "Tools and advanced settings"
-
-msgid "Adcelerum Commerce Hub: pipeline de urmărire"
-msgstr "Adcelerum Commerce Hub: tracking pipeline"
-
-msgid "Adcelerum Commerce Hub: pipeline-ul de trimitere este operațional"
-msgstr "Adcelerum Commerce Hub: delivery pipeline is operational"
 
 msgid "Marketing (checkout)"
 msgstr "Marketing (checkout)"
@@ -4960,6 +4394,16 @@ msgid "Generează fișiere CSV cu contactele clienților, în funcție de decizi
 "consimțământ luată la comandă."
 msgstr "Generate CSV files of customer contacts based on the consent choice made "
 "when ordering."
+
+msgid "Exportă doar consimțămintele acordate după această dată (inclusiv). Gol = "
+"fără limită inferioară."
+msgstr "Export only consents granted after this date (inclusive). Empty = no lower "
+"bound."
+
+msgid "Exportă doar consimțămintele acordate până în această dată (inclusiv). Gol "
+"= fără limită superioară."
+msgstr "Export only consents granted up to this date (inclusive). Empty = no upper "
+"bound."
 
 msgid "Verificare GDPR"
 msgstr "GDPR check"
@@ -5005,36 +4449,20 @@ msgstr "Active, with warnings: %s"
 msgid "Inactiv: %s"
 msgstr "Inactive: %s"
 
-msgid "Pixelul %1$s este setat să se încarce prin Google Tag Manager, dar "
-"containerul GTM web este oprit sau nu are un ID salvat — până atunci "
-"pixelul nu se încarcă deloc."
-msgstr "The %1$s pixel is set to load through Google Tag Manager, but the web GTM "
-"container is disabled or has no saved ID. The pixel will not load until "
-"this is fixed."
+msgid "Pixelul %1$s este setat să se încarce prin Google Tag Manager, dar containerul GTM web este oprit sau nu are un ID salvat: până atunci pixelul nu se încarcă deloc."
+msgstr "The %1$s pixel is set to load through Google Tag Manager, but the web GTM container is disabled or has no saved ID: until then, the pixel does not load at all."
 
-msgid "GA4 se încarcă direct în browser, iar containerul GTM web este activ. Dacă "
-"eticheta GA4 există și în container, evenimentele ajung la Google de două "
-"ori — păstrează o singură cale de încărcare pentru GA4."
-msgstr "GA4 loads directly in the browser while the web GTM container is active. If "
-"the container also has a GA4 tag, events are sent to Google twice. Keep "
-"only one GA4 loading method."
+msgid "GA4 se încarcă direct în browser, iar containerul GTM web este activ. Dacă eticheta GA4 există și în container, evenimentele ajung la Google de două ori: păstrează o singură cale de încărcare pentru GA4."
+msgstr "GA4 loads directly in the browser while the web GTM container is active. If the container also holds a GA4 tag, events reach Google twice: keep a single loading path for GA4."
 
-msgid "Trimiterea de pe server pentru %1$s este activată, dar lipsesc datele de "
-"conectare (%2$s) — până le completezi, evenimentele nu se trimit."
-msgstr "Server-side sending for %1$s is enabled, but credentials are missing "
-"(%2$s). Events will not be sent until you add them."
+msgid "Trimiterea de pe server pentru %1$s este activată, dar lipsesc datele de conectare (%2$s): până le completezi, evenimentele nu se trimit."
+msgstr "Server-side sending for %1$s is enabled, but credentials are missing (%2$s): events will not be sent until you fill them in."
 
-msgid "Comenzile GA4 (purchase) se trimit din server, dar și pixelul GA4 din "
-"browser este activ — comenzile pot fi numărate de două ori. Lasă o singură "
-"cale pentru comenzi."
-msgstr "GA4 purchase events are sent from the server, but the browser GA4 pixel is "
-"also active. Orders may be counted twice. Keep only one purchase event "
-"path."
+msgid "Comenzile GA4 (purchase) se trimit din server, dar și pixelul GA4 din browser este activ: comenzile pot fi numărate de două ori. Lasă o singură cale pentru comenzi."
+msgstr "GA4 purchase events are sent from the server, but the browser GA4 pixel is also active: orders may be counted twice. Keep a single path for orders."
 
-msgid "Server GTM este activat, dar lipsește URL-ul containerului server — "
-"transportul prin propriul domeniu nu poate funcționa."
-msgstr "Server-side GTM is enabled, but the server container URL is missing. "
-"First-party transport cannot work without it."
+msgid "Server GTM este activat, dar lipsește URL-ul containerului server: transportul prin propriul domeniu nu poate funcționa."
+msgstr "Server-side GTM is enabled, but the server container URL is missing: first-party transport cannot work."
 
 msgid "ID pixel și token de acces"
 msgstr "Pixel ID and access token"
@@ -5307,9 +4735,6 @@ msgid "Cere unui administrator cu drept de activare să activeze WooCommerce."
 msgstr "Ask an administrator with permission to activate plugins to activate "
 "WooCommerce."
 
-msgid "Nu ai creat încă niciun feed"
-msgstr "You haven't created any feeds yet"
-
 msgid "Se încarcă feedurile…"
 msgstr "Loading feeds…"
 
@@ -5339,9 +4764,6 @@ msgstr "This destination will be available soon."
 
 msgid "Tipul feedului nu este valid."
 msgstr "The feed type is invalid."
-
-msgid "Formatul feedului nu este valid."
-msgstr "The feed format is invalid."
 
 msgid "Starea feedului nu este validă."
 msgstr "The feed status is invalid."
@@ -5539,12 +4961,6 @@ msgid "google_product_category nu pare a fi un ID numeric sau o cale „A > B > 
 msgstr "google_product_category does not appear to be a numeric ID or an “A > B > "
 "C” path from Google’s taxonomy."
 
-msgid "product_type are %1$d caractere; Google acceptă maximum %2$d."
-msgstr "product_type is %1$d characters long; Google allows a maximum of %2$d."
-
-msgid "product_type nu folosește formatul „A > B > C”."
-msgstr "product_type does not use the “A > B > C” format."
-
 msgid "Atributul shipping trebuie să fie o listă de zone de livrare."
 msgstr "The shipping attribute must be a list of shipping zones."
 
@@ -5586,48 +5002,16 @@ msgid "Greutatea trebuie să fie un număr pozitiv, în unități consistente pe
 "produs."
 msgstr "Weight must be a positive number using consistent units for the product."
 
-msgid "Securitate: snapshoturile sunt păstrate în afara webrootului și au "
-"protecții Apache/IIS suplimentare. Dacă expui directorul printr-un alias "
-"Nginx, blochează accesul direct; Nginx nu aplică fișierele .htaccess sau "
-"web.config."
-msgstr "Security: feed snapshots are stored outside the web root and have "
-"additional Apache/IIS protections. If you expose the directory through an "
-"Nginx alias, block direct access; Nginx does not apply .htaccess or "
-"web.config files."
-
 msgid "Dezinstalarea a fost oprită deoarece fișierele sau tabelele pluginului nu "
 "au putut fi șterse în siguranță."
 msgstr "Uninstallation stopped because plugin files or tables could not be safely "
 "deleted."
-
-msgid "Cerințe"
-msgstr "Requirements"
-
-msgid "Verificarea cerințelor nu este disponibilă în această versiune."
-msgstr "The requirements check is not available in this version."
 
 msgid "Disponibil"
 msgstr "Available"
 
 msgid "Lipsește"
 msgstr "Missing"
-
-msgid "Directorul de feeduri este accesibil public; feedurile rămân servite numai "
-"prin URL-ul /adc-feed/."
-msgstr "The feed directory is publicly accessible; feeds continue to be served only "
-"through their /adc-feed/ URLs."
-
-msgid "Accesul public direct la directorul de feeduri este blocat."
-msgstr "Direct public access to the feed directory is blocked."
-
-msgid "Autotestul accesului public la stocare nu a putut fi verificat."
-msgstr "The public storage access test could not be verified."
-
-msgid "Fișierul temporar al autotestului nu a putut fi șters."
-msgstr "The temporary storage-test file could not be deleted."
-
-msgid "Directorul persistent pentru feeduri nu este disponibil."
-msgstr "Persistent feed storage is unavailable."
 
 msgid "Extensia PHP XMLReader este disponibilă."
 msgstr "The PHP XMLReader extension is available."
@@ -5637,11 +5021,6 @@ msgstr "The PHP XMLWriter extension is available."
 
 msgid "Directorul persistent adc-feeds poate fi scris."
 msgstr "The persistent adc-feeds directory is writable."
-
-msgid "Snapshot-urile sunt fișiere .php protejate (conțin exit la început), deci "
-"nu pot fi citite direct; feed-ul se servește doar prin adresa /adc-feed/…"
-msgstr "Snapshots are protected .php files (with an exit statement at the start), "
-"so they cannot be read directly; feeds are served only through /adc-feed/…"
 
 msgid "Verificare informativă: testul HTTP a returnat tokenul; protecția "
 "snapshot-urilor nu este confirmată."
@@ -5732,9 +5111,6 @@ msgstr "The tracking ID is incompatible with the feed format."
 
 msgid "Același ID de produs apare de mai multe ori."
 msgstr "The same product ID appears more than once."
-
-msgid "Curățarea snapshot-ului vechi nu a reușit."
-msgstr "The old snapshot could not be cleaned up."
 
 msgid "Validatorul Google nu este disponibil pe acest site."
 msgstr "The Google validator is unavailable on this site."
@@ -5925,38 +5301,6 @@ msgstr "A custom label is too long."
 msgid "Greutatea nu este validă."
 msgstr "The weight is invalid."
 
-msgid "Testul HTTP a răspuns; fiecare fișier nou începe cu o protecție PHP."
-msgstr "The HTTP test returned a response; each new file starts with PHP "
-"protection."
-
-msgid "Testul HTTP a fost efectuat; fișierele feed sunt protejate printr-o "
-"protecție PHP."
-msgstr "The HTTP test completed; feed files are protected by a PHP guard."
-
-msgid "Testul HTTP informativ nu a putut fi efectuat; fișierele feed folosesc o "
-"protecție PHP."
-msgstr "The informational HTTP test could not be completed; feed files use a PHP "
-"guard."
-
-msgid "Testul HTTP informativ nu este disponibil; directorul persistent pentru "
-"feeduri nu este pregătit."
-msgstr "The informational HTTP test is unavailable; persistent feed storage is not "
-"ready."
-
-msgid "Testul HTTP a returnat tokenul fișierului-probă; accesul direct la PHP nu "
-"execută protecția."
-msgstr "The HTTP test returned the probe-file token; direct PHP access did not "
-"execute the guard."
-
-msgid "Testul HTTP nu a returnat tokenul fișierului-probă."
-msgstr "The HTTP test did not return the probe-file token."
-
-msgid "Testul HTTP pentru fișierul-probă nu a putut fi finalizat."
-msgstr "The probe-file HTTP test could not be completed."
-
-msgid "Testul HTTP pentru fișierul-probă nu este disponibil."
-msgstr "The probe-file HTTP test is unavailable."
-
 msgid "Format personalizat"
 msgstr "Custom format"
 
@@ -6113,10 +5457,9 @@ msgstr "The brand must be between 1 and 100 characters."
 msgid "Etichetele interne trebuie să fie o listă de cel mult 5 valori."
 msgstr "Internal labels must be a list of no more than 5 values."
 
-msgid "Eticheta internă nu este validă: 1 până la 110 de caractere, litere, cifre, "
+msgid "Eticheta internă nu este validă: 1 până la 110 caractere, litere, cifre, "
 "spații sau # _ : -."
-msgstr "The internal label is invalid: use 1–110 characters, letters, digits, "
-"spaces, or # _ : -."
+msgstr "The internal label is invalid: use 1-110 characters, letters, digits, spaces, or # _ : -."
 
 msgid "Lipsește ID-ul produsului (id), cerut de Meta pentru fiecare articol."
 msgstr "The product ID (id), required by Meta for every item, is missing."
@@ -6255,9 +5598,6 @@ msgid "Lipsește categoria: Meta cere google_product_category sau "
 msgstr "The category is missing: Meta requires google_product_category or "
 "fb_product_category."
 
-msgid "product_type are %1$d caractere; Meta acceptă maximum %2$d."
-msgstr "product_type is %1$d characters long; Meta allows up to %2$d."
-
 msgid "GTIN-ul trebuie să conțină doar cifre, fără spații sau cratime."
 msgstr "The GTIN must contain digits only, with no spaces or hyphens."
 
@@ -6292,11 +5632,6 @@ msgstr "An internal label is not a text value."
 
 msgid "Eticheta internă „%1$s…” are %2$d caractere; Meta acceptă maximum %3$d."
 msgstr "Internal label '%1$s…' is %2$d characters long; Meta allows up to %3$d."
-
-msgid "Eticheta internă nu este lowercase; Meta o stochează lowercase, deci "
-"potrivirea din product sets se face pe varianta mică."
-msgstr "The internal label is not lowercase; Meta stores it in lowercase, so "
-"product-set matching uses the lowercase value."
 
 msgid "Eticheta internă conține spații; Meta recomandă separatorii #, _, : sau -."
 msgstr "The internal label contains spaces; Meta recommends using #, _, :, or - as "
@@ -6426,14 +5761,6 @@ msgid "GTIN-ul are %d cifre; TikTok documentează UPC-12, EAN-13, JAN, ISBN-13 �
 "ITF-14."
 msgstr "The GTIN has %d digits; TikTok documents UPC-12, EAN-13, JAN, ISBN-13, and "
 "ITF-14."
-
-msgid "google_product_category are %1$d niveluri; TikTok afișează doar primele "
-"%2$d."
-msgstr "google_product_category has %1$d levels; TikTok displays only the first "
-"%2$d."
-
-msgid "product_type are %1$d niveluri; TikTok indică doar primele %2$d."
-msgstr "product_type has %1$d levels; TikTok indicates only the first %2$d."
 
 msgid "age_group „%s” nu este acceptat; TikTok acceptă newborn, infant, toddler, "
 "kids sau adult."
@@ -6840,9 +6167,9 @@ msgstr "Marks bundles that contain multiple distinct products."
 msgid "Certificare (EPREL)"
 msgstr "Certification (EPREL)"
 
-msgid "Format EC:EPREL:<cod>; obligatoriu pentru eticheta energetică UE când "
+msgid "Format EC:EPREL:cod; obligatoriu pentru eticheta energetică UE când "
 "reglementarea o cere."
-msgstr "EC:EPREL:<code> format; required for the EU energy label when regulations "
+msgstr "EC:EPREL:code format; required for the EU energy label when regulations "
 "require it."
 
 msgid "Clasă energetică"
@@ -6906,7 +6233,7 @@ msgid "Titlu scurt"
 msgstr "Short title"
 
 msgid "Recomandat între 5 și 65 de caractere, doar pentru Demand Gen."
-msgstr "Recommended length is 5–65 characters; for Demand Gen only."
+msgstr "Recommended length is 5-65 characters; for Demand Gen only."
 
 msgid "Lungime produs"
 msgstr "Product length"
@@ -6981,7 +6308,7 @@ msgid "ID vânzător extern"
 msgstr "External seller ID"
 
 msgid "Doar pentru conturi marketplace, între 1 și 50 de caractere."
-msgstr "For marketplace accounts only; 1–50 characters."
+msgstr "For marketplace accounts only; 1-50 characters."
 
 msgid "Format Țară[:Regiune]:Serviciu:Preț; obligatoriu pentru România la Shopping "
 "ads și free listings, livrat din setările de livrare."
@@ -7286,8 +6613,8 @@ msgstr "No promotional text (free shipping, wholesale) and no emoji."
 msgid "Descrierea produsului; specificația nu publică o limită de lungime."
 msgstr "Product description; the specification publishes no length limit."
 
-msgid "Cinci valori, cu spații — diferit de Google și Meta."
-msgstr "Five values separated by spaces — unlike Google and Meta."
+msgid "Cinci valori, cu spații (diferit de Google și Meta)."
+msgstr "Five values separated by spaces (unlike Google and Meta)."
 
 msgid "Obligatorie pentru fiecare produs."
 msgstr "Required for every product."
@@ -7607,9 +6934,6 @@ msgstr "Copied!"
 msgid "••••• (salvat)"
 msgstr "••••• (saved)"
 
-msgid "Copiază adresa feedului "
-msgstr "Copy feed URL "
-
 msgid "Adresa feedului a fost copiată."
 msgstr "Feed URL copied."
 
@@ -7694,9 +7018,6 @@ msgstr "Comma-separated; up to 5 labels, each up to 110 characters."
 msgid "Folosește maparea categoriilor din Setări canal."
 msgstr "Use the category mapping from Channel settings."
 
-msgid "Șterge transformarea "
-msgstr "Delete transformation "
-
 msgid "Operație de transformare"
 msgstr "Transformation operation"
 
@@ -7741,10 +7062,6 @@ msgstr "Default category"
 msgid "Folosită pentru produsele fără categorie mapată mai jos."
 msgstr "Used for products without a category mapped below."
 
-msgid "Nu există categorii de produse în WooCommerce; folosește categoria "
-"implicită."
-msgstr "There are no product categories in WooCommerce; use the default category."
-
 msgid " · doar produse în stoc"
 msgstr " · in-stock products only"
 
@@ -7767,9 +7084,6 @@ msgstr "Used"
 
 msgid "Produse"
 msgstr "Products"
-
-msgid "Diagnostic necunoscut ("
-msgstr "Unknown diagnostic ("
 
 msgid "Erori"
 msgstr "Errors"
@@ -7852,8 +7166,8 @@ msgstr "Excel-compatible CSV export"
 msgid "Valoarea sursei"
 msgstr "Source value"
 
-msgid "— alege —"
-msgstr "— choose —"
+msgid "- alege -"
+msgstr "- choose -"
 
 msgid "Argument"
 msgstr "Argument"
@@ -7890,9 +7204,6 @@ msgstr "Categories: "
 
 msgid " · omit produsele invalide"
 msgstr " · exclude invalid products"
-
-msgid "Pentru categoria „"
-msgstr "For category “"
 
 msgid "Selectare inteligentă (statistici)"
 msgstr "Smart selection (statistics)"
@@ -7944,9 +7255,6 @@ msgstr "Selection rule"
 msgid "Prag minim al valorii"
 msgstr "Minimum value threshold"
 
-msgid "Interes ridicat, fără achiziții în top"
-msgstr "High interest, no top purchases"
-
 msgid "Metrică"
 msgstr "Metric"
 
@@ -7956,8 +7264,8 @@ msgstr "Period"
 msgid "zile"
 msgstr "days"
 
-msgid "Număr maxim de produse (1–500)"
-msgstr "Maximum products (1–500)"
+msgid "Număr maxim de produse (1-500)"
+msgstr "Maximum products (1-500)"
 
 msgid "Valoare minimă"
 msgstr "Minimum value"
@@ -7968,17 +7276,8 @@ msgstr "Best sellers · 30 days"
 msgid "Cele mai vizualizate · 14 zile"
 msgstr "Most viewed · 14 days"
 
-msgid "Interes ridicat, fără achiziții în top · 30 zile"
-msgstr "High interest, no top purchases · 30 days"
-
 msgid "Adăugate în coș · 30 zile"
 msgstr "Most added to cart · 30 days"
-
-msgid "„Interes ridicat” înseamnă produse clasate după vizualizări, excluzând "
-"produsele din topul achizițiilor. Datele sunt agregate și pot fi limitate "
-"de pragul de confidențialitate."
-msgstr "“High interest” ranks products by views and excludes products in the top "
-"purchases. Data is aggregated and may be limited by the privacy threshold."
 
 msgid "Reguli inteligente"
 msgstr "Smart rules"
@@ -7998,10 +7297,6 @@ msgstr "Product statistics are currently unavailable."
 
 msgid "Nu există suficiente date agregate pentru această regulă."
 msgstr "There is not enough aggregate data for this rule."
-
-msgid "Rezultatele sunt limitate la maximum 100 de produse de API-ul "
-"statisticilor."
-msgstr "The statistics API limits results to 100 products."
 
 msgid "Regula de selectare inteligentă nu este validă."
 msgstr "The smart selection rule is invalid."
@@ -8035,8 +7330,8 @@ msgid "Rezultatele sunt limitate la maximum 500 de produse de API-ul "
 "statisticilor."
 msgstr "Results are limited to a maximum of 500 products by the statistics API."
 
-msgid "Procent maxim de conversie (0–100)"
-msgstr "Maximum conversion rate (0–100)"
+msgid "Procent maxim de conversie (0-100)"
+msgstr "Maximum conversion rate (0-100)"
 
 msgid "Smart: %s · %s · %s zile · reîmprospătare %s"
 msgstr "Smart: %s · %s · %s days · refresh %s"
@@ -8044,17 +7339,11 @@ msgstr "Smart: %s · %s · %s days · refresh %s"
 msgid "categorii: %s"
 msgstr "categories: %s"
 
-msgid "Adcelerum Commerce Hub"
-msgstr "Adcelerum Commerce Hub"
-
 msgid "Navigare %s"
 msgstr "Navigation %s"
 
 msgid "Pro Support"
 msgstr "Pro Support"
-
-msgid "(deschide adcelerum.ro într-un tab nou)"
-msgstr "(opens adcelerum.ro in a new tab)"
 
 msgid "Conflicte"
 msgstr "Conflicts"
@@ -8164,39 +7453,20 @@ msgstr "View the report"
 msgid "%1$d conflicte și %2$d atenționări detectate"
 msgstr "%1$d conflicts and %2$d warnings detected"
 
-msgid "Adcelerum Commerce Hub: pipeline de urmărire"
-msgstr "Adcelerum Commerce Hub: tracking pipeline"
-
-msgid "Adcelerum Commerce Hub: pipeline-ul de trimitere este operațional"
-msgstr "Adcelerum Commerce Hub: the delivery pipeline is operational"
-
 msgid "Setări"
 msgstr "Settings"
 
 msgid "Toate setările, într-un singur loc"
 msgstr "All settings in one place"
 
-msgid "Starea este calculată din valorile salvate. Deschide zona de care ai nevoie "
-"— fiecare tab își salvează propriile câmpuri."
-msgstr "The state is computed from the stored values. Open the area you need — each "
-"tab saves its own fields."
+msgid "Starea este calculată din valorile salvate. Deschide zona de care ai nevoie, deoarece fiecare tab își salvează propriile câmpuri."
+msgstr "The state is computed from the stored values. Open the area you need, as each tab saves its own fields."
 
 msgid "Zonă"
 msgstr "Area"
 
 msgid "Deschide"
 msgstr "Open"
-
-msgid "Ajutor și suport"
-msgstr "Help and support"
-
-msgid "Pentru întrebări despre configurare sau integrări personalizate, scrie "
-"echipei Adcelerum."
-msgstr "For questions about configuration or custom integrations, write to the "
-"Adcelerum team."
-
-msgid "Deschide pagina de contact adcelerum.ro într-un tab nou."
-msgstr "Opens the adcelerum.ro contact page in a new tab."
 
 msgid "Fără comutator"
 msgstr "No switch"
@@ -8224,8 +7494,8 @@ msgstr "Keep a single CMP: either turn off your own banner in the Banner tab or 
 msgid "Alt instrument de consimțământ detectat"
 msgstr "Another consent tool detected"
 
-msgid "%s este activ, dar bannerul propriu este oprit — cele două nu se suprapun."
-msgstr "%s is active, but your own banner is off — the two do not overlap."
+msgid "%s este activ, dar bannerul propriu este oprit, deci cele două nu se suprapun."
+msgstr "%s is active, but your own banner is off, so the two do not overlap."
 
 msgid "Al doilea încărcător Google Tag Manager"
 msgstr "A second Google Tag Manager loader"
@@ -8284,8 +7554,8 @@ msgstr "Check the GTM container: keep a single tag per platform."
 msgid "%s este gestionat de alt plugin"
 msgstr "%s is handled by another plugin"
 
-msgid "%1$s încarcă %2$s, iar pluginul propriu are %2$s oprit — nu se suprapune."
-msgstr "%1$s loads %2$s while this plugin has %2$s off — no overlap."
+msgid "%1$s încarcă %2$s, iar pluginul propriu are %2$s oprit, deci nu se suprapune."
+msgstr "%1$s loads %2$s while this plugin has %2$s off, so there is no overlap."
 
 msgid "Container GTM străin în pagină"
 msgstr "Foreign GTM container in the page"
@@ -8305,6 +7575,11 @@ msgstr "Remove the snippet from the theme/plugin or drop your own container, the
 msgid "Containerul propriu se încarcă de două ori"
 msgstr "Your container loads twice"
 
+msgid "Containerul %1$s apare o dată în HTML-ul paginii."
+msgid_plural "Containerul %1$s apare de %2$d ori în HTML-ul paginii."
+msgstr[0] "Container %1$s appears once in the page HTML."
+msgstr[1] "Container %1$s appears %2$d times in the page HTML."
+
 msgid "Păstrați un singur încărcător: opriți snippet-ul hardcodat sau încărcarea "
 "din celălalt plugin."
 msgstr "Keep a single loader: stop the hardcoded snippet or the loader in the other "
@@ -8313,12 +7588,8 @@ msgstr "Keep a single loader: stop the hardcoded snippet or the loader in the ot
 msgid "Containerul GTM se încarcă înainte de consimțământ"
 msgstr "The GTM container loads before consent"
 
-msgid "Modul „doar după consimțământ” este activ, dar containerul %s apare deja în "
-"HTML-ul paginii — semn de snippet hardcodat în temă sau în alt plugin. "
-"Etichetele pot porni fără consimțământ."
-msgstr "“Only after consent” mode is on, yet container %s already appears in the "
-"page HTML — a sign of a snippet hardcoded in the theme or another plugin. "
-"Tags may start without consent."
+msgid "Modul „doar după consimțământ” este activ, dar containerul %s apare deja în HTML-ul paginii (semn de snippet hardcodat în temă sau în alt plugin). Etichetele pot porni fără consimțământ."
+msgstr "“Only after consent” mode is on, yet container %s already appears in the page HTML (a sign of a snippet hardcoded in the theme or another plugin). Tags may fire without consent."
 
 msgid "Eliminați snippet-ul hardcodat; lăsați încărcarea exclusiv pluginului, după "
 "consimțământ."
@@ -8350,10 +7621,8 @@ msgstr "Keep a single source for %s (this plugin or the other one) and rescan."
 msgid "%s este încărcat de altundeva"
 msgstr "%s is loaded from somewhere else"
 
-msgid "Pagina conține inițializarea %1$s (%2$s) din altă sursă. Pluginul propriu "
-"are %1$s pe „%3$s” — verificați să nu rulați aceeași etichetă de două ori."
-msgstr "The page contains %1$s initialisation (%2$s) from another source. This "
-"plugin has %1$s set to “%3$s” — make sure the same tag does not run twice."
+msgid "Pagina conține inițializarea %1$s (%2$s) din altă sursă. Pluginul propriu are %1$s pe „%3$s”; verificați să nu rulați aceeași etichetă de două ori."
+msgstr "The page contains %1$s initialisation (%2$s) from another source. This plugin has %1$s set to “%3$s”; make sure the same tag does not run twice."
 
 msgid "oprit"
 msgstr "off"
@@ -8385,11 +7654,6 @@ msgstr[0] "%d tracking conflict with other plugins: events may be duplicated. Ch
 "the Conflicts tab."
 msgstr[1] "%d tracking conflicts with other plugins: events may be duplicated. Check "
 "the Conflicts tab."
-
-msgid "Containerul %1$s apare de %2$d ori în HTML-ul paginii."
-msgid_plural "Containerul %1$s apare de %2$d ori în HTML-ul paginii."
-msgstr[0] "Container %1$s appears %2$d times in the page HTML."
-msgstr[1] "Container %1$s appears %2$d times in the page HTML."
 
 msgid "Pagina golește variabila dataLayer (%d reinițializare). Evenimentele "
 "trimise înainte de acel punct se pierd."
@@ -8496,53 +7760,6 @@ msgstr "Checks whether other plugins or the theme load the same tracking tags."
 
 msgid "Detectorul de conflicte nu este disponibil în această instalare."
 msgstr "The conflict detector is not available in this installation."
-
-msgid "Taxonomia Google"
-msgstr "Google taxonomy"
-
-msgid "Importă fișierul oficial .txt al taxonomiei Google. Fișierul rămâne pe "
-"acest site; nu se trimite nimic către Google."
-msgstr "Import the official Google taxonomy .txt file. The file stays on this site; "
-"nothing is sent to Google."
-
-msgid "Fișier taxonomie (.txt)"
-msgstr "Taxonomy file (.txt)"
-
-msgid "Importă taxonomia"
-msgstr "Import taxonomy"
-
-msgid "Alege mai întâi un fișier .txt."
-msgstr "Choose a .txt file first."
-
-msgid "Fișierul depășește 2 MB și nu poate fi importat."
-msgstr "The file is larger than 2 MB and cannot be imported."
-
-msgid "Acest browser nu poate citi fișiere local. Folosește un browser actualizat."
-msgstr "This browser cannot read local files. Use an up-to-date browser."
-
-msgid "Taxonomia a fost importată: versiunea %s, %s categorii."
-msgstr "Taxonomy imported: version %s, %s categories."
-
-msgid "Caută în taxonomie"
-msgstr "Search the taxonomy"
-
-msgid "Aplică selecția la"
-msgstr "Apply selection to"
-
-msgid "Alege %s"
-msgstr "Choose %s"
-
-msgid "Nu există nicio taxonomie importată. Importă fișierul oficial mai întâi."
-msgstr "No taxonomy has been imported yet. Import the official file first."
-
-msgid "Nicio categorie nu corespunde căutării."
-msgstr "No category matches the search."
-
-msgid "Selectat: %s — %s"
-msgstr "Selected: %s — %s"
-
-msgid "Rezultate taxonomie"
-msgstr "Taxonomy results"
 
 msgid "Progresul rulării nu a putut fi salvat, deci rularea s-a oprit. Reîncearcă "
 "regenerarea."
@@ -8972,7 +8189,7 @@ msgid "Reține informații despre campaniile Google Ads care au adus vizitatorul
 msgstr "Stores information about the Google Ads campaigns that brought the visitor."
 
 msgid "Analizează comportamentul vizitatorilor pe site."
-msgstr "Analyses visitor behaviour on the site."
+msgstr "Analyses visitor behavior on the site."
 
 msgid "Identifică sesiunea pentru hărți termice și înregistrări de sesiune."
 msgstr "Identifies the session for heatmaps and session recordings."
@@ -8992,12 +8209,6 @@ msgstr "Security: recognises administration devices and firewall authentication.
 
 msgid "Menține accesul la un articol protejat cu parolă."
 msgstr "Keeps access to a password-protected post."
-
-msgid "Fișierul taxonomiei nu este valid."
-msgstr "The taxonomy file is not valid."
-
-msgid "Taxonomia nu a putut fi validată."
-msgstr "The taxonomy could not be validated."
 
 msgid "Termenul de căutare nu este valid."
 msgstr "The search term is not valid."
@@ -9327,12 +8538,6 @@ msgstr "Loading Google categories…"
 msgid "Categorie în magazin"
 msgstr "Store category"
 
-msgid "Categorie Google"
-msgstr "Google category"
-
-msgid "Stare"
-msgstr "Status"
-
 msgid "Categorii Google"
 msgstr "Google categories"
 
@@ -9453,6 +8658,10 @@ msgid "Feedurile de produse pentru Google Shopping, Meta și TikTok, construite 
 msgstr "Product feeds for Google Shopping, Meta, and TikTok, built from the "
 "WooCommerce catalog."
 
+msgid "Configurează reducerile la cantitate, campaniile de discount și pachetele "
+"de produse."
+msgstr "Set up quantity discounts, discount campaigns and product bundles."
+
 msgid "%1$s din %2$s produse procesate (%3$s%)"
 msgstr "%1$s of %2$s products processed (%3$s%)"
 
@@ -9554,11 +8763,6 @@ msgstr "The selected theme is not valid."
 
 msgid "Tema nu a fost salvată. Se aplică doar până reîncarci pagina."
 msgstr "The theme was not saved. It applies only until you reload the page."
-
-msgid "Configurează reduceri la cantitate și campanii de discount cu setări "
-"independente."
-msgstr "Configure quantity discounts and discount campaigns with independent "
-"settings."
 
 msgid "Setări rapoarte"
 msgstr "Report settings"
@@ -9686,8 +8890,30 @@ msgstr "%1$s: %2$d of %3$d"
 msgid "Activă"
 msgstr "Active"
 
-msgid "Dezactivată"
-msgstr "Inactive"
+msgid "Oprită"
+msgstr "Off"
+
+msgid "Programată"
+msgstr "Scheduled"
+
+msgid "Expirată"
+msgstr "Expired"
+
+msgid "Invalidă"
+msgstr "Invalid"
+
+msgid "Incompletă"
+msgstr "Incomplete"
+
+msgid "Campanie activă."
+msgstr "Campaign active."
+
+msgid "Campania a expirat. Schimbă data de sfârșit sau oprește oferta."
+msgstr "The campaign has expired. Change the end date or turn off the offer."
+
+msgid "Intervalul campaniei nu este valid: data de început este după data de "
+"sfârșit."
+msgstr "The campaign period is not valid: the start date is after the end date."
 
 msgid "Reducere în funcție de cantitate"
 msgstr "Quantity-based discount"
@@ -9697,13 +8923,23 @@ msgid "Acordă automat o reducere pentru fiecare linie de produs care atinge "
 msgstr "Automatically apply a discount to each product line that reaches the "
 "minimum quantity."
 
-msgid "Activează reducerea la cantitate"
-msgstr "Enable quantity discount"
+msgid "Activează oferta"
+msgstr "Enable offer"
 
-msgid "Reducerea este dezactivată implicit și nu afectează comenzile până când o "
-"activezi."
-msgstr "The discount is disabled by default and does not affect orders until you "
-"enable it."
+msgid "Oferta este oprită. Activează comutatorul pentru a o configura."
+msgstr "The offer is off. Turn on the switch to configure it."
+
+msgid "Reducere și perioadă"
+msgstr "Discount and period"
+
+msgid "Mesaje și etichetă"
+msgstr "Messages and badge"
+
+msgid "Bannere"
+msgstr "Banners"
+
+msgid "Secțiuni campanie"
+msgstr "Campaign sections"
 
 msgid "Cantitate minimă"
 msgstr "Minimum quantity"
@@ -9725,31 +8961,22 @@ msgid "Configurează o reducere globală, opțional programată, independentă d
 msgstr "Configure a global discount, optionally scheduled, independent of the "
 "quantity discount."
 
-msgid "Campanie activă"
-msgstr "Campaign active"
+msgid "Pachete de produse"
+msgstr "Product bundles"
 
-msgid "Campanie programată"
-msgstr "Campaign scheduled"
-
-msgid "Campanie expirată"
-msgstr "Campaign expired"
-
-msgid "Intervalul campaniei nu este valid"
-msgstr "The campaign period is not valid"
+msgid "Vinde două produse împreună și aplică automat o reducere asupra perechii, "
+"direct în coș."
+msgstr "Sell two products together and automatically apply a discount to the pair, "
+"right in the cart."
 
 msgid "Introdu o valoare mai mare decât zero pentru a activa campania."
 msgstr "Enter a value greater than zero to activate the campaign."
 
-msgid "Campanie oprită"
-msgstr "Campaign off"
+msgid "Campanie programată."
+msgstr "Campaign scheduled."
 
-msgid "Activează campania"
-msgstr "Enable campaign"
-
-msgid "Campania este dezactivată implicit; datele și regulile rămân salvate când o "
-"oprești."
-msgstr "The campaign is disabled by default; data and rules remain saved when you "
-"turn it off."
+msgid "Campanie programată: pornește la %s."
+msgstr "Campaign scheduled: starts on %s."
 
 msgid "Tip reducere"
 msgstr "Discount type"
@@ -9816,8 +9043,9 @@ msgstr "You save"
 msgid "Textul afișat lângă valoarea economisită."
 msgstr "The text shown next to the saved amount."
 
-msgid "Mesaje despre reducere"
-msgstr "Discount messages"
+msgid "Mesajele afișate pe produs și în coș și eticheta de pe imaginea produsului."
+msgstr "The messages shown on the product and in the cart, and the badge on the "
+"product image."
 
 msgid "Mesaj pe pagina produsului"
 msgstr "Product page message"
@@ -9879,14 +9107,6 @@ msgstr "Vertical offset"
 msgid "Distanța față de marginea de sus sau de jos, între 0 și 200 de pixeli."
 msgstr "Distance from the top or bottom edge, between 0 and 200 pixels."
 
-msgid "Bannere de campanie"
-msgstr "Campaign banners"
-
-msgid "Un banner se afișează doar când slotul este activat, campania este activă "
-"și imaginea aleasă este o imagine raster validă."
-msgstr "A banner is shown only when the slot is enabled, the campaign is active and "
-"the chosen image is a valid raster image."
-
 msgid "Activat"
 msgstr "Enabled"
 
@@ -9924,12 +9144,282 @@ msgstr "The image alignment inside the slot."
 msgid "Se adaugă la linkul bannerului, dacă linkul este completat."
 msgstr "Appended to the banner link, if the link is filled in."
 
-msgid "Shortcode-uri disponibile"
-msgstr "Available shortcodes"
+msgid "Reducerea se aplică asupra prețului total al perechii, nu asupra unui "
+"singur produs."
+msgstr "The discount applies to the total price of the pair, not to a single "
+"product."
 
-msgid "Plasează aceste shortcode-uri în pagini, articole sau șabloanele "
-"constructorului de pagini."
-msgstr "Place these shortcodes in pages, posts or page-builder templates."
+msgid "Procent între 0,01 și 90 sau sumă fixă în moneda magazinului; un rând poate "
+"avea propria valoare."
+msgstr "A percentage between 0.01 and 90 or a fixed amount in the shop currency; a "
+"row can have its own value."
+
+msgid "Amplasare"
+msgstr "Placement"
+
+msgid "Sub butonul de adăugare în coș"
+msgstr "Below the add to cart button"
+
+msgid "După rezumatul produsului"
+msgstr "After the product summary"
+
+msgid "Doar prin shortcode"
+msgstr "Shortcode only"
+
+msgid "Poziția casetei pe pagina produsului; varianta cu shortcode nu afișează "
+"nimic automat."
+msgstr "The position of the box on the product page; the shortcode option displays "
+"nothing automatically."
+
+msgid "Cantitate adăugată"
+msgstr "Quantity added"
+
+msgid "Numărul de unități adăugate din fiecare produs la un singur clic, între 1 "
+"și 5."
+msgstr "The number of units of each product added with a single click, between 1 "
+"and 5."
+
+msgid "Al doilea pachet"
+msgstr "Second bundle"
+
+msgid "Afișează și un al doilea pachet, compact"
+msgstr "Also show a second, compact bundle"
+
+msgid "Se afișează cel mult două pachete per produs; rândurile marcate „Secundar” "
+"apar aici."
+msgstr "At most two bundles are shown per product; rows marked “Secondary” appear "
+"here."
+
+msgid "Economie afișată"
+msgstr "Savings display"
+
+msgid "Afișează rândul „Economisești”"
+msgstr "Show the “You save” line"
+
+msgid "Rândul arată suma economisită, calculată cu aceeași formulă folosită în "
+"coș."
+msgstr "The line shows the amount saved, calculated with the same formula used in "
+"the cart."
+
+msgid "Mesaj după adăugarea pachetului"
+msgstr "Message after adding the bundle"
+
+msgid "Apare după ce clientul adaugă ambele produse în coș."
+msgstr "Appears after the customer adds both products to the cart."
+
+msgid "Apare o singură dată, deasupra totalurilor coșului, cât timp un pachet este "
+"activ."
+msgstr "Appears only once, above the cart totals, while a bundle is active."
+
+msgid "Substituenți disponibili: {main}, {extra}, {discount}, {amount}."
+msgstr "Available placeholders: {main}, {extra}, {discount}, {amount}."
+
+msgid "Reguli de recomandare automată"
+msgstr "Automatic recommendation rules"
+
+msgid "Regulile aleg singure produsul recomandat pentru rândurile lăsate pe modul "
+"automat."
+msgstr "The rules choose the recommended product for rows left in automatic mode."
+
+msgid "Mod implicit"
+msgstr "Default mode"
+
+msgid "Automat (reguli)"
+msgstr "Automatic (rules)"
+
+msgid "Manual (aleg eu produsul)"
+msgstr "Manual (I choose the product)"
+
+msgid "Modul propus pentru rândurile noi din tabelul de mai jos."
+msgstr "The mode suggested for new rows in the table below."
+
+msgid "Aceeași categorie"
+msgstr "Same category"
+
+msgid "Recomandă doar produse din aceeași categorie"
+msgstr "Recommend only products from the same category"
+
+msgid "Produsul recomandat trebuie să împartă cel puțin o categorie cu produsul "
+"principal."
+msgstr "The recommended product must share at least one category with the main "
+"product."
+
+msgid "Preț minim"
+msgstr "Minimum price"
+
+msgid "Prețul produsului recomandat, ca procent din prețul produsului principal, "
+"între 1 și 500."
+msgstr "The price of the recommended product, as a percentage of the main product "
+"price, between 1 and 500."
+
+msgid "Preț maxim"
+msgstr "Maximum price"
+
+msgid "Dacă intervalul este completat invers, valorile sunt schimbate automat la "
+"salvare, ca regulile să aibă candidați."
+msgstr "If the range is entered in reverse, the values are swapped automatically on "
+"save so that the rules have candidates."
+
+msgid "Fără produse reduse"
+msgstr "No discounted products"
+
+msgid "Ignoră produsele aflate în promoție"
+msgstr "Ignore products that are on sale"
+
+msgid "Produsele cu preț redus nu sunt propuse automat, ca să nu suprapui două "
+"reduceri."
+msgstr "Discounted products are not suggested automatically, so that two discounts "
+"do not overlap."
+
+msgid "Ordine de alegere"
+msgstr "Selection order"
+
+msgid "Cele mai vândute"
+msgstr "Best sellers"
+
+msgid "Preț apropiat"
+msgstr "Closest price"
+
+msgid "Cele mai noi"
+msgstr "Newest"
+
+msgid "Ordinea din catalog"
+msgstr "Catalog order"
+
+msgid "Criteriul după care se alege produsul recomandat dintre candidații validi."
+msgstr "The criterion used to pick the recommended product from the valid "
+"candidates."
+
+msgid "Rezervă"
+msgstr "Fallback"
+
+msgid "Produsele similare configurate, apoi regulile"
+msgstr "Configured cross-sells, then the rules"
+
+msgid "Doar produsele înrudite, apoi regulile"
+msgstr "Related products only, then the rules"
+
+msgid "Fără rezervă"
+msgstr "No fallback"
+
+msgid "Ce se încearcă atunci când produsul ales manual nu mai este disponibil."
+msgstr "What is tried when the manually chosen product is no longer available."
+
+msgid "Categorii excluse"
+msgstr "Excluded categories"
+
+msgid "Categoriile ale căror produse nu pot fi recomandate automat."
+msgstr "Categories whose products cannot be recommended automatically."
+
+msgid "Etichete excluse"
+msgstr "Excluded tags"
+
+msgid "Etichetele ale căror produse nu pot fi recomandate automat."
+msgstr "Tags whose products cannot be recommended automatically."
+
+msgid "Produse excluse"
+msgstr "Excluded products"
+
+msgid "Produsele care nu trebuie propuse niciodată ca recomandare."
+msgstr "Products that must never be suggested as a recommendation."
+
+msgid "ID-uri separate prin virgulă."
+msgstr "Comma-separated IDs."
+
+msgid "Pachete pe produs"
+msgstr "Product bundles per product"
+
+msgid "Fiecare rând leagă un produs principal de un produs recomandat; sunt "
+"disponibile trei rânduri."
+msgstr "Each row links a main product to a recommended product; three rows are "
+"available."
+
+msgid "Reguli de pachete de produse"
+msgstr "Product bundle rules"
+
+msgid "Produs principal"
+msgstr "Main product"
+
+msgid "Produs recomandat"
+msgstr "Recommended product"
+
+msgid "Variantă"
+msgstr "Variation"
+
+msgid "Reducere"
+msgstr "Discount"
+
+msgid "Secundar"
+msgstr "Secondary"
+
+msgid "Golirea câmpului „Produs principal” șterge regula stocată pentru acel "
+"produs. Un rând gol este ignorat; un rând completat este salvat pentru "
+"produsul principal ales. Varianta „Cea mai ieftină/scumpă” este recalculată "
+"la fiecare afișare, după stoc și preț."
+msgstr "Clearing the “Main product” field deletes the rule stored for that product. "
+"An empty row is ignored; a completed row is saved for the selected main "
+"product. The “Cheapest/Most expensive” variation is recalculated on every "
+"display, based on stock and price."
+
+msgid "Pachetul recomandat pentru produsul afișat"
+msgstr "The recommended bundle for the displayed product"
+
+msgid "A doua recomandare a unui produs ales"
+msgstr "The second recommendation for a selected product"
+
+msgid "Produsul principal al pachetului"
+msgstr "The main product of the bundle"
+
+msgid "Produsul recomandat al pachetului"
+msgstr "The recommended product of the bundle"
+
+msgid "Modul regulii"
+msgstr "Rule mode"
+
+msgid "Automat"
+msgstr "Automatic"
+
+msgid "Varianta recomandată"
+msgstr "Recommended variation"
+
+msgid "Cea mai ieftină"
+msgstr "Cheapest"
+
+msgid "Cea mai scumpă"
+msgstr "Most expensive"
+
+msgid "Specifică"
+msgstr "Specific"
+
+msgid "ID variantă"
+msgstr "Variation ID"
+
+msgid "ID-ul variantei recomandate"
+msgstr "ID of the recommended variation"
+
+msgid "ID variantă doar pentru Specifică"
+msgstr "Variation ID only for Specific"
+
+msgid "Tipul reducerii rândului"
+msgstr "Row discount type"
+
+msgid "Globală"
+msgstr "Global"
+
+msgid "Valoarea reducerii rândului"
+msgstr "Row discount value"
+
+msgid "Afișează rândul ca pachet secundar"
+msgstr "Show the row as a secondary bundle"
+
+msgid "Activează rândul"
+msgstr "Enable row"
+
+msgid "Caută un produs…"
+msgstr "Search for a product…"
+
+msgid "Shortcode-uri"
+msgstr "Shortcodes"
 
 msgid "Tabelul de reduceri pentru produsul afișat"
 msgstr "The discount table for the displayed product"
@@ -9940,26 +9430,36 @@ msgstr "The discount table for a chosen product"
 msgid "Tabel cu maximum cinci cantități"
 msgstr "Table with at most five quantities"
 
+msgid "Afișează tabelul de reduceri în pagini"
+msgstr "Display the discount table on pages"
+
+msgid "Atributul qty este opțional și limitează cantitatea afișată în tabel."
+msgstr "The qty attribute is optional and limits the quantity shown in the table."
+
+msgid "Valoarea reducerii, perioada și modul în care apare în magazin."
+msgstr "The discount value, the period and how it appears in the shop."
+
 msgid "Mesaj pe pagina unui produs"
 msgstr "Message on a product page"
 
 msgid "Mesaj în coș"
 msgstr "Message in the cart"
 
+msgid "Imagini promoționale în patru zone ale site-ului, afișate doar cât timp "
+"campania este activă."
+msgstr "Promotional images in four areas of the site, shown only while the campaign "
+"is active."
+
 msgid "Banner în slotul %s"
 msgstr "Banner in slot %s"
 
+msgid "Bannerele apar numai cu slotul activat și o imagine validă; altfel "
+"shortcode-ul nu afișează nimic."
+msgstr "Banners appear only when the slot is enabled and has a valid image; "
+"otherwise the shortcode displays nothing."
+
 msgid "Copiază shortcode-ul: %s"
 msgstr "Copy shortcode: %s"
-
-msgid "Atributul qty este opțional și limitează cantitatea afișată în tabel. "
-"Bannerele se afișează numai pentru campanii active, cu slotul activat și cu "
-"o imagine raster validă; în orice altă situație shortcode-ul afișează un "
-"spațiu invizibil."
-msgstr "The qty attribute is optional and limits the quantity shown in the table. "
-"Banners are shown only for active campaigns, with the slot enabled and a "
-"valid raster image; in any other case the shortcode shows an invisible "
-"space."
 
 msgid "Clicuri pe bannere"
 msgstr "Banner clicks"
@@ -10044,6 +9544,15 @@ msgstr "No valid offers settings were received."
 msgid "Setările ofertelor au fost salvate."
 msgstr "Offers settings saved."
 
+msgid "%d regulă de pachet nu a fost salvată: lipsește un produs valid, produsul "
+"este deja folosit sau rândul este incomplet."
+msgid_plural "%d reguli de pachet nu au fost salvate: lipsește un produs valid, produsul "
+"este deja folosit sau rândul este incomplet."
+msgstr[0] "%d bundle rule was not saved: a valid product is missing, the product is "
+"already used or the row is incomplete."
+msgstr[1] "%d bundle rules were not saved: a valid product is missing, the product is "
+"already used or the row is incomplete."
+
 msgid "Reducere ({discount})"
 msgstr "Discount ({discount})"
 
@@ -10108,7 +9617,27 @@ msgid "Directorul persistent adc-feeds nu poate fi creat sau scris. Verifică "
 msgstr "The persistent adc-feeds directory cannot be created or written. Check the "
 "uploads directory permissions."
 
-msgid "Mesajele apar doar când campania este activă și doar pentru produsele sau "
-"coșurile cărora li se aplică reducerea."
-msgstr "Messages appear only when the campaign is active and only for the products "
-"or carts the discount applies to."
+
+msgid "prin GTM se încarcă doar dacă eticheta platformei există în container"
+msgstr "via GTM it loads only if the platform tag exists in the container"
+
+msgid "lipsește ID-ul platformei"
+msgstr "platform ID is missing"
+
+msgid "Pixelul %1$s este setat să se încarce direct, dar lipsește ID-ul platformei: până îl completezi, pixelul nu se încarcă deloc."
+msgstr "The %1$s pixel is set to load directly, but the platform ID is missing: until you fill it in, the pixel does not load at all."
+
+msgid "Pixelul %1$s este setat să se încarce prin Google Tag Manager, dar nu are un ID propriu salvat. Se încarcă doar dacă eticheta platformei există deja în container; completează ID-ul dacă vrei să fie sigur."
+msgstr "The %1$s pixel is set to load through Google Tag Manager, but has no saved ID of its own. It loads only if the platform tag already exists in the container; fill in the ID to be sure."
+
+msgid "Pornit, fără date"
+msgstr "Enabled, no data"
+
+msgid "%s categorii din magazin au rămas nemapate. Produsele lor primesc categoria implicită sau nicio categorie Google."
+msgstr "%s store categories are still unmapped. Their products get the default category or no Google category."
+
+msgid "Mapează categoriile"
+msgstr "Map categories"
+
+msgid "Se încarcă categoriile magazinului…"
+msgstr "Loading store categories…"

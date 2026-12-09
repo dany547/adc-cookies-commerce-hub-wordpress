@@ -89,7 +89,7 @@ final class ADC_Admin_Tab_Sgtm implements ADC_Admin_Tab_Interface, ADC_Module_In
                     'testing'  => __('Se testează conexiunea…', 'adc-marketing'),
                     'ok'       => __('Conexiune reușită', 'adc-marketing'),
                     'failed'   => __('Conexiunea a eșuat', 'adc-marketing'),
-                    'error'    => __('Eroare de rețea — încearcă din nou.', 'adc-marketing'),
+                    'error'    => __('Eroare de rețea. Încearcă din nou.', 'adc-marketing'),
                     'fromForm' => __('s-au folosit valorile curente din formular, fără salvare', 'adc-marketing'),
                 ),
             ),
@@ -103,7 +103,7 @@ final class ADC_Admin_Tab_Sgtm implements ADC_Admin_Tab_Interface, ADC_Module_In
         wp_add_inline_script('adc-admin-shell', 'window.adcSgtmTest = ' . $config . ';', 'before');
         wp_add_inline_script(
             'adc-admin-shell',
-            '(function(){var b=document.getElementById("adc-sgtm-test"),o=document.getElementById("adc-sgtm-test-result");if(!b||!o||!window.adcSgtmTest){return}var c=window.adcSgtmTest,i=c.i18n;function v(el){return el&&typeof el.value==="string"?el.value:""}b.addEventListener("click",function(){b.disabled=true;o.textContent=i.testing;o.className="adc-test-result";var f=new FormData(),p={},n=0,k,spec,val;f.append("action","adc_test_integration");f.append("platform",c.platform);f.append("nonce",c.nonce);for(k in c.fields){if(!Object.prototype.hasOwnProperty.call(c.fields,k)){continue}spec=c.fields[k];val=v(document.getElementById(spec.id));if(""===val&&spec.secret){continue}p[k]=val;n=n+1}if(n>0){f.append("fields",JSON.stringify(p))}fetch(c.ajaxUrl,{method:"POST",credentials:"same-origin",body:f}).then(function(r){return r.json()}).then(function(j){var d=j&&j.data?j.data:{},ok=!!(j&&j.success&&d.status==="sent");o.textContent=(ok?i.ok:i.failed)+(d.message?" — "+d.message:"")+(d.from_form?" — "+i.fromForm:"");o.className="adc-test-result "+(ok?"adc-test-ok":"adc-test-fail")}).catch(function(){o.textContent=i.error;o.className="adc-test-result adc-test-fail"}).finally(function(){b.disabled=false})});})();'
+            'window.adcIntegrationTest&&window.adcIntegrationTest(window.adcSgtmTest,"adc-sgtm-test","adc-sgtm-test-result");'
         );
     }
 

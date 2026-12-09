@@ -38,6 +38,15 @@ final class ADC_Offers_Module implements ADC_Module_Interface
         if (class_exists('ADC_Offers_Promotions')) {
             ADC_Offers_Promotions::boot();
         }
+        if (class_exists('ADC_Offers_Bundles')) {
+            ADC_Offers_Bundles::boot();
+        }
+        if (class_exists('ADC_Offers_Bundles_Pricing')) {
+            ADC_Offers_Bundles_Pricing::boot();
+        }
+        if (class_exists('ADC_Offers_Bundles_Render')) {
+            ADC_Offers_Bundles_Render::boot();
+        }
     }
 
     /** Add the Offers settings tab without editing the shell's default tab list. */
@@ -69,6 +78,14 @@ final class ADC_Offers_Module implements ADC_Module_Interface
             self::mass_defaults(),
             array(self::class, 'sanitize_mass_settings')
         );
+
+        if (class_exists('ADC_Offers_Bundles')) {
+            ADC_Settings::register_group(
+                ADC_Offers_Bundles::GROUP,
+                ADC_Offers_Bundles::defaults(),
+                array(ADC_Offers_Bundles::class, 'sanitize_settings')
+            );
+        }
     }
 
     /**
@@ -263,11 +280,40 @@ final class ADC_Offers_Module implements ADC_Module_Interface
         }
         // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only admin tab selection.
         $tab = isset($_GET['tab']) ? sanitize_key((string) wp_unslash($_GET['tab'])) : 'dashboard';
-        if ('offers' !== $tab || !class_exists('ADC_Offers_Promotions')) {
+        if ('offers' !== $tab) {
             return;
         }
 
         $version = defined('ADC_MARKETING_VERSION') ? (string) ADC_MARKETING_VERSION : null;
+
+        // Local view navigation layout and the one-click engine switch. Neither
+        // depends on the media library, so they load even without the promotion
+        // click counter class.
+        $views_css = 'assets/css/admin-offers.css';
+        if (defined('ADC_MARKETING_PLUGIN_DIR') && is_readable(ADC_MARKETING_PLUGIN_DIR . $views_css)) {
+            wp_enqueue_style(
+                'adc-admin-offers',
+                ADC_MARKETING_PLUGIN_URL . $views_css,
+                array(),
+                ADC_Admin_Shell::asset_version($views_css, $version)
+            );
+        }
+
+        $views_js = 'assets/js/admin-offers.js';
+        if (defined('ADC_MARKETING_PLUGIN_DIR') && is_readable(ADC_MARKETING_PLUGIN_DIR . $views_js)) {
+            wp_enqueue_script(
+                'adc-admin-offers',
+                ADC_MARKETING_PLUGIN_URL . $views_js,
+                array(),
+                ADC_Admin_Shell::asset_version($views_js, $version),
+                array('in_footer' => true, 'strategy' => 'defer')
+            );
+        }
+
+        if (!class_exists('ADC_Offers_Promotions')) {
+            return;
+        }
+
         $path = 'assets/js/admin-offers-media.js';
         if (!defined('ADC_MARKETING_PLUGIN_DIR') || !is_readable(ADC_MARKETING_PLUGIN_DIR . $path)) {
             return;
@@ -285,6 +331,71 @@ final class ADC_Offers_Module implements ADC_Module_Interface
             'title' => __('Alege o imagine pentru ofertă', 'adc-marketing'),
             'button' => __('Folosește imaginea', 'adc-marketing'),
         ));
+
+        // Product search fields of the bundle rule rows (WooCommerce enhanced select).
+        wp_enqueue_script('wc-enhanced-select');
+        // WooCommerce's admin script reads its `woocommerce_admin` localisation object at
+        // load time and throws "woocommerce_admin is not defined" when WooCommerce did not
+        // print it on this screen, so only load it when that data is really attached.
+        $admin_script_data = function_exists('wp_scripts') ? wp_scripts()->get_data('woocommerce_admin', 'data') : '';
+        if (wp_script_is('woocommerce_admin', 'registered') && !empty($admin_script_data)) {
+            wp_enqueue_script('woocommerce_admin');
+        }
+        self::enqueue_select2_style();
+
+        // select2 resolves its width from the hidden <select>, which is still 1px wide
+        // before WooCommerce's admin stylesheet applies, so an empty picker collapses to
+        // its placeholder (~58px, unreadable). Stretch the rule-row pickers to the cell.
+        if (wp_style_is('adc-admin-offers', 'enqueued')) {
+            wp_add_inline_style(
+                'adc-admin-offers',
+                '.adc-offers-rules-wrap .select2-container{width:100%!important;min-width:170px}'
+            );
+        }
+    }
+
+    /**
+     * Enqueue the select2 stylesheet the enhanced-select fields render with.
+     *
+     * `wc-enhanced-select` builds the `.select2-container` markup on every screen, but
+     * WooCommerce registers its admin stylesheet only on its own pages. On this
+     * top-level plugin page neither handle exists, which left the product pickers as an
+     * unstyled 15px box whose dropdown never opened. Prefer the dedicated `select2`
+     * handle, then WooCommerce's admin stylesheet, and only then load WooCommerce's own
+     * copy of the file so the bundle rule rows always get the real select2 theme.
+     */
+    private static function enqueue_select2_style(): void
+    {
+        if (wp_style_is('select2', 'registered')) {
+            wp_enqueue_style('select2');
+            return;
+        }
+
+        if (wp_style_is('woocommerce_admin_styles', 'registered')) {
+            wp_enqueue_style('woocommerce_admin_styles');
+            return;
+        }
+
+        $relative = '/assets/css/select2.css';
+        $src = '';
+        $file = '';
+        if (function_exists('WC')) {
+            $woocommerce = WC();
+            if (is_object($woocommerce) && method_exists($woocommerce, 'plugin_url')) {
+                $src = rtrim((string) $woocommerce->plugin_url(), '/') . $relative;
+            }
+            if (is_object($woocommerce) && method_exists($woocommerce, 'plugin_path')) {
+                $file = rtrim((string) $woocommerce->plugin_path(), '/') . $relative;
+            }
+        }
+        if ('' === $src && defined('WC_PLUGIN_FILE')) {
+            $src = plugins_url(ltrim($relative, '/'), WC_PLUGIN_FILE);
+        }
+        if ('' === $src || ('' !== $file && !is_readable($file))) {
+            return;
+        }
+
+        wp_enqueue_style('adc-wc-select2', $src, array(), defined('WC_VERSION') ? (string) WC_VERSION : null);
     }
 
     /** Normalize common HTML checkbox values. */

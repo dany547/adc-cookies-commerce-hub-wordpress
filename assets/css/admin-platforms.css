@@ -1,5 +1,5 @@
 /**
- * Adcelerum Commerce Hub — "Integrări ▸ Platforme" read-only overview tab.
+ * Adcelerum Commerce Hub: "Integrări ▸ Platforme" read-only overview tab.
  *
  * One matrix (Meta / GA4 / TikTok × Browser / Server / Stare) plus the
  * computed warnings list underneath. Styling follows admin-gtm.css: plugin
@@ -116,6 +116,16 @@
 .adc-platforms-server--off .adc-platforms-dot {
     background: var(--adc-surface-subtle, #f6f7f7);
     color: var(--adc-muted, #50575e);
+}
+
+/* Toggle on, credentials missing: the channel cannot deliver yet. */
+.adc-platforms-server--incomplete {
+    color: var(--adc-muted, #50575e);
+}
+
+.adc-platforms-server--incomplete .adc-platforms-dot {
+    background: var(--adc-warning-tint, #fcf6ee);
+    color: var(--adc-warning, #7a5311);
 }
 
 .adc-platforms-status--ok .adc-platforms-dot {

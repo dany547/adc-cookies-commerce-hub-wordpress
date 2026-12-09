@@ -10,3 +10,8 @@
 # here as each module/asset is migrated; `--all` enforces every CSS file.
 assets/css/adc-hub-tokens.css
 assets/css/adc-hub-components.css
+assets/css/admin-offers.css
+assets/css/admin-logs.css
+assets/css/admin-settings.css
+# feeds: CSS curat sub gate, markup legacy construit în JS (vezi ADR 0003).
+assets/css/admin-feeds.css

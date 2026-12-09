@@ -138,8 +138,11 @@
 .adc-hub .adc-tabs__list {
     display: flex;
     gap: var(--adc-space-1);
-    margin: 0;
-    padding: var(--adc-space-2) 0;
+    /* Fixed 4px (--adc-space-1 differs in the legacy zone): room for the end
+       items' focus ring inside the scroller, pulled back so edges stay put. */
+    margin: 0 -4px;
+    padding: var(--adc-space-2) 4px;
+    scroll-padding-inline: 4px;
     overflow-x: auto;
     overscroll-behavior-x: contain;
     scrollbar-width: thin;
@@ -205,7 +208,7 @@
 
 .adc-hub .adc-hub-head__text {
     min-width: 0;
-    max-width: 72ch;
+    max-width: 90ch;
 }
 
 .adc-hub .adc-hub-head__titlerow {
@@ -258,18 +261,15 @@
 
 .adc-hub .adc-hub-content,
 .adc-hub .adc-hub-legacy {
-    margin-block-start: var(--adc-space-6);
+    margin-block-start: var(--adc-shell-gap, var(--adc-space-6));
 }
 
-.adc-hub .adc-hub-content > * + * {
-    margin-block-start: var(--adc-space-7);
-}
-
-/* Same promo→body rhythm in the legacy zone as in the migrated zone (32px),
-   so the banner-to-content gap is identical on every tab. The form's inner
-   wrapper keeps its own 16px, which collapses into this 32px margin. */
+/* One section gap (24px, 16px below 768px) in both zones, so the space above
+   and below the promo is identical on every tab. The form's inner wrapper
+   keeps its own 16px, which collapses into this margin. */
+.adc-hub .adc-hub-content > * + *,
 .adc-hub .adc-hub-legacy > * + * {
-    margin-block-start: var(--adc-space-7);
+    margin-block-start: var(--adc-shell-gap, var(--adc-space-6));
 }
 
 /* ---------------------------------------------------------------- Button */

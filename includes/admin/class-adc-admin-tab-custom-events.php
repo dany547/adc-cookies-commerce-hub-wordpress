@@ -699,7 +699,7 @@ final class ADC_Admin_Tab_Custom_Events implements ADC_Admin_Tab_Interface, ADC_
             $copy['updated'] = time();
             $copy['enabled'] = false;
             $copy['name'] = $this->unique_copy_name((string) $copy['name'], $rules);
-            $suffix = ' — ' . __('copie', 'adc-marketing');
+            $suffix = ' (' . __('copie', 'adc-marketing') . ')';
             $copy['label'] = $this->truncate_utf8((string) $copy['label'], 80 - $this->utf8_length($suffix)) . $suffix;
             $rules[] = $copy;
             $message = __('Regula a fost duplicată (oprită).', 'adc-marketing');

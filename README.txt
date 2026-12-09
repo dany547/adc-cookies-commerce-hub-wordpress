@@ -6,7 +6,7 @@ Tested up to: 7.1
 Requires PHP: 8.2
 WC requires at least: 9.5
 WC tested up to: 11.2
-Stable tag: 2.7.6
+Stable tag: 2.7.7
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -28,7 +28,7 @@ Adcelerum Commerce Hub este un plugin WordPress care gestionează cookies, consi
 * **Integrări opționale**: Meta (Pixel și Conversions API), TikTok (Pixel și Events API), Google Analytics 4 (Measurement Protocol) și sGTM. Fiecare se activează separat, din "Adcelerum Commerce Hub", și respectă starea consimțământului vizitatorului. Opțiunea GA4 "trimite și când e refuzat" este dezactivată implicit.
 * **Potrivire avansată**: e-mailul și telefonul clientului sunt trimise hash-uite (SHA-256) către platforme, doar cu consimțământ de marketing.
 * **Jurnale și diagnostic**: coada de evenimente, starea trimiterilor și mesajele de depanare sunt vizibile în "Adcelerum Commerce Hub > Jurnale & Debug".
-* **Actualizări self-hosted**: verificarea și instalarea din GitHub Releases au loc în contexte de administrare (pagina "Pluginuri", inclusiv AJAX), la programările interne (cron) sau din linia de comandă (WP-CLI) — niciodată în timpul vizitelor pe site. Arhiva oficială `adc-marketing-X.Y.Z.zip` este verificată cu SHA-256. La verificare/descărcare, GitHub vede adresa IP a serverului și un User-Agent static; nu se trimite altă telemetrie.
+* **Actualizări self-hosted**: verificarea și instalarea din GitHub Releases au loc în contexte de administrare (pagina "Pluginuri", inclusiv AJAX), la programările interne (cron) sau din linia de comandă (WP-CLI), niciodată în timpul vizitelor pe site. Arhiva oficială `adc-marketing-X.Y.Z.zip` este verificată cu SHA-256. La verificare/descărcare, GitHub vede adresa IP a serverului și un User-Agent static; nu se trimite altă telemetrie.
 * **Fără servicii externe implicite**: datele rămân în baza de date a site-ului. Trimiterea către Meta, TikTok, GA4 sau sGTM are loc doar dacă administratorul activează integrarea respectivă.
 
 == Installation ==

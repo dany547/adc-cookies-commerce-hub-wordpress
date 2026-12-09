@@ -29,9 +29,9 @@ trait ADC_Admin_Help_Content
         return '<p>' . esc_html__('Când activați trimiterea server-side, fiecare eveniment urmărit de plugin (produse, coș, comandă) este trimis către Meta Conversions API de pe serverul dumneavoastră, nu din browserul vizitatorului.', 'adc-marketing') . '</p>'
             . '<p><strong>' . esc_html__('Ce anume pleacă:', 'adc-marketing') . '</strong></p>'
             . '<ul>'
-            . '<li><code>' . esc_html__('event_name, event_time, event_id', 'adc-marketing') . '</code> — ' . esc_html__('numele, momentul și un identificator unic pentru deduplicare cu pixelul din browser.', 'adc-marketing') . '</li>'
-            . '<li><code>' . esc_html__('user_data', 'adc-marketing') . '</code> — ' . esc_html__('doar valorile hash SHA-256 ale e-mailului, telefonului, prenumelui și numelui (din tabul „Potrivire avansată”); datele în clar nu pleacă niciodată.', 'adc-marketing') . '</li>'
-            . '<li><code>' . esc_html__('custom_data', 'adc-marketing') . '</code> — ' . esc_html__('valoarea și moneda comenzii, ID-urile produselor.', 'adc-marketing') . '</li>'
+            . '<li><code>' . esc_html__('event_name, event_time, event_id', 'adc-marketing') . '</code>: ' . esc_html__('numele, momentul și un identificator unic pentru deduplicare cu pixelul din browser.', 'adc-marketing') . '</li>'
+            . '<li><code>' . esc_html__('user_data', 'adc-marketing') . '</code>: ' . esc_html__('doar valorile hash SHA-256 ale e-mailului, telefonului, prenumelui și numelui (din tabul „Potrivire avansată”); datele în clar nu pleacă niciodată.', 'adc-marketing') . '</li>'
+            . '<li><code>' . esc_html__('custom_data', 'adc-marketing') . '</code>: ' . esc_html__('valoarea și moneda comenzii, ID-urile produselor.', 'adc-marketing') . '</li>'
             . '</ul>'
             . '<p>' . esc_html__('Fără consimțământ „marketing” de la vizitator, evenimentul nu pleacă deloc. Tokenul de acces este stocat criptat și nu mai este afișat niciodată în formular.', 'adc-marketing') . '</p>';
     }
@@ -44,8 +44,8 @@ trait ADC_Admin_Help_Content
         return '<p>' . esc_html__('Evenimentele sunt trimise către Google Analytics 4 prin Measurement Protocol, direct de pe serverul dumneavoastră către endpoint-ul Google (regiunea UE sau globală, conform setării de mai jos).', 'adc-marketing') . '</p>'
             . '<p><strong>' . esc_html__('Ce pleacă:', 'adc-marketing') . '</strong></p>'
             . '<ul>'
-            . '<li><code>' . esc_html__('client_id', 'adc-marketing') . '</code> — ' . esc_html__('identificatorul de browser din cookie-ul _ga, folosit doar dacă vizitatorul a acordat consimțământul pentru „statistici”.', 'adc-marketing') . '</li>'
-            . '<li><code>' . esc_html__('user_data', 'adc-marketing') . '</code> — ' . esc_html__('doar hash-uri SHA-256 (e-mail, telefon, nume), dacă potrivirea avansată este activă și permisă pentru GA4.', 'adc-marketing') . '</li>'
+            . '<li><code>' . esc_html__('client_id', 'adc-marketing') . '</code>: ' . esc_html__('identificatorul de browser din cookie-ul _ga, folosit doar dacă vizitatorul a acordat consimțământul pentru „statistici”.', 'adc-marketing') . '</li>'
+            . '<li><code>' . esc_html__('user_data', 'adc-marketing') . '</code>: ' . esc_html__('doar hash-uri SHA-256 (e-mail, telefon, nume), dacă potrivirea avansată este activă și permisă pentru GA4.', 'adc-marketing') . '</li>'
             . '<li>' . esc_html__('Parametrii evenimentului: nume, valoare, monedă, lista de produse.', 'adc-marketing') . '</li>'
             . '</ul>'
             . '<p>' . esc_html__('Fără consimțământ de statistici, evenimentele nu se trimit (cu excepția opțiunii explicite „trimite anonim”, care nu include niciun identificator). Cheia API se stochează criptat.', 'adc-marketing') . '</p>';
@@ -73,7 +73,7 @@ trait ADC_Admin_Help_Content
     {
         return '<p>' . esc_html__('În mod „Transport”, eticheta gtm.js / gtag.js este încărcată de pe domeniul dumneavoastră (URL-ul salvat mai jos), nu de pe googletagmanager.com. Cookie-urile puse de container rămân astfel first-party și nu sunt blocate de protecțiile anti-tracking ale browsereelor (ITP).', 'adc-marketing') . '</p>'
             . '<p>' . esc_html__('Evenimentele merg tot către destinațiile configurate în container (GA4, Meta etc.), dar mai întâi trec prin serverul GTM, unde puteți adăuga filtre și transformări.', 'adc-marketing') . '</p>'
-            . '<p><strong>' . esc_html__('Atenție:', 'adc-marketing') . '</strong> ' . esc_html__('funcția rămâne inactivă până salvați un URL https valid. Modul experimental „forward MP” nu este verificat oficial de Google — folosiți-l doar după test în DebugView.', 'adc-marketing') . '</p>';
+            . '<p><strong>' . esc_html__('Atenție:', 'adc-marketing') . '</strong> ' . esc_html__('funcția rămâne inactivă până salvați un URL https valid. Modul experimental „forward MP” nu este verificat oficial de Google, deci folosiți-l doar după test în DebugView.', 'adc-marketing') . '</p>';
     }
 
     /**
@@ -87,7 +87,7 @@ trait ADC_Admin_Help_Content
             . '<ul>'
             . '<li>' . esc_html__('Datele în clar NU sunt salvate în baza de date și nu rămân în sesiune după trimitere.', 'adc-marketing') . '</li>'
             . '<li>' . esc_html__('Fiecare valoare este normalizată (micșor, fără spații, telefon în format internațional) și criptată SHA-256; doar hash-urile pleacă către platforme.', 'adc-marketing') . '</li>'
-            . '<li>' . esc_html__('Un hash este ireversibil — platformele îl folosesc doar pentru comparare, nu pot reconstrui identitatea din el.', 'adc-marketing') . '</li>'
+            . '<li>' . esc_html__('Un hash este ireversibil: platformele îl folosesc doar pentru comparare, nu pot reconstrui identitatea din el.', 'adc-marketing') . '</li>'
             . '</ul>'
             . '<p>' . esc_html__('Trimiterea are loc doar pentru vizitatorii care au acordat consimțământul pentru categoria „marketing”. Dezactivați opțiunea dacă politica dumneavoastră de confidențialitate nu menționează acest proces.', 'adc-marketing') . '</p>';
     }
@@ -97,11 +97,11 @@ trait ADC_Admin_Help_Content
      */
     protected function help_consent_categories(): string
     {
-        return '<p>' . esc_html__('Categoriile sunt alegerile pe care vizitatorii le văd în banner și în managerul de consimțământ. Doar „Necesare” este blocat pe „da” — fără ele site-ul nu funcționează (cookie de sesiune, security token).', 'adc-marketing') . '</p>'
+        return '<p>' . esc_html__('Categoriile sunt alegerile pe care vizitatorii le văd în banner și în managerul de consimțământ. Doar „Necesare” este blocat pe „da”, pentru că fără ele site-ul nu funcționează (cookie de sesiune, security token).', 'adc-marketing') . '</p>'
             . '<ul>'
-            . '<li><strong>' . esc_html__('Preferințe', 'adc-marketing') . '</strong> — ' . esc_html__('reține alegerile din banner și eventualele setări de limbă/aspect.', 'adc-marketing') . '</li>'
-            . '<li><strong>' . esc_html__('Statistici', 'adc-marketing') . '</strong> — ' . esc_html__('cookie-uri de analiză (ex. _ga); permite trimiterea evenimentelor către GA4. Refuzate: măsurarea server-side nu mai are client_id.', 'adc-marketing') . '</li>'
-            . '<li><strong>' . esc_html__('Marketing', 'adc-marketing') . '</strong> — ' . esc_html__('pixelii Meta/TikTok și trimiterea evenimentelor către platformele advertising. Refuzate: niciun eveniment de marketing nu pleacă.', 'adc-marketing') . '</li>'
+            . '<li><strong>' . esc_html__('Preferințe', 'adc-marketing') . '</strong>: ' . esc_html__('reține alegerile din banner și eventualele setări de limbă/aspect.', 'adc-marketing') . '</li>'
+            . '<li><strong>' . esc_html__('Statistici', 'adc-marketing') . '</strong>: ' . esc_html__('cookie-uri de analiză (ex. _ga); permite trimiterea evenimentelor către GA4. Refuzate: măsurarea server-side nu mai are client_id.', 'adc-marketing') . '</li>'
+            . '<li><strong>' . esc_html__('Marketing', 'adc-marketing') . '</strong>: ' . esc_html__('pixelii Meta/TikTok și trimiterea evenimentelor către platformele advertising. Refuzate: niciun eveniment de marketing nu pleacă.', 'adc-marketing') . '</li>'
             . '</ul>'
             . '<p>' . esc_html__('Textul și numele de aici apar în modalul vizitatorului. Numele contează din punct de vedere legal: folosiți denumiri care descriu ce face fiecare categorie. Dacă schimbați textele sau categoriile, bifați „Cere din nou consimțământul” (policy bump) ca vizitatorii să fie întrebați din nou.', 'adc-marketing') . '</p>';
     }
@@ -113,7 +113,7 @@ trait ADC_Admin_Help_Content
     {
         return '<p>' . esc_html__('Preseturile sunt palete complete, gata configurate (Luminos, Întunecat, Culoare brand, Minimal, Contrast ridicat). Alegeți unul, apoi ajustați individual dacă e nevoie.', 'adc-marketing') . '</p>'
             . '<p>' . esc_html__('La modificarea oricărei culori, presetul trece automat pe „Particularizat”. „Resetează la preset” revine la valorile presetului selectat.', 'adc-marketing') . '</p>'
-            . '<p><strong>' . esc_html__('Regulă GDPR de care țineți cont:', 'adc-marketing') . '</strong> ' . esc_html__('butoanele „Acceptă” și „Refuză” trebuie să rămână la fel de vizibile — aceeași mărime și greutate vizuală, diferă doar culoarea. Panoul de conformitate de mai jos vă avertizează dacă paleta curentă încalcă acest principiu sau dacă textul are contrast sub 4,5:1 (WCAG AA).', 'adc-marketing') . '</p>';
+            . '<p><strong>' . esc_html__('Regulă GDPR de care țineți cont:', 'adc-marketing') . '</strong> ' . esc_html__('butoanele „Acceptă” și „Refuză” trebuie să rămână la fel de vizibile (aceeași mărime și greutate vizuală, diferă doar culoarea). Panoul de conformitate de mai jos vă avertizează dacă paleta curentă încalcă acest principiu sau dacă textul are contrast sub 4,5:1 (WCAG AA).', 'adc-marketing') . '</p>';
     }
 
     /**
@@ -121,7 +121,7 @@ trait ADC_Admin_Help_Content
      */
     protected function help_banner_preview(): string
     {
-        return '<p>' . esc_html__('Previzualizarea reproduce bannerul real, cu textele, culorile și poziția selectate, modificat live când editați câmpurile. Butoanele din previzualizare nu sunt clicabile — testează pe site-ul publicat după salvare.', 'adc-marketing') . '</p>'
+        return '<p>' . esc_html__('Previzualizarea reproduce bannerul real, cu textele, culorile și poziția selectate, modificat live când editați câmpurile. Butoanele din previzualizare nu sunt clicabile; testați pe site-ul publicat după salvare.', 'adc-marketing') . '</p>'
             . '<p>' . esc_html__('Fereastra „Fundal întunecat” apare doar pentru layoutul „Fereastră centrată”.', 'adc-marketing') . '</p>';
     }
 
@@ -134,8 +134,8 @@ trait ADC_Admin_Help_Content
             . '<p>' . esc_html__('Format, un cookie pe linie, câmpuri separate de „ | ”:', 'adc-marketing') . '</p>'
             . '<p><code>_ga | statistics | Google Analytics | Durare 13 luni | da</code></p>'
             . '<ul>'
-            . '<li><strong>' . esc_html__('categorie', 'adc-marketing') . '</strong> — ' . esc_html__('necessary, preferences, statistics sau marketing.', 'adc-marketing') . '</li>'
-            . '<li><strong>' . esc_html__('prefix „da” sau *', 'adc-marketing') . '</strong> — ' . esc_html__('pentru cookie-uri dinamice (ex. _ga_* se scrie _ga*).', 'adc-marketing') . '</li>'
+            . '<li><strong>' . esc_html__('categorie', 'adc-marketing') . '</strong>: ' . esc_html__('necessary, preferences, statistics sau marketing.', 'adc-marketing') . '</li>'
+            . '<li><strong>' . esc_html__('prefix „da” sau *', 'adc-marketing') . '</strong>: ' . esc_html__('pentru cookie-uri dinamice (ex. _ga_* se scrie _ga*).', 'adc-marketing') . '</li>'
             . '</ul>';
     }
 
@@ -148,7 +148,7 @@ trait ADC_Admin_Help_Content
             . '<p><strong>' . esc_html__('Ce se întâmplă când exportați:', 'adc-marketing') . '</strong></p>'
             . '<ul>'
             . '<li>' . esc_html__('Selectați „Exportă utilizatori care au consimțit” pentru a obține lista de contacte permise pentru campanii e-mail/SMS.', 'adc-marketing') . '</li>'
-            . '<li>' . esc_html__('Lista „fără consimțământ” se exportă pentru a dovedi că NU le trimiteți mesaje — nu este o listă de trimitere.', 'adc-marketing') . '</li>'
+            . '<li>' . esc_html__('Lista „fără consimțământ” se exportă pentru a dovedi că NU le trimiteți mesaje; nu este o listă de trimitere.', 'adc-marketing') . '</li>'
             . '<li>' . esc_html__('Datele pleacă doar ca fișier descărcat în browserul dumneavoastră; nimic nu se trimite către servicii externe.', 'adc-marketing') . '</li>'
             . '<li>' . esc_html__('Intervalele de dată filtrează după data consimțământului; dacă nu setați date, se exportă tot.', 'adc-marketing') . '</li>'
             . '</ul>'
@@ -160,7 +160,7 @@ trait ADC_Admin_Help_Content
      */
     protected function help_consent_message(): string
     {
-        return '<p>' . esc_html__('Acest text se afișează lângă bifa de marketing de pe pagina de checkout (WooCommerce). Vizitatorul trebuie să bifeze obligatoriu pentru a-și da consimțământul — caseta nu este bifată implicit.', 'adc-marketing') . '</p>'
+        return '<p>' . esc_html__('Acest text se afișează lângă bifa de marketing de pe pagina de checkout (WooCommerce). Vizitatorul trebuie să bifeze obligatoriu pentru a-și da consimțământul; caseta nu este bifată implicit.', 'adc-marketing') . '</p>'
             . '<p>' . esc_html__('Shortcode-ul [privacy-policy-link]Text[/privacy-policy-link] se transformă într-un link către pagina de Politică de Confidențialitate setată în WordPress. Textul salvat este versionat: la fiecare comandă se stochează și o mostră din el, ca probă a consimțământului.', 'adc-marketing') . '</p>';
     }
 
@@ -171,7 +171,7 @@ trait ADC_Admin_Help_Content
     {
         return '<p>' . esc_html__('Jurnalul (outbox) este coada internă de expediere: fiecare eveniment generat de plugin primește o înregistrare pe platformă (meta, ga4, tiktok), care se procesează prin Action Scheduler.', 'adc-marketing') . '</p>'
             . '<p><strong>' . esc_html__('Ce stochează:', 'adc-marketing') . '</strong> ' . esc_html__('numele evenimentului, platforma, ID-ul comenzii (dacă există), payload-ul JSON trimis, starea, numărul de încercări, codul HTTP primit și ultimul mesaj de eroare. În payload apar doar hash-uri SHA-256, nu date personale în clar.', 'adc-marketing') . '</p>'
-            . '<p><strong>' . esc_html__('Stări:', 'adc-marketing') . '</strong> «' . esc_html__('În așteptare', 'adc-marketing') . '» — ' . esc_html__('de trimis;', 'adc-marketing') . ' «' . esc_html__('Trimis', 'adc-marketing') . '» — ' . esc_html__('confirmat de platformă;', 'adc-marketing') . ' «' . esc_html__('Eșuat definitiv', 'adc-marketing') . '» — ' . esc_html__('după epuizarea reîncercărilor;', 'adc-marketing') . ' «' . esc_html__('Omis', 'adc-marketing') . '» — ' . esc_html__('fără consimțământ sau integrare dezactivată.', 'adc-marketing') . '</p>'
+            . '<p><strong>' . esc_html__('Stări:', 'adc-marketing') . '</strong> «' . esc_html__('În așteptare', 'adc-marketing') . '»: ' . esc_html__('de trimis;', 'adc-marketing') . ' «' . esc_html__('Trimis', 'adc-marketing') . '»: ' . esc_html__('confirmat de platformă;', 'adc-marketing') . ' «' . esc_html__('Eșuat definitiv', 'adc-marketing') . '»: ' . esc_html__('după epuizarea reîncercărilor;', 'adc-marketing') . ' «' . esc_html__('Omis', 'adc-marketing') . '»: ' . esc_html__('fără consimțământ sau integrare dezactivată.', 'adc-marketing') . '</p>'
             . '<p><strong>' . esc_html__('Retenție:', 'adc-marketing') . '</strong> ' . esc_html__('rândurile „Trimis” se șterg după 14 zile, cele „Eșuat definitiv” după 30 de zile (modificabil din tabul „Evenimente”). Butonul „Curăță jurnalul” aplică imediat aceste limite. Conținutul jurnalului este vizibil doar administratorilor.', 'adc-marketing') . '</p>';
     }
 
@@ -190,7 +190,7 @@ trait ADC_Admin_Help_Content
     protected function help_test_event(): string
     {
         return '<p>' . esc_html__('Butonul trimite un eveniment sintetic de test prin pipeline-ul real (coadă → verificare consimțământ → platforme activate), ca să verificați cap-coadă funcționarea, fără să plasați o comandă.', 'adc-marketing') . '</p>'
-            . '<p>' . esc_html__('Folosește consimțământul browserului DUMNEAVOASTRĂ: dacă ați refuzat categoriile în banner, testul va fi omis în mod intenționat. Evenimentul apare în jurnal ca oricare altul — curățați jurnalul după test.', 'adc-marketing') . '</p>';
+            . '<p>' . esc_html__('Butonul folosește consimțământul browserului DUMNEAVOASTRĂ: dacă ați refuzat categoriile în banner, testul va fi omis în mod intenționat. Evenimentul apare în jurnal ca oricare altul, așa că curățați jurnalul după test.', 'adc-marketing') . '</p>';
     }
 
     /**
@@ -198,11 +198,11 @@ trait ADC_Admin_Help_Content
      */
     protected function help_gtm_mode(): string
     {
-        return '<p>' . esc_html__('ID-ul container (ex. GTM-ABC123) determină pluginul să insereze snippet-ul oficial GTM în antetul paginii. Dacă lăsați câmpul gol, containerul nu se încarcă deloc — evenimentele merg doar server-side.', 'adc-marketing') . '</p>'
+        return '<p>' . esc_html__('ID-ul container (ex. GTM-ABC123) determină pluginul să insereze snippet-ul oficial GTM în antetul paginii. Dacă lăsați câmpul gol, containerul nu se încarcă deloc, iar evenimentele merg doar server-side.', 'adc-marketing') . '</p>'
             . '<p><strong>' . esc_html__('Modurile de încărcare:', 'adc-marketing') . '</strong></p>'
             . '<ul>'
-            . '<li><strong>' . esc_html__('Întotdeauna (cu setări implicite)', 'adc-marketing') . '</strong> — ' . esc_html__('containerul se încarcă imediat, dar tag-urile de marketing/statistici rămân blocate de Consent Mode până la decizia vizitatorului.', 'adc-marketing') . '</li>'
-            . '<li><strong>' . esc_html__('Doar după consimțământ', 'adc-marketing') . '</strong> — ' . esc_html__('scriptul gtm.js este cerut de la server abia după ce vizitatorul acceptă statistici sau marketing; variantă mai strictă, dar primul eveniment poate lipsi.', 'adc-marketing') . '</li>'
+            . '<li><strong>' . esc_html__('Întotdeauna (cu setări implicite)', 'adc-marketing') . '</strong>: ' . esc_html__('containerul se încarcă imediat, dar tag-urile de marketing/statistici rămân blocate de Consent Mode până la decizia vizitatorului.', 'adc-marketing') . '</li>'
+            . '<li><strong>' . esc_html__('Doar după consimțământ', 'adc-marketing') . '</strong>: ' . esc_html__('scriptul gtm.js este cerut de la server abia după ce vizitatorul acceptă statistici sau marketing; variantă mai strictă, dar primul eveniment poate lipsi.', 'adc-marketing') . '</li>'
             . '</ul>';
     }
 
@@ -261,8 +261,8 @@ trait ADC_Admin_Help_Content
     protected function help_events_list(): string
     {
         return '<p>' . esc_html__('Doar evenimentele bifate sunt generate: ele apar în dataLayer (pentru tag-urile din GTM) și, dacă sunt permise de consimțământ, în coada de trimitere server-side către Meta/GA4/TikTok. Debifați un eveniment ca să nu mai fie măsurat deloc.', 'adc-marketing') . '</p>'
-            . '<p><strong>' . esc_html__('Exemple:', 'adc-marketing') . '</strong> <code>view_item</code> — ' . esc_html__('vizualizare pagină produs;', 'adc-marketing') . ' <code>add_to_cart</code> — ' . esc_html__('adăugare în coș;', 'adc-marketing') . ' <code>purchase</code> — ' . esc_html__('comandă plătită (cel mai important pentru reclame);', 'adc-marketing') . ' <code>generate_lead</code> — ' . esc_html__('trimitere formular (newsletter/contact).', 'adc-marketing') . '</p>'
-            . '<p><code>server_page_view</code> ' . esc_html__('trimite page_view și din server, nu doar din browser; măsurarea server-side este mai puțin blocată de browsere — porniți-o doar dacă vreți să comparați traficul browser vs. server.', 'adc-marketing') . '</p>';
+            . '<p><strong>' . esc_html__('Exemple:', 'adc-marketing') . '</strong> <code>view_item</code>: ' . esc_html__('vizualizare pagină produs;', 'adc-marketing') . ' <code>add_to_cart</code>: ' . esc_html__('adăugare în coș;', 'adc-marketing') . ' <code>purchase</code>: ' . esc_html__('comandă plătită (cel mai important pentru reclame);', 'adc-marketing') . ' <code>generate_lead</code>: ' . esc_html__('trimitere formular (newsletter/contact).', 'adc-marketing') . '</p>'
+            . '<p><code>server_page_view</code> ' . esc_html__('trimite page_view și din server, nu doar din browser; măsurarea server-side este mai puțin blocată de browsere, deci porniți-o doar dacă vreți să comparați traficul browser vs. server.', 'adc-marketing') . '</p>';
     }
 
     /**
@@ -272,9 +272,9 @@ trait ADC_Admin_Help_Content
     {
         return '<p>' . esc_html__('ID-ul produsului (item_id) ajunge la platforme ca identificator în rapoartele de catalog. Alegeți ce folosește magazinul în feedurile existente:', 'adc-marketing') . '</p>'
             . '<ul>'
-            . '<li><strong>' . esc_html__('ID WooCommerce', 'adc-marketing') . '</strong> — ' . esc_html__('implicit, numărul intern al produsului.', 'adc-marketing') . '</li>'
-            . '<li><strong>' . esc_html__('SKU', 'adc-marketing') . '</strong> — ' . esc_html__('codul de stoc, dacă feedul Meta/TikTok folosește SKU.', 'adc-marketing') . '</li>'
-            . '<li><strong>' . esc_html__('ID GLA', 'adc-marketing') . '</strong> — ' . esc_html__('pentru magazine conectate prin Google Listings & Ads.', 'adc-marketing') . '</li>'
+            . '<li><strong>' . esc_html__('ID WooCommerce', 'adc-marketing') . '</strong>: ' . esc_html__('implicit, numărul intern al produsului.', 'adc-marketing') . '</li>'
+            . '<li><strong>' . esc_html__('SKU', 'adc-marketing') . '</strong>: ' . esc_html__('codul de stoc, dacă feedul Meta/TikTok folosește SKU.', 'adc-marketing') . '</li>'
+            . '<li><strong>' . esc_html__('ID GLA', 'adc-marketing') . '</strong>: ' . esc_html__('pentru magazine conectate prin Google Listings & Ads.', 'adc-marketing') . '</li>'
             . '</ul>'
             . '<p>' . esc_html__('Schimbați doar dacă feedul și evenimentele folosesc același identificator, altfel rapoartele nu se vor potrivi.', 'adc-marketing') . '</p>';
     }
@@ -293,7 +293,7 @@ trait ADC_Admin_Help_Content
      */
     protected function help_exclude_roles(): string
     {
-        return '<p>' . esc_html__('Vizitatorii logați cu unul dintre rolurile bifate aici nu sunt măsurați deloc (nici în dataLayer, nici server-side). Implicit: administrator și manager de magazin — astfel testele și comenzile de probă interne nu umflă rapoartele de conversii.', 'adc-marketing') . '</p>';
+        return '<p>' . esc_html__('Vizitatorii logați cu unul dintre rolurile bifate aici nu sunt măsurați deloc (nici în dataLayer, nici server-side). Implicit: administrator și manager de magazin, astfel încât testele și comenzile de probă interne să nu umfle rapoartele de conversii.', 'adc-marketing') . '</p>';
     }
 
     /**
@@ -355,14 +355,14 @@ trait ADC_Admin_Help_Content
     protected function help_analytics_traffic(): string
     {
         return '<p>' . esc_html__('Contorul de trafic răspunde la o singură întrebare: câte accesări de pagină a primit site-ul într-o zi. Numărarea se face pe server, în momentul în care WordPress generează pagina.', 'adc-marketing') . '</p>'
-            . '<p><strong>' . esc_html__('Ce se stochează:', 'adc-marketing') . '</strong> ' . esc_html__('pe fiecare zi, un contor de accesări grupat după tipul de pagină (produs, articol, coș, cont…) și după canalul de proveniență (direct, căutare, rețea socială, trimitere de pe alt site, intern). Datele sunt agregate: „vineri, 40 de accesări pe o pagină de produs” — fără nicio legătură cu o persoană anume.', 'adc-marketing') . '</p>'
+            . '<p><strong>' . esc_html__('Ce se stochează:', 'adc-marketing') . '</strong> ' . esc_html__('pe fiecare zi, un contor de accesări grupat după tipul de pagină (produs, articol, coș, cont…) și după canalul de proveniență (direct, căutare, rețea socială, trimitere de pe alt site, intern). Datele sunt agregate („vineri, 40 de accesări pe o pagină de produs”), fără nicio legătură cu o persoană anume.', 'adc-marketing') . '</p>'
             . '<p><strong>' . esc_html__('Ce NU se colectează niciodată:', 'adc-marketing') . '</strong></p>'
             . '<ul>'
-            . '<li>' . esc_html__('adresa IP — nu este citită, nu este logată și nici nu este păstrată nici hash-uită;', 'adc-marketing') . '</li>'
-            . '<li>' . esc_html__('cookie-uri sau identificatoare de browser/sesiune — modulul nu scrie și nu citește niciun cookie;', 'adc-marketing') . '</li>'
+            . '<li>' . esc_html__('adresa IP: nu este citită, nu este logată și nici nu este păstrată nici hash-uită;', 'adc-marketing') . '</li>'
+            . '<li>' . esc_html__('cookie-uri sau identificatoare de browser/sesiune: modulul nu scrie și nu citește niciun cookie;', 'adc-marketing') . '</li>'
             . '<li>' . esc_html__('ID-ul de utilizator sau de client;', 'adc-marketing') . '</li>'
-            . '<li>' . esc_html__('user agent-ul — este doar comparat cu un model de robot și apoi uitat; nu este stocat;', 'adc-marketing') . '</li>'
-            . '<li>' . esc_html__('URL-ul referer — doar domeniul de origine este transformat într-un canal, el nu se salvează;', 'adc-marketing') . '</li>'
+            . '<li>' . esc_html__('user agent-ul: este doar comparat cu un model de robot și apoi uitat; nu este stocat;', 'adc-marketing') . '</li>'
+            . '<li>' . esc_html__('URL-ul referer: doar domeniul de origine este transformat într-un canal, el nu se salvează;', 'adc-marketing') . '</li>'
             . '<li>' . esc_html__('JavaScript de urmărire, amprentarea dispozitivului, parametrii UTM sau orice altă etichetă de campanie.', 'adc-marketing') . '</li>'
             . '</ul>'
             . '<p>' . esc_html__('Semnalele de confidențialitate ale browserului sunt onorate: o cerere care trimite „Sec-GPC: 1” sau „DNT: 1” nu este numărată deloc. Pe lângă acestea, mai jos puteți exclude vizitele administratorilor autentificați și puteți opri filtrul de roboți.', 'adc-marketing') . '</p>'
@@ -377,7 +377,7 @@ trait ADC_Admin_Help_Content
     protected function help_analytics_retention_traffic(): string
     {
         return '<p>' . esc_html__('Câte zile păstrați contoarele de trafic pe zi (între 30 și 180, implicit 90). Rândurile mai vechi de această perioadă se șterg automat, prin cron.', 'adc-marketing') . '</p>'
-            . '<p>' . esc_html__('Alegeți 30–60 de zile dacă vă interesează doar tendința recentă; 180 de zile dacă vreți comparații sezoniere (de exemplu, aceeași lună din toamna trecută). O perioadă mai scurtă înseamnă și o bază de date mai mică.', 'adc-marketing') . '</p>'
+            . '<p>' . esc_html__('Alegeți 30-60 de zile dacă vă interesează doar tendința recentă; 180 de zile dacă vreți comparații sezoniere (de exemplu, aceeași lună din toamna trecută). O perioadă mai scurtă înseamnă și o bază de date mai mică.', 'adc-marketing') . '</p>'
             . '<p>' . esc_html__('Retenția nu are efect retroactiv peste datele deja șterse: dacă reduceți perioada, agregatele care ies din limită sunt eliminate la următorul run de curățare.', 'adc-marketing') . '</p>';
     }
 
@@ -397,8 +397,8 @@ trait ADC_Admin_Help_Content
      */
     protected function help_analytics_min_cell(): string
     {
-        return '<p>' . esc_html__('Acesta este pragul de confidențialitate: orice celulă de raport (o zi, un canal, un tip de pagină, un produs) cu o valoare mai mică decât cifră de aici nu este afișată pe ecran și nu apare în exporturile CSV. Nu este înlocuită cu 0 — pur și simplu lipsește.', 'adc-marketing') . '</p>'
-            . '<p>' . esc_html__('De ce există: o celulă cu 1–2 evenimente poate fi recunoscută de cineva care știe deja despre ce comandă este vorba (de exemplu „produsul X, vineri, 1 bucată”). Cu un prag de 5, astfel de celule devin invizibile. Se aplică și listelor de produse și canale, deci și rapoartelor financiare, nu doar traficului.', 'adc-marketing') . '</p>'
+        return '<p>' . esc_html__('Acesta este pragul de confidențialitate: orice celulă de raport (o zi, un canal, un tip de pagină, un produs) cu o valoare mai mică decât cifră de aici nu este afișată pe ecran și nu apare în exporturile CSV. Nu este înlocuită cu 0, pur și simplu lipsește.', 'adc-marketing') . '</p>'
+            . '<p>' . esc_html__('De ce există: o celulă cu 1-2 evenimente poate fi recunoscută de cineva care știe deja despre ce comandă este vorba (de exemplu „produsul X, vineri, 1 bucată”). Cu un prag de 5, astfel de celule devin invizibile. Se aplică și listelor de produse și canale, deci și rapoartelor financiare, nu doar traficului.', 'adc-marketing') . '</p>'
             . '<p>' . esc_html__('Majorați valoarea pe un magazin mic (de exemplu 10); pe un magazin cu volume mari o puteți coborî spre 3. Totalurile de perioadă se compară cu același prag.', 'adc-marketing') . '</p>';
     }
 
@@ -438,7 +438,7 @@ trait ADC_Admin_Help_Content
     protected function help_analytics_add_to_cart(): string
     {
         return '<p>' . esc_html__('Ar însemna să numărăm de câte ori a fost adăugat fiecare produs în coș, pe zi, ca să vedeți ce articole stârnesc intenție de cumpărare înainte de plasarea comenzii.', 'adc-marketing') . '</p>'
-            . '<p><strong>' . esc_html__('De ce este indisponibil acum:', 'adc-marketing') . '</strong> ' . esc_html__('adăugarea în coș este un semnal de intenție, folosit în mod normal pentru publicuri asemănătoare și retargetare, deci pentru marketing — are nevoie de un temei juridic separat și de consimțământ pe categoria respectivă. În plus, produsul poate fi adăugat și prin Store API / AJAX, iar un contor bazat doar pe hook-ul clasic WooCommerce ar fi incomplet, deci înșelător.', 'adc-marketing') . '</p>'
+            . '<p><strong>' . esc_html__('De ce este indisponibil acum:', 'adc-marketing') . '</strong> ' . esc_html__('adăugarea în coș este un semnal de intenție, folosit în mod normal pentru publicuri asemănătoare și retargetare, deci pentru marketing; are nevoie de un temei juridic separat și de consimțământ pe categoria respectivă. În plus, produsul poate fi adăugat și prin Store API / AJAX, iar un contor bazat doar pe hook-ul clasic WooCommerce ar fi incomplet, deci înșelător.', 'adc-marketing') . '</p>'
             . '<p>' . esc_html__('Ce aveți în schimb: topul produselor vândute, din comenzi plătite, este disponibil în Prezentare generală și este complet, pentru că pornește de la comanda fermă.', 'adc-marketing') . '</p>';
     }
 
@@ -469,9 +469,9 @@ trait ADC_Admin_Help_Content
     {
         return '<p>' . esc_html__('Aici vedeți, pe scurt, ce colectează site-ul chiar acum. Fiecare linie arată starea porției respective (Pornit sau Oprit) și motivul afișat de sistem.', 'adc-marketing') . '</p>'
             . '<ul>'
-            . '<li><strong>' . esc_html__('Rapoarte financiare din comenzi', 'adc-marketing') . '</strong> — ' . esc_html__('pornit doar cu căsuța de activare și confirmarea definițiilor, ambele în Analytics (setări).', 'adc-marketing') . '</li>'
-            . '<li><strong>' . esc_html__('Numărare trafic (estimativă)', 'adc-marketing') . '</strong> — ' . esc_html__('pornit doar cu căsuța de activare și confirmarea Politicii de Confidențialitate. Când este oprit, panourile de trafic afișează un mesaj clar, nu zero.', 'adc-marketing') . '</li>'
-            . '<li><strong>' . esc_html__('UTM, adăugare în coș, începere finalizare', 'adc-marketing') . '</strong> — ' . esc_html__('indisponibile: nu există comutator pentru ele în această versiune.', 'adc-marketing') . '</li>'
+            . '<li><strong>' . esc_html__('Rapoarte financiare din comenzi', 'adc-marketing') . '</strong>: ' . esc_html__('pornit doar cu căsuța de activare și confirmarea definițiilor, ambele în Analytics (setări).', 'adc-marketing') . '</li>'
+            . '<li><strong>' . esc_html__('Numărare trafic (estimativă)', 'adc-marketing') . '</strong>: ' . esc_html__('pornit doar cu căsuța de activare și confirmarea Politicii de Confidențialitate. Când este oprit, panourile de trafic afișează un mesaj clar, nu zero.', 'adc-marketing') . '</li>'
+            . '<li><strong>' . esc_html__('UTM, adăugare în coș, începere finalizare', 'adc-marketing') . '</strong>: ' . esc_html__('indisponibile: nu există comutator pentru ele în această versiune.', 'adc-marketing') . '</li>'
             . '</ul>'
             . '<p>' . esc_html__('O modificare de setări se vede aici după reîncărcarea paginii; nimic nu este estimat retroactiv.', 'adc-marketing') . '</p>';
     }
@@ -483,10 +483,10 @@ trait ADC_Admin_Help_Content
     {
         return '<p>' . esc_html__('Filtrele schimbă perioada și latura din raport, nu datele în sine. Ele lucrează prin linkuri (URL), deci funcționează și fără JavaScript și pot fi trimise mai departe unui coleg.', 'adc-marketing') . '</p>'
             . '<ul>'
-            . '<li><strong>' . esc_html__('Interval', 'adc-marketing') . '</strong> — ' . esc_html__('7/30/90 de zile încheiate azi, sau un interval personalizat ales cu Data început și Data sfârșit (între 1 și 180 de zile). Un interval personalizat are nevoie de ambele date, altfel se revine la presetul de 30 de zile.', 'adc-marketing') . '</li>'
-            . '<li><strong>' . esc_html__('Canale', 'adc-marketing') . '</strong> — ' . esc_html__('filtrează doar partea de trafic: afișează cererile de pagină venite din canalul ales. Nu se aplică comenzilor și veniturilor, pentru că un „venit pe canal” ar fi atribuire, iar acest modul nu face atribuire.', 'adc-marketing') . '</li>'
-            . '<li><strong>' . esc_html__('Monedă', 'adc-marketing') . '</strong> — ' . esc_html__('alege o singură monedă: sumele nu se adună peste monede. Implicit se folosește moneda magazinului.', 'adc-marketing') . '</li>'
-            . '<li><strong>' . esc_html__('Tip pagină, Listă, Produs (ID)', 'adc-marketing') . '</strong> — ' . esc_html__('restrâng listele și tabelele; le aplicați cu butonul „Aplică filtrele”.', 'adc-marketing') . '</li>'
+            . '<li><strong>' . esc_html__('Interval', 'adc-marketing') . '</strong>: ' . esc_html__('7/30/90 de zile încheiate azi, sau un interval personalizat ales cu Data început și Data sfârșit (între 1 și 180 de zile). Un interval personalizat are nevoie de ambele date, altfel se revine la presetul de 30 de zile.', 'adc-marketing') . '</li>'
+            . '<li><strong>' . esc_html__('Canale', 'adc-marketing') . '</strong>: ' . esc_html__('filtrează doar partea de trafic: afișează cererile de pagină venite din canalul ales. Nu se aplică comenzilor și veniturilor, pentru că un „venit pe canal” ar fi atribuire, iar acest modul nu face atribuire.', 'adc-marketing') . '</li>'
+            . '<li><strong>' . esc_html__('Monedă', 'adc-marketing') . '</strong>: ' . esc_html__('alege o singură monedă: sumele nu se adună peste monede. Implicit se folosește moneda magazinului.', 'adc-marketing') . '</li>'
+            . '<li><strong>' . esc_html__('Tip pagină, Listă, Produs (ID)', 'adc-marketing') . '</strong>: ' . esc_html__('restrâng listele și tabelele; le aplicați cu butonul „Aplică filtrele”.', 'adc-marketing') . '</li>'
             . '</ul>'
             . '<p>' . esc_html__('Comparația cu aceeași perioadă dinainte apare doar pentru preseturile 7/30/90, nu pentru intervale personalizate.', 'adc-marketing') . '</p>';
     }
@@ -498,15 +498,15 @@ trait ADC_Admin_Help_Content
     {
         return '<p>' . esc_html__('Definițiile folosite de acest modul (sunt ale modulului, nu ale WooCommerce Analytics sau ale Google Analytics):', 'adc-marketing') . '</p>'
             . '<ul>'
-            . '<li><strong>' . esc_html__('Comenzi create', 'adc-marketing') . '</strong> — ' . esc_html__('câte comenzi au fost plasate în perioadă, indiferent de stare, inclusiv cele anulate sau eșuate.', 'adc-marketing') . '</li>'
-            . '<li><strong>' . esc_html__('Comenzi plătite', 'adc-marketing') . '</strong> — ' . esc_html__('comenzile care au intrat în cel puțin una dintre stările bifate ca plătite în setări; o comandă se numără o singură dată.', 'adc-marketing') . '</li>'
-            . '<li><strong>' . esc_html__('Venit brut', 'adc-marketing') . '</strong> — ' . esc_html__('suma valorilor comenzilor plătite (cu tot cu taxe și livrare), în moneda selectată.', 'adc-marketing') . '</li>'
-            . '<li><strong>' . esc_html__('Venit net', 'adc-marketing') . '</strong> — ' . esc_html__('venitul brut minus rambursările din perioada respectivă.', 'adc-marketing') . '</li>'
-            . '<li><strong>' . esc_html__('Valoare medie comandă', 'adc-marketing') . '</strong> — ' . esc_html__('venit brut împărțit la numărul de comenzi plătite.', 'adc-marketing') . '</li>'
-            . '<li><strong>' . esc_html__('Cantități', 'adc-marketing') . '</strong> — ' . esc_html__('bucăți vândute pe comenzile plătite, fără produsele din comenzile anulate.', 'adc-marketing') . '</li>'
-            . '<li><strong>' . esc_html__('Cereri de pagină (estimat)', 'adc-marketing') . '</strong> — ' . esc_html__('numărarea traficului; este un volum separat, care nu se împarte la comenzi.', 'adc-marketing') . '</li>'
+            . '<li><strong>' . esc_html__('Comenzi create', 'adc-marketing') . '</strong>: ' . esc_html__('câte comenzi au fost plasate în perioadă, indiferent de stare, inclusiv cele anulate sau eșuate.', 'adc-marketing') . '</li>'
+            . '<li><strong>' . esc_html__('Comenzi plătite', 'adc-marketing') . '</strong>: ' . esc_html__('comenzile care au intrat în cel puțin una dintre stările bifate ca plătite în setări; o comandă se numără o singură dată.', 'adc-marketing') . '</li>'
+            . '<li><strong>' . esc_html__('Venit brut', 'adc-marketing') . '</strong>: ' . esc_html__('suma valorilor comenzilor plătite (cu tot cu taxe și livrare), în moneda selectată.', 'adc-marketing') . '</li>'
+            . '<li><strong>' . esc_html__('Venit net', 'adc-marketing') . '</strong>: ' . esc_html__('venitul brut minus rambursările din perioada respectivă.', 'adc-marketing') . '</li>'
+            . '<li><strong>' . esc_html__('Valoare medie comandă', 'adc-marketing') . '</strong>: ' . esc_html__('venit brut împărțit la numărul de comenzi plătite.', 'adc-marketing') . '</li>'
+            . '<li><strong>' . esc_html__('Cantități', 'adc-marketing') . '</strong>: ' . esc_html__('bucăți vândute pe comenzile plătite, fără produsele din comenzile anulate.', 'adc-marketing') . '</li>'
+            . '<li><strong>' . esc_html__('Cereri de pagină (estimat)', 'adc-marketing') . '</strong>: ' . esc_html__('numărarea traficului; este un volum separat, care nu se împarte la comenzi.', 'adc-marketing') . '</li>'
             . '</ul>'
-            . '<p>' . esc_html__('De ce nu vedeți aici rată de conversie: ar trebui să împărțiți o estimare de trafic la comenzi reale, iar cei doi termeni nu măsoară aceeași populație — traficul are vizitatori, comenzile au clienți.', 'adc-marketing') . '</p>'
+            . '<p>' . esc_html__('De ce nu vedeți aici rată de conversie: ar trebui să împărțiți o estimare de trafic la comenzi reale, iar cei doi termeni nu măsoară aceeași populație (traficul are vizitatori, comenzile au clienți).', 'adc-marketing') . '</p>'
             . '<p>' . esc_html__('Un indicator poate apărea gol, nu cu 0. Înseamnă fie că toate celulele din perioadă sunt sub pragul de confidențialitate, fie că moneda aleasă nu are date în interval.', 'adc-marketing') . '</p>';
     }
 
@@ -517,8 +517,8 @@ trait ADC_Admin_Help_Content
     {
         return '<p>' . esc_html__('Aici comparăm două surse care ar trebui să dea aceleași cifre: agregatele salvate de modul în ziua comenzii și totalurile recalculate acum, direct din comenzile existente.', 'adc-marketing') . '</p>'
             . '<ul>'
-            . '<li><strong>' . esc_html__('Diferență 0', 'adc-marketing') . '</strong> — ' . esc_html__('agregatele pentru ziua respectivă sunt în regulă.', 'adc-marketing') . '</li>'
-            . '<li><strong>' . esc_html__('Diferență diferită de 0', 'adc-marketing') . '</strong> — ' . esc_html__('comenzile s-au schimbat după ce fusese scris agregatul (o rambursare ulterioară, o comandă ștearsă, o schimbare de stare) sau agregatul a fost scris de o versiune mai veche a pluginului. Diferența se afișează pe metrică și pe zi.', 'adc-marketing') . '</li>'
+            . '<li><strong>' . esc_html__('Diferență 0', 'adc-marketing') . '</strong>: ' . esc_html__('agregatele pentru ziua respectivă sunt în regulă.', 'adc-marketing') . '</li>'
+            . '<li><strong>' . esc_html__('Diferență diferită de 0', 'adc-marketing') . '</strong>: ' . esc_html__('comenzile s-au schimbat după ce fusese scris agregatul (o rambursare ulterioară, o comandă ștearsă, o schimbare de stare) sau agregatul a fost scris de o versiune mai veche a pluginului. Diferența se afișează pe metrică și pe zi.', 'adc-marketing') . '</li>'
             . '<li>' . esc_html__('O diferență mai mare decât pragul de alertare este marcată cu „necesită atenție”. Nimic nu este corectat automat.', 'adc-marketing') . '</li>'
             . '</ul>'
             . '<p><strong>' . esc_html__('Ce puteți face:', 'adc-marketing') . '</strong> ' . esc_html__('reconstruirea agregatelor pentru o perioadă recitește comenzile și suprascrie cifrele pe zile. Este o operațiune internă: nu trimite date nicăieri și nu modifică comenzile.', 'adc-marketing') . '</p>'
@@ -534,7 +534,7 @@ trait ADC_Admin_Help_Content
             . '<ul>'
             . '<li>' . esc_html__('Traficul este estimativ: paginile servite din cache/CDN nu ajung la PHP și nu sunt numărate; unii roboți pot rămâne în cifre, unii vizitatori reali pot lipsi.', 'adc-marketing') . '</li>'
             . '<li>' . esc_html__('Canalul „direct” înseamnă și „referer lipsă”, nu doar acces direct tastat; nu este atribuire.', 'adc-marketing') . '</li>'
-            . '<li>' . esc_html__('Celulele sub pragul de confidențialitate sunt ascunse, nu înlocuite cu 0 — deci un total de listă poate fi mai mic decât totalul perioadei.', 'adc-marketing') . '</li>'
+            . '<li>' . esc_html__('Celulele sub pragul de confidențialitate sunt ascunse, nu înlocuite cu 0, deci un total de listă poate fi mai mic decât totalul perioadei.', 'adc-marketing') . '</li>'
             . '<li>' . esc_html__('Sumele sunt raportate pe o singură monedă și folosesc definițiile acestui modul, deci pot diferi de WooCommerce Analytics sau de rapoartele platformelor de reclamă.', 'adc-marketing') . '</li>'
             . '<li>' . esc_html__('O rambursare apare în ziua în care a fost făcută rambursarea, nu în ziua comenzii.', 'adc-marketing') . '</li>'
             . '</ul>'

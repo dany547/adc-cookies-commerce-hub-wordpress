@@ -72,7 +72,6 @@
 /* --- Conflicte: findings table ------------------------------------------- */
 
 .adc-admin-shell .adc-conflicts-table {
-    margin: 0 0 var(--adc-space-3, 24px);
     border-collapse: collapse;
 }
 
@@ -140,7 +139,6 @@
 /* --- Setări: index table ------------------------------------------------- */
 
 .adc-admin-shell .adc-settings-index {
-    margin: 0 0 var(--adc-space-3, 24px);
     border-collapse: collapse;
 }
 
@@ -150,10 +148,17 @@
     padding: 10px 12px;
 }
 
+/* Row action: its own narrow, end-aligned column (matches .adc-table__actions;
+   the 36/44px button height comes from the shell). */
+.adc-admin-shell .adc-settings-index .adc-settings-index__action {
+    width: 1%;
+    text-align: end;
+    white-space: nowrap;
+}
+
 .adc-admin-shell .adc-settings-index .adc-settings-index-group th {
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    font-size: 11px;
+    font-weight: 600;
+    font-size: 12px;
     color: var(--adc-muted, #50575e);
     background: var(--adc-surface-subtle, #f6f7f7);
 }
@@ -184,6 +189,12 @@
 
 .adc-settings-state-dot {
     font-weight: 700;
+}
+
+@media (max-width: 600px) {
+    .adc-settings-state {
+        white-space: normal;
+    }
 }
 
 @media (max-width: 782px) {

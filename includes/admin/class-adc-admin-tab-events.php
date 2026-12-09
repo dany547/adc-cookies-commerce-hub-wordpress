@@ -36,21 +36,21 @@ final class ADC_Admin_Tab_Events implements ADC_Admin_Tab_Interface
     private static function event_labels(): array
     {
         return array(
-            'view_item_list'    => __('view_item_list — listă de produse', 'adc-marketing'),
-            'select_item'       => __('select_item — selectare produs din listă', 'adc-marketing'),
-            'view_item'         => __('view_item — vizualizare produs', 'adc-marketing'),
-            'add_to_cart'       => __('add_to_cart — adăugare în coș', 'adc-marketing'),
-            'remove_from_cart'  => __('remove_from_cart — eliminare din coș', 'adc-marketing'),
-            'view_cart'         => __('view_cart — vizualizare coș', 'adc-marketing'),
-            'begin_checkout'    => __('begin_checkout — începere finalizare', 'adc-marketing'),
-            'add_shipping_info' => __('add_shipping_info — informații livrare', 'adc-marketing'),
-            'add_payment_info'  => __('add_payment_info — informații plată', 'adc-marketing'),
-            'purchase'          => __('purchase — comandă plasată', 'adc-marketing'),
-            'refund'            => __('refund — rambursare', 'adc-marketing'),
-            'search'            => __('search — căutare', 'adc-marketing'),
-            'sign_up'           => __('sign_up — cont nou', 'adc-marketing'),
-            'login'             => __('login — autentificare', 'adc-marketing'),
-            'generate_lead'     => __('generate_lead — lead (formular)', 'adc-marketing'),
+            'view_item_list'    => __('view_item_list: listă de produse', 'adc-marketing'),
+            'select_item'       => __('select_item: selectare produs din listă', 'adc-marketing'),
+            'view_item'         => __('view_item: vizualizare produs', 'adc-marketing'),
+            'add_to_cart'       => __('add_to_cart: adăugare în coș', 'adc-marketing'),
+            'remove_from_cart'  => __('remove_from_cart: eliminare din coș', 'adc-marketing'),
+            'view_cart'         => __('view_cart: vizualizare coș', 'adc-marketing'),
+            'begin_checkout'    => __('begin_checkout: începere finalizare', 'adc-marketing'),
+            'add_shipping_info' => __('add_shipping_info: informații livrare', 'adc-marketing'),
+            'add_payment_info'  => __('add_payment_info: informații plată', 'adc-marketing'),
+            'purchase'          => __('purchase: comandă plasată', 'adc-marketing'),
+            'refund'            => __('refund: rambursare', 'adc-marketing'),
+            'search'            => __('search: căutare', 'adc-marketing'),
+            'sign_up'           => __('sign_up: cont nou', 'adc-marketing'),
+            'login'             => __('login: autentificare', 'adc-marketing'),
+            'generate_lead'     => __('generate_lead: lead (formular)', 'adc-marketing'),
         );
     }
 
@@ -112,13 +112,13 @@ final class ADC_Admin_Tab_Events implements ADC_Admin_Tab_Interface
         foreach (self::event_labels() as $key => $label) {
             $event_rows .= '<label class="adc-help-choice"><input type="checkbox" id="adc_event_' . esc_attr($key) . '" name="events[' . esc_attr($key) . ']" value="1" ' . checked(!empty($events[$key]), true, false) . ' /> ' . esc_html($label) . '</label>';
         }
-        $event_rows .= '<label class="adc-help-choice"><input type="checkbox" id="adc_event_server_page_view" name="events[server_page_view]" value="1" ' . checked(!empty($events['server_page_view']), true, false) . ' /> ' . esc_html__('server_page_view — page_view și pe server (deconectat implicit, recomandat off)', 'adc-marketing') . '</label>';
+        $event_rows .= '<label class="adc-help-choice"><input type="checkbox" id="adc_event_server_page_view" name="events[server_page_view]" value="1" ' . checked(!empty($events['server_page_view']), true, false) . ' /> ' . esc_html__('server_page_view: page_view și pe server (deconectat implicit, recomandat off)', 'adc-marketing') . '</label>';
 
         echo '<div class="adc-help-options adc-settings-section">';
         ADC_Admin_Help::row(
             '',
             $event_rows,
-            __('Evenimentele debifate nu apar în dataLayer și nu se trimit nici către Meta, GA4 sau TikTok — chiar dacă platformele sunt activate.', 'adc-marketing')
+            __('Evenimentele debifate nu apar în dataLayer și nu se trimit nici către Meta, GA4 sau TikTok, chiar dacă platformele sunt activate.', 'adc-marketing')
         );
         echo '</div>';
 
@@ -186,7 +186,7 @@ final class ADC_Admin_Tab_Events implements ADC_Admin_Tab_Interface
         ADC_Admin_Help::row(
             __('Roluri excluse din tracking', 'adc-marketing'),
             $role_rows,
-            __('Vizitatorii logați cu aceste roluri nu sunt măsurați deloc — ideal pentru a ține testele interne afară din rapoarte.', 'adc-marketing'),
+            __('Vizitatorii logați cu aceste roluri nu sunt măsurați deloc, ideal pentru a ține testele interne afară din rapoarte.', 'adc-marketing'),
             null,
             'adc-help-exclude-roles',
             $this->help_exclude_roles()

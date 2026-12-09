@@ -339,9 +339,9 @@ final class ADC_Admin_UI
 
         $display = match ($state) {
             'unconfigured' => 'Neconectat',
-            'unavailable' => '—',
+            'unavailable' => '-',
             'error' => (null === $value || '' === $value) ? 'Eșuat' : $value,
-            default => null === $value ? '—' : $value,
+            default => null === $value ? '-' : $value,
         };
 
         $unit_html = '';

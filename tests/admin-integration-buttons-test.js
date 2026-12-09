@@ -12,6 +12,7 @@ const assert = require('node:assert/strict');
 const { spawnSync } = require('node:child_process');
 const vm = require('node:vm');
 const path = require('node:path');
+const fs = require('node:fs');
 
 const fixture = `<?php
  define('ABSPATH', '/fixture/');
@@ -98,35 +99,81 @@ const platforms = {
     }
 };
 
-function runPlatform(platform, values, fromForm) {
+// Minimal element model: enough for the shared helper (createElement /
+// appendChild / setAttribute) and for sGTM's inline script (textContent=).
+function makeElement(tag) {
+    const el = {
+        tagName: tag, className: '', children: [], attributes: {}, focusCalls: 0,
+        appendChild(child) { this.children.push(child); return child; },
+        setAttribute(name, value) { this.attributes[name] = String(value); },
+        removeAttribute(name) { delete this.attributes[name]; },
+        getAttribute(name) {
+            return Object.prototype.hasOwnProperty.call(this.attributes, name) ? this.attributes[name] : null;
+        },
+        focus() { this.focusCalls += 1; },
+        get textContent() {
+            return this.children.map(c => (typeof c.text === 'string' ? c.text : c.textContent)).join('');
+        },
+        set textContent(value) {
+            this.children = '' === value ? [] : [{ text: String(value) }];
+        }
+    };
+    return el;
+}
+
+function find(el, cls) {
+    const out = [];
+    (el.children || []).forEach(c => {
+        if (typeof c.className === 'string' && c.className.split(' ').includes(cls)) out.push(c);
+        out.push(...find(c, cls));
+    });
+    return out;
+}
+
+const helperSource = fs.readFileSync(
+    path.resolve(__dirname, '..', 'assets/js/admin-integration-test.js'), 'utf8');
+
+// Responder: (n) => Promise for the n-th fetch (0-based). Default: success.
+function setup(platform, values, responder) {
     const handlers = [];
     const requests = [];
-    const result = { textContent: '', className: '' };
-    const button = { disabled: false, addEventListener: (name, fn) => {
-        assert.equal(name, 'click'); handlers.push(fn);
-    } };
+    const result = makeElement('span');
+    const button = makeElement('button');
+    button.disabled = false;
+    button.addEventListener = (name, fn) => { assert.equal(name, 'click'); handlers.push(fn); };
     const inputs = Object.assign({}, values);
     const context = {
         window: {},
-        document: { getElementById: (id) => {
-            if (id === `adc-${platform}-test`) return button;
-            if (id === `adc-${platform}-test-result`) return result;
-            if (Object.prototype.hasOwnProperty.call(inputs, id)) return { value: inputs[id] };
-            return null;
-        } },
+        document: {
+            getElementById: (id) => {
+                if (id === `adc-${platform}-test`) return button;
+                if (id === `adc-${platform}-test-result`) return result;
+                if (Object.prototype.hasOwnProperty.call(inputs, id)) return { value: inputs[id] };
+                return null;
+            },
+            createElement: makeElement,
+            createTextNode: (text) => ({ text: String(text) })
+        },
         FormData,
-        fetch: async (url, options) => {
+        fetch: (url, options) => {
             requests.push({ url, options });
-            return { json: async () => ({ success: true, data: { status: 'sent', from_form: fromForm } }) };
+            return responder(requests.length - 1);
         }
     };
     vm.createContext(context);
-    for (const script of [...scripts.before, ...scripts.after]) {
-        vm.runInContext(script, context);
-    }
+    for (const script of scripts.before) vm.runInContext(script, context);
+    vm.runInContext(helperSource, context);
+    for (const script of scripts.after) vm.runInContext(script, context);
     assert.equal(handlers.length, 1, `${platform}: exactly one click handler`);
-    handlers[0]();
-    return new Promise(resolve => setImmediate(() => resolve({ requests, result, button })));
+    const click = () => { handlers[0](); return new Promise(r => setImmediate(r)); };
+    return { handlers, requests, result, button, click };
+}
+
+const reply = (json) => Promise.resolve({ json: async () => json });
+
+function runPlatform(platform, values, fromForm) {
+    const env = setup(platform, values, () => reply({ success: true, data: { status: 'sent', from_form: fromForm } }));
+    return env.click().then(() => env);
 }
 
 (async () => {
@@ -166,4 +213,98 @@ function runPlatform(platform, values, fromForm) {
             `${platform}: no form-values note when the saved settings were tested`);
         console.log(`PASS ${platform}: result distinguishes saved settings from form values`);
     }
+
+    // ---- Visual result states (shared helper: Meta / GA4 / TikTok / sGTM) ----
+    const tabSource = {};
+    for (const platform of ['meta', 'ga4', 'tiktok', 'sgtm']) {
+        tabSource[platform] = fs.readFileSync(path.resolve(__dirname, '..',
+            `includes/admin/class-adc-admin-tab-${platform}.php`), 'utf8');
+        const src = tabSource[platform];
+        const htmlSrc = platform === 'sgtm'
+            ? fs.readFileSync(path.resolve(__dirname, '..', 'includes/admin/class-adc-admin-tab-gtm.php'), 'utf8')
+            : src;
+        assert.match(htmlSrc, new RegExp(`<span class="adc-test-result" id="adc-${platform}-test-result" aria-live="polite"></span>`),
+            `${platform}: result region must stay aria-live="polite"`);
+        assert.match(src, new RegExp(`window\\.adcIntegrationTest\\(window\\.adc\\w+Test,"adc-${platform}-test","adc-${platform}-test-result"\\)`),
+            `${platform}: binds the shared helper`);
+        assert.equal(/adc-test-ok"|o\.textContent=/.test(src), false,
+            `${platform}: no private copy of the click handler left`);
+
+        let release;
+        const pending = [
+            () => new Promise(r => { release = r; }),
+            () => reply({ success: true, data: { status: 'sent', message: 'Eveniment acceptat', from_form: true } }),
+            () => Promise.reject(new Error('offline'))
+        ];
+        const env = setup(platform, platforms[platform].filled, (n) => pending[n]());
+        const { result, button } = env;
+
+        // 1) In progress: busy pill, button disabled + aria-busy, no focus move.
+        env.handlers[0]();
+        assert.equal(button.disabled, true, `${platform}: button disabled while testing`);
+        assert.equal(button.getAttribute('aria-busy'), 'true');
+        assert.match(result.className, /\badc-test-result--busy\b/);
+        let pills = find(result, 'adc-status');
+        assert.equal(pills.length, 1);
+        assert.match(pills[0].className, /\badc-status--busy\b/);
+        assert.equal(find(pills[0], 'dashicons-update').length, 1, `${platform}: progress icon`);
+        assert.equal(find(pills[0], 'dashicons')[0].getAttribute('aria-hidden'), 'true');
+        assert.equal(result.textContent, 'Se testează conexiunea…');
+        console.log(`PASS ${platform}: in-progress state (busy pill, disabled button)`);
+
+        // 2) Connection failure from the server: error pill + muted detail line.
+        release({ json: async () => ({ success: false, data: { status: 'failed', message: 'Token invalid' } }) });
+        await new Promise(r => setImmediate(r));
+        assert.equal(button.disabled, false, `${platform}: button re-enabled after failure`);
+        assert.equal(button.getAttribute('aria-busy'), null);
+        assert.match(result.className, /\badc-test-result--fail\b/);
+        assert.match(result.className, /\badc-test-fail\b/);
+        pills = find(result, 'adc-status');
+        assert.equal(pills.length, 1);
+        assert.match(pills[0].className, /\badc-status--error\b/);
+        assert.equal(find(pills[0], 'dashicons-warning').length, 1);
+        assert.equal(pills[0].textContent, 'Conexiunea a eșuat');
+        let detail = find(result, 'adc-test-result__detail');
+        assert.equal(detail.length, 1);
+        assert.equal(detail[0].textContent, 'Token invalid');
+        console.log(`PASS ${platform}: failure state (error pill, detail line, button re-enabled)`);
+
+        // 3) Rerun resets the previous state: success pill only, no error left.
+        await env.click();
+        pills = find(result, 'adc-status');
+        assert.equal(pills.length, 1, `${platform}: rerun replaces the previous pill`);
+        assert.match(pills[0].className, /\badc-status--on\b/);
+        assert.equal(/adc-status--error|adc-status--busy/.test(pills[0].className), false);
+        assert.equal(/adc-test-fail|--fail/.test(result.className), false);
+        assert.match(result.className, /\badc-test-result--ok\b/);
+        assert.match(result.className, /\badc-test-ok\b/);
+        assert.equal(find(pills[0], 'dashicons-yes-alt').length, 1);
+        assert.equal(pills[0].textContent, 'Conexiune reușită');
+        detail = find(result, 'adc-test-result__detail');
+        assert.equal(detail.length, 1);
+        assert.equal(detail[0].textContent,
+            'Eveniment acceptat (s-au folosit valorile curente din formular, fără salvare)');
+        assert.equal(button.disabled, false);
+        console.log(`PASS ${platform}: success state after rerun (reset, yes-alt pill, detail)`);
+
+        // 4) Network error: error pill with the network message as detail.
+        await env.click();
+        pills = find(result, 'adc-status');
+        assert.equal(pills.length, 1);
+        assert.match(pills[0].className, /\badc-status--error\b/);
+        assert.equal(find(result, 'adc-test-result__detail')[0].textContent, 'Eroare de rețea. Încearcă din nou.');
+        assert.equal(button.disabled, false);
+        assert.equal(button.focusCalls + result.focusCalls, 0, `${platform}: focus never moved`);
+        assert.equal(/[—–]/.test(result.textContent), false, `${platform}: no dashes in the result`);
+        console.log(`PASS ${platform}: network error state, no focus move, no dashes`);
+    }
+
+    // CSS exists for the result states (no longer unstyled text).
+    const css = fs.readFileSync(path.resolve(__dirname, '..', 'assets/css/admin-help.css'), 'utf8');
+    for (const sel of ['.adc-status--busy', '.adc-status--error', '.adc-test-result--busy',
+        '.adc-test-result--ok', '.adc-test-result--fail', '.adc-test-result__detail']) {
+        assert.ok(css.includes(sel), `admin-help.css styles ${sel}`);
+    }
+    assert.match(css, /prefers-reduced-motion[\s\S]*adc-status--busy/);
+    console.log('PASS css: result state selectors styled in admin-help.css');
 })().catch(error => { console.error(error.message); process.exitCode = 1; });

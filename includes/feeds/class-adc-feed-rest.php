@@ -1246,7 +1246,7 @@ final class ADC_Feed_Rest
             if ($length < 1 || $length > self::LABEL_MAX
                 || 1 !== preg_match('/^[\p{L}\p{N}#_:\- ]+$/u', $clean)
                 || 1 === preg_match('/\p{Lu}/u', $clean)) {
-                return self::invalid('adc_feed_invalid_label', __('Eticheta internă nu este validă: 1 până la 110 de caractere, litere, cifre, spații sau # _ : -.', 'adc-marketing'));
+                return self::invalid('adc_feed_invalid_label', __('Eticheta internă nu este validă: 1 până la 110 caractere, litere, cifre, spații sau # _ : -.', 'adc-marketing'));
             }
             $out[$clean] = $clean;
         }

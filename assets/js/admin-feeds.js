@@ -144,7 +144,7 @@
         "feed_ui_133": "vara, promo",
         "feed_ui_134": "Export CSV compatibil cu Excel",
         "feed_ui_135": "Valoarea sursei",
-        "feed_ui_136": "— alege —",
+        "feed_ui_136": "- alege -",
         "feed_ui_137": "Argument",
         "feed_ui_138": "Obligatoriu",
         "feed_ui_139": "Parametru",
@@ -193,7 +193,7 @@
         "feed_ui_182": "Metrică",
         "feed_ui_183": "Perioadă",
         "feed_ui_184": "zile",
-        "feed_ui_185": "Număr maxim de produse (1–500)",
+        "feed_ui_185": "Număr maxim de produse (1-500)",
         "feed_ui_186": "Valoare minimă",
         "feed_ui_187": "Cele mai vândute · 30 zile",
         "feed_ui_188": "Cele mai vizualizate · 14 zile",
@@ -204,7 +204,7 @@
         "feed_ui_193": "Valoare statistică",
         "feed_ui_194": "Opțional: limitează produsele selectate la aceste categorii.",
         "feed_ui_195": "Feedul a fost salvat, dar reîmprospătarea recurentă nu a putut fi programată. Verifică Action Scheduler.",
-        "feed_ui_196": "Procent maxim de conversie (0–100)",
+        "feed_ui_196": "Procent maxim de conversie (0-100)",
         "feed_ui_197": "Smart: %s · %s · %s zile · reîmprospătare %s",
         "feed_ui_198": "categorii: %s",
         "feed_ui_215": "Livrare",
@@ -249,6 +249,9 @@
         "feed_ui_254": "Doar produsul principal, la prețul cel mai mic",
         "feed_ui_255": "Doar produsul principal, la prețul cel mai mare",
         "feed_ui_256": "%1$s din %2$s produse procesate (%3$s%)",
+        "feed_ui_257": "%s categorii din magazin au rămas nemapate. Produsele lor primesc categoria implicită sau nicio categorie Google.",
+        "feed_ui_258": "Mapează categoriile",
+        "feed_ui_259": "Se încarcă categoriile magazinului…",
         "feed_ui_099": "în curând"
     };
     var FEED_STRINGS = Object.assign({}, FEED_STRINGS_DEFAULT,
@@ -275,7 +278,12 @@
         { id: 'used', label: t('feed_ui_102') }
     ];
 
-    var STEPS = [t('feed_ui_002'), t('feed_ui_103'), t('feed_ui_003'), t('feed_ui_004')];
+    /** Wizard order: destination, products, Google categories, destination settings, review. */
+    var STEPS = [t('feed_ui_002'), t('feed_ui_103'), t('feed_ui_216'), t('feed_ui_003'), t('feed_ui_004')];
+    /** Step numbers used by the wizard; the category step never blocks Continue. */
+    var STEP_CATEGORIES = 3;
+    var STEP_SETTINGS = 4;
+    var STEP_REVIEW = 5;
 
     var COUNTRY_RE = /^[A-Z]{2}$/;
     var PRICE_RE = /^(0|[1-9][0-9]{0,5})(\.[0-9]{1,2})?$/;
@@ -587,7 +595,7 @@
 
     function transformLabel(t) {
         var op = TRANSFORM_OPS.filter(function (o) { return o.id === t.op; })[0];
-        return (op ? op.label : String(t.op)) + (t.arg ? ' — ' + t.arg : '');
+        return (op ? op.label : String(t.op)) + (t.arg ? ': ' + t.arg : '');
     }
 
     /** Category map without empty values: { termId: platform category }, both trimmed. */
@@ -714,7 +722,7 @@
             }
         }
 
-        if (step === 3) {
+        if (step === STEP_SETTINGS) {
             if (!CONDITIONS.some(function (c) { return c.id === n.condition; })) {
                 errors.push(t('feed_ui_032'));
             }
@@ -744,11 +752,12 @@
             }
         }
 
-        if (step === 3 && Array.isArray(state.params)) {
+        if (step === STEP_SETTINGS && Array.isArray(state.params)) {
             errors = errors.concat(validateParams(state.params, state.fields || []));
         }
 
-        if (step === 3 && (n.channel === 'google' || n.channel === 'meta' || n.channel === 'tiktok')) {
+        // Category step: mapping is optional. Only the length guards apply; picker values are short IDs.
+        if (step === STEP_CATEGORIES && (n.channel === 'google' || n.channel === 'meta' || n.channel === 'tiktok')) {
             if (n.defaultCategory.length > 750) {
                 errors.push(t('feed_ui_039'));
             }
@@ -762,9 +771,18 @@
 
     /** Errors for all steps, in order. Used before publishing. */
     function validateAll(state, channels) {
-        return Array.from(new Set([1, 2, 3].reduce(function (acc, step) {
+        return Array.from(new Set([1, 2, STEP_CATEGORIES, STEP_SETTINGS].reduce(function (acc, step) {
             return acc.concat(validateStep(state, step, channels));
         }, [])));
+    }
+
+    /** First wizard step with errors, or 0 when every step is valid. Publish jumps there. */
+    function firstFailingStep(state, channels) {
+        var order = [1, 2, STEP_CATEGORIES, STEP_SETTINGS];
+        for (var i = 0; i < order.length; i++) {
+            if (validateStep(state, order[i], channels).length) { return order[i]; }
+        }
+        return 0;
     }
 
     /**
@@ -1119,7 +1137,7 @@
             if (row.code === 'invalid_products_excluded') {
                 return el('li', { text: row.label.replace('%d', String(row.count)) });
             }
-            return el('li', { text: row.label + ' — ' + row.count + (row.count === 1 ? t('feed_ui_109') : t('feed_ui_110')) });
+            return el('li', { text: row.label + ': ' + row.count + (row.count === 1 ? t('feed_ui_109') : t('feed_ui_110')) });
         }));
         if (hidden > 0) {
             list.appendChild(el('li', { className: 'adc-feeds__note', text: t('feed_ui_042') + hidden + '…' }));
@@ -1335,6 +1353,22 @@
         return out;
     }
 
+    /**
+     * Mapping totals shown by the category step and the review: own picks, values taken from a
+     * parent, and terms left on the default category or with none. Legacy values are not counted.
+     */
+    function mappingCounts(tree, map, defaultId) {
+        var mapped = effectiveMapping(tree, map, defaultId);
+        var counts = { own: 0, inherited: 0, unmapped: 0 };
+        (tree || []).forEach(function (term) {
+            var state = mapped[term.id] ? mapped[term.id].state : 'none';
+            if (state === 'own') { counts.own++; }
+            else if (state === 'inherited') { counts.inherited++; }
+            else if (state === 'none' || state === 'default') { counts.unmapped++; }
+        });
+        return counts;
+    }
+
     var taxonomyPromises = new Map();
     var categoryPromises = new Map();
 
@@ -1534,6 +1568,14 @@
             scrollTop = 0;
             listbox.scrollTop = 0;
             paint();
+            // Like a native select: the current value is highlighted and scrolled into view.
+            var currentPosition = next._adcValue ? matches.indexOf(String(next._adcValue)) : -1;
+            if (currentPosition >= 0) {
+                active = currentPosition;
+                scrollTop = Math.max(0, (currentPosition - 3) * rowHeight);
+                listbox.scrollTop = scrollTop;
+                paint();
+            }
             if (!index() && opts.ensure) { opts.ensure(); }
             if (search.focus) { search.focus(); }
         }
@@ -1571,9 +1613,9 @@
             valueNode.className = 'adc-gtax__value' + (text ? '' : ' is-placeholder');
         }
 
-        function move(delta) {
+        function move(delta, absolute) {
             if (!matches.length) { return; }
-            active = Math.max(0, Math.min(matches.length - 1, active + delta));
+            active = Math.max(0, Math.min(matches.length - 1, absolute ? delta : active + delta));
             scrollTop = active * rowHeight;
             listbox.scrollTop = scrollTop;
             paint();
@@ -1595,8 +1637,13 @@
                 var amount = event.key.indexOf('Page') === 0 ? 10 : 1;
                 move(event.key.indexOf('Up') !== -1 ? -amount : amount);
                 if (event.preventDefault) { event.preventDefault(); }
-            } else if (event.key === 'Enter' && active >= 0) {
-                choose(active);
+            } else if ((event.key === 'Home' || event.key === 'End') && matches.length && search.value === '') {
+                move(event.key === 'Home' ? 0 : matches.length - 1, true);
+                if (event.preventDefault) { event.preventDefault(); }
+            } else if (event.key === 'Enter' && (active >= 0 || (query && matches.length))) {
+                // Enter picks the highlighted row; after typing with nothing highlighted it takes the first result.
+                // On an empty search with nothing highlighted Enter does nothing, so no value is set by accident.
+                choose(active >= 0 ? active : 0);
                 if (event.preventDefault) { event.preventDefault(); }
             }
         });
@@ -2086,11 +2133,11 @@
             app.wizard.step = step;
             app.errors = [];
             app.focusTitle = true;
-            if (step === 3 && app.wizard.params === null) {
+            if (step === STEP_SETTINGS && app.wizard.params === null) {
                 loadParams();
                 return;
             }
-            if (step === 3) {
+            if (step === STEP_SETTINGS) {
                 ensureSmartLabelRow(app.wizard);
             }
             draw();
@@ -2100,7 +2147,7 @@
             var errors = validateStep(app.wizard, app.wizard.step, channels);
             if (errors.length) {
                 app.errors = errors;
-                if (app.wizard.step === 3 && (app.wizard.channel === 'meta' || app.wizard.channel === 'tiktok' || errors.indexOf(t('feed_ui_121')) !== -1)) {
+                if (app.wizard.step === STEP_SETTINGS && (app.wizard.channel === 'meta' || app.wizard.channel === 'tiktok' || errors.indexOf(t('feed_ui_121')) !== -1)) {
                     app.advancedOpen = true;
                 }
                 draw();
@@ -2113,8 +2160,8 @@
             var errors = validateAll(app.wizard, channels);
             if (errors.length) {
                 app.errors = errors;
-                app.wizard.step = 3;
-                app.advancedOpen = true;
+                app.wizard.step = firstFailingStep(app.wizard, channels) || STEP_SETTINGS;
+                app.advancedOpen = app.wizard.step === STEP_SETTINGS;
                 draw();
                 return;
             }
@@ -2138,7 +2185,7 @@
                 }, function (err) {
                     setBusy(false);
                     app.errors = [err.message || MSG_GENERIC];
-                    app.wizard.step = 3;
+                    app.wizard.step = STEP_SETTINGS;
                     app.advancedOpen = true;
                     draw();
                 });
@@ -2165,8 +2212,10 @@
             }
 
             if (app.feeds.length === 0) {
-                children.push(el('p', { className: 'adc-feeds__text', text: t('feed_ui_045') }));
-                children.push(el('p', { className: 'adc-feeds__note', text: t('feed_ui_046') }));
+                children.push(el('div', { className: 'adc-feeds__empty' }, [
+                    el('p', { className: 'adc-feeds__text', text: t('feed_ui_045') }),
+                    el('p', { className: 'adc-feeds__note', text: t('feed_ui_046') })
+                ]));
             } else {
                 children.push(el('ul', { className: 'adc-feeds__list' }, app.feeds.map(feedCard)));
             }
@@ -2339,7 +2388,7 @@
                 disabled: app.busy,
                 on: { click: function () { app.view = 'list'; app.errors = []; load(); } }
             }));
-            if (step < 4) {
+            if (step < STEPS.length) {
                 buttons.push(el('button', {
                     type: 'button',
                     className: 'button button-primary',
@@ -2360,6 +2409,8 @@
         }
 
         function stepBody(step) {
+            // The shared taxonomy picker exists only while the category step is rendered.
+            activePicker = null;
             if (step === 1) {
                 var children = [
                     el('fieldset', { className: 'adc-feeds__fieldset' }, [
@@ -2447,8 +2498,13 @@
                 return el('div', { className: 'adc-feeds__fields' }, productFields);
             }
 
-            if (step === 3) {
-                return step3Body();
+            if (step === STEP_CATEGORIES) {
+                ensureCategoryData();
+                return categoryFields();
+            }
+
+            if (step === STEP_SETTINGS) {
+                return settingsBody();
             }
 
             return summary();
@@ -2556,7 +2612,7 @@
                     ensureSmartLabelRow(app.wizard);
                     app.pendingParams = null;
                 }, function (err) {
-                    app.wizard.step = 2;
+                    app.wizard.step = STEP_CATEGORIES;
                     app.errors = [err.message || MSG_GENERIC];
                 })
                 .then(function () {
@@ -2812,12 +2868,10 @@
             return el('div', { className: 'adc-feeds__stack' }, children);
         }
 
-        /** Step 3 keeps routine choices visible and moves technical controls into a closed disclosure. */
-        function step3Body() {
-            ensureCategoryData();
+        /** Step 4 keeps routine choices visible and moves technical controls into a closed disclosure. */
+        function settingsBody() {
             var parts = [
-                channelSettings(),
-                categoryFields()
+                channelSettings()
             ];
             var params = app.wizard.params;
             var defaults = app.wizard.defaultParams || [];
@@ -2884,22 +2938,15 @@
         function categoryFields() {
             var w = app.wizard;
             if (app.categoriesStatus === 'loading' || app.categoriesStatus === 'idle') {
-                return el('section', { className: 'adc-feeds-cat', 'aria-labelledby': 'adc-feeds-cat-title' }, [
-                    el('h4', { id: 'adc-feeds-cat-title', className: 'adc-feeds__subtitle', text: t('feed_ui_216') }),
-                    el('p', { className: 'adc-feeds__status', text: t('feed_ui_088') })
+                return el('section', { className: 'adc-feeds-cat', 'aria-labelledby': 'adc-feeds-wizard-title' }, [
+                    el('p', { className: 'adc-feeds__status', text: t('feed_ui_259') })
                 ]);
             }
             if (app.categoriesStatus === 'error') {
                 return el('section', { className: 'adc-feeds-cat', role: 'alert' }, [el('p', { className: 'adc-feeds__notice adc-feeds__notice--error', text: app.categoriesErrorStatus === 401 || app.categoriesErrorStatus === 403 ? MSG_EXPIRED : t('feed_ui_233') })]);
             }
             var mapped = effectiveMapping(app.categoryTree, w.categoryMap, w.defaultCategory);
-            var ownCount = 0; var inheritedCount = 0; var unmappedCount = 0;
-            app.categoryTree.forEach(function (term) {
-                var state = mapped[term.id];
-                if (state.state === 'own') { ownCount++; }
-                else if (state.state === 'inherited') { inheritedCount++; }
-                else if (state.state === 'none' || state.state === 'default') { unmappedCount++; }
-            });
+            var counts = mappingCounts(app.categoryTree, w.categoryMap, w.defaultCategory);
             var tax = app.taxonomyIndex;
             var hasTax = function (id) { return !!tax && tax.byId.has(id); };
             var pathOf = function (id) { return hasTax(id) ? tax.byId.get(id).path : ''; };
@@ -3012,16 +3059,23 @@
                 rowRecords.forEach(function (record) { var key = record.term.id; if (!record.node.hidden && app.suggestions[key]) { w.categoryMap[key] = app.suggestions[key]; delete app.suggestions[key]; delete app.oldCategoryValues[key]; } });
                 draw();
             } } });
-            var toolbar = el('div', { className: 'adc-feeds-cat__toolbar' }, [toolbarSearch, el('label', null, [onlyUnmapped, t('feed_ui_222')]), acceptAll]);
-            return el('section', { className: 'adc-feeds-cat', 'aria-labelledby': 'adc-feeds-cat-title' }, [
-                el('div', null, [el('h4', { id: 'adc-feeds-cat-title', className: 'adc-feeds__subtitle', text: t('feed_ui_216') }),
-                    el('p', { className: 'adc-feeds-cat__summary', text: fillText(t('feed_ui_218'), [String(ownCount), String(inheritedCount), String(unmappedCount)]) }),
+            var toolbar = el('div', { className: 'adc-feeds-cat__toolbar' }, [toolbarSearch, el('label', { className: 'adc-feeds-cat__toggle' }, [onlyUnmapped, t('feed_ui_222')]), acceptAll]);
+            // The step title already names the section ("Categorii Google"): no second heading here.
+            return el('section', { className: 'adc-feeds-cat', 'aria-labelledby': 'adc-feeds-wizard-title' }, [
+                el('div', { className: 'adc-feeds-cat__intro' }, [
                     el('p', { className: 'adc-feeds__note', text: t('feed_ui_217') }),
+                    el('p', { className: 'adc-feeds-cat__summary', text: fillText(t('feed_ui_218'), [String(counts.own), String(counts.inherited), String(counts.unmapped)]) }),
                     app.categoriesTruncated ? el('p', { className: 'adc-feeds__notice adc-feeds__notice--warning', text: t('feed_ui_241') }) : null]),
-                el('div', { className: 'adc-feeds__field adc-feeds-cat__default' }, [el('span', { id: defaultLabelId, className: 'adc-feeds-cat__default-label', text: t('feed_ui_219') }), defaultCombo.control,
-                    app.defaultSuggestion ? el('span', { className: 'adc-feeds-cat__badge', text: t('feed_ui_224') }) : null,
-                    app.defaultSuggestion ? el('button', { type: 'button', className: 'button', text: t('feed_ui_225'), on: { click: function () { w.defaultCategory = app.defaultSuggestion; app.defaultSuggestion = ''; app.oldDefaultValue = ''; draw(); } } }) : null,
-                    app.oldDefaultValue ? el('p', { className: 'adc-feeds-cat__state', text: fillText(t('feed_ui_234'), [app.oldDefaultValue]) }) : null,
+                el('div', { className: 'adc-feeds__field adc-feeds-cat__default' }, [
+                    el('span', { id: defaultLabelId, className: 'adc-feeds-cat__default-label', text: t('feed_ui_219') }),
+                    el('div', { className: 'adc-feeds-cat__default-row' }, [
+                        el('div', { className: 'adc-feeds-cat__control' }, [defaultCombo.control]),
+                        app.defaultSuggestion ? el('div', { className: 'adc-feeds-cat__state' }, [
+                            el('span', { className: 'adc-feeds-cat__badge', text: t('feed_ui_224') }),
+                            el('button', { type: 'button', className: 'button', text: t('feed_ui_225'), on: { click: function () { w.defaultCategory = app.defaultSuggestion; app.defaultSuggestion = ''; app.oldDefaultValue = ''; draw(); } } })
+                        ]) : null
+                    ]),
+                    app.oldDefaultValue ? el('p', { className: 'adc-feeds-cat__legacy', text: fillText(t('feed_ui_234'), [app.oldDefaultValue]) }) : null,
                     el('p', { className: 'adc-feeds__note', text: t('feed_ui_220') })]),
                 toolbar,
                 list
@@ -3048,7 +3102,7 @@
                 rows.push([t('feed_ui_075'), n.brand]);
             }
             if (n.channel === 'meta') {
-                rows.push([t('feed_ui_132'), n.labels.length ? n.labels.join(', ') : '—']);
+                rows.push([t('feed_ui_132'), n.labels.length ? n.labels.join(', ') : '-']);
             }
             rows.push([t('feed_ui_074'), condition ? condition.label : n.condition]);
             if (n.format === 'csv' && (n.channel === 'meta' || n.channel === 'tiktok')) {
@@ -3058,8 +3112,25 @@
             if (Array.isArray(app.wizard.params)) {
                 rows.push([t('feed_ui_149'), String(app.wizard.params.filter(function (r) { return r.enabled; }).length) + t('feed_ui_150')]);
             }
+            var unmappedNotice = null;
             if (n.channel === 'google' || n.channel === 'meta' || n.channel === 'tiktok') {
-                rows.push([t('feed_ui_093'), n.defaultCategory || '—'], [t('feed_ui_151'), String(Object.keys(n.categoryMap).length)]);
+                var tax = app.taxonomyIndex;
+                var defaultPath = n.defaultCategory && tax && tax.byId.has(String(n.defaultCategory)) ? tax.byId.get(String(n.defaultCategory)).path : '';
+                rows.push([t('feed_ui_093'), defaultPath || n.defaultCategory || '-'], [t('feed_ui_151'), String(Object.keys(n.categoryMap).length)]);
+                // The review can be reached straight from the stepper: load the store tree here too.
+                ensureCategoryData();
+                if (app.categoriesStatus === 'ready') {
+                    var counts = mappingCounts(app.categoryTree, n.categoryMap, n.defaultCategory);
+                    rows.push([t('feed_ui_216'), fillText(t('feed_ui_218'), [String(counts.own), String(counts.inherited), String(counts.unmapped)])]);
+                    if (counts.unmapped > 0) {
+                        unmappedNotice = el('div', { className: 'adc-feeds__notice adc-feeds__notice--warning adc-feeds-cat__review' }, [
+                            el('span', { className: 'adc-feeds-cat__review-text', text: fillText(t('feed_ui_257'), [String(counts.unmapped)]) }),
+                            el('button', { type: 'button', className: 'button', text: t('feed_ui_258'), disabled: app.busy, on: { click: function () { goToStep(STEP_CATEGORIES); } } })
+                        ]);
+                    }
+                } else if (app.categoriesStatus !== 'error') {
+                    rows.push([t('feed_ui_216'), t('feed_ui_259')]);
+                }
             }
 
             return el('div', { className: 'adc-feeds__fields' }, [
@@ -3067,6 +3138,7 @@
                     acc.push(el('dt', { text: row[0] }), el('dd', { text: row[1] }));
                     return acc;
                 }, [])),
+                unmappedNotice,
                 el('p', {
                     className: 'adc-feeds__note',
                     text: t('feed_ui_098')
@@ -3232,6 +3304,9 @@
         legacyToId: legacyToId,
         buildCategoryTree: buildCategoryTree,
         effectiveMapping: effectiveMapping,
+        mappingCounts: mappingCounts,
+        STEPS: STEPS,
+        firstFailingStep: firstFailingStep,
         loadTaxonomy: loadTaxonomy,
         loadCategories: loadCategories,
         createTaxonomySelect: createTaxonomySelect,

@@ -42,7 +42,7 @@ check((bool) preg_match('~<a class="adc-promo__cta" href="https://adcelerum\.ro/
 check(!str_contains($html, 'nofollow') && !str_contains($html, 'noreferrer'), 'CTA is a followed link (no nofollow/noreferrer)');
 check(str_contains($html, '(se deschide într-o filă nouă)'), 'new-tab announcement for screen readers');
 check(str_contains($html, 'action=adc_dismiss_promo&amp;_wpnonce=nonce-adc_dismiss_promo'), 'dismiss link carries the adc_dismiss_promo nonce');
-check(str_contains($html, 'aria-hidden="true"></span>') && str_contains($html, 'adc-promo__aurora'), 'aurora layer is decorative (aria-hidden)');
+check(!str_contains($html, 'adc-promo__aurora') && str_contains($html, '<aside class="adc-promo" aria-labelledby="adc-promo-title" data-adc-promo>'), 'flat banner: no decorative layer, labelled landmark');
 
 update_user_meta(7, ADC_Admin_Promo::META_KEY, '1');
 ob_start();

@@ -16,6 +16,15 @@ commit/tag de release — workflow-ul `version-bump.yml` nu rescrie dată; o fac
 responsabilul de release înainte de tag. Intrările viitoare `în lucru` rămân
 neatinse până la publicare.
 
+## [2.7.7] - 2026-11-13
+
+### Modificat
+- Banner promo: padding-ul interior este acum același 24px pe toate taburile (referința din pagina Consimțământ), în loc să se micșoreze la 12px pe taburile migrate; și distanța text–CTA și spațiul de sub titlul paginii sunt identice în ambele zone de conținut.
+
+### Reparat
+- Spațiere: taburile nemigrate încă pe shell-ul vechi adăugau un inset suplimentar de 24px (și un fundal gri) în jurul bannerului promo și al cardului; acum ambele pornesc de la aceeași margine ca pe Prezentare/Rapoarte, deci coloanele coincid pe toate taburile.
+- Spațiere: bara de salvare sticky stă exact pe coloana de conținut, aliniată cu cardul, pe ambele zone (înainte ieșea asimetric pe taburile migrate).
+
 ## [2.7.6] - 2026-11-13
 
 ### Adăugat

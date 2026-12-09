@@ -64,6 +64,11 @@ class WC_Order {
     public function get_refunds(): array { return array(); }
     public function get_currency(): string { return 'RON'; }
 }
+class WC_Order_Item_Product {
+    public array $meta = array();
+    public function add_meta_data(string $key, mixed $value, bool $unique = false): void { $this->meta[$key] = $value; }
+    public function get_meta(string $key, bool $single = true): mixed { return $this->meta[$key] ?? ''; }
+}
 class WC_Order_Refund extends WC_Order {}
 class WC_Product {
     public function get_id(): int { return 42; }
@@ -264,6 +269,9 @@ function register_rest_route(string $namespace, string $route, array $args): boo
 function wp_safe_remote_get(mixed ...$args): never { throw new RuntimeException('HTTP forbidden in offline hook tests'); }
 function wp_remote_get(mixed ...$args): WP_Error { return new WP_Error('offline', 'HTTP blocked in test'); }
 function wp_remote_post(mixed ...$args): never { throw new RuntimeException('HTTP forbidden in offline hook tests'); }
+function wc_add_notice(string $message, string $type = 'success'): void {}
+function wp_get_referer(): string|false { return false; }
+function wp_safe_redirect(string $url): never { throw new ADC_Test_Stop(); }
 
 require dirname(__DIR__) . '/adc-marketing.php';
 // Resolve all shipped declarations through the real autoloader, including
@@ -312,6 +320,7 @@ foreach ($registration_sites as $site) {
 
 $user = new WP_User();
 $order = new WC_Order();
+$order_item = new WC_Order_Item_Product();
 $cart = new WC_Cart();
 $fixtures = array(
     'plugins_loaded' => array(), 'before_woocommerce_init' => array(),
@@ -341,6 +350,8 @@ $fixtures = array(
     'woocommerce_before_cart' => array(),
     'woocommerce_before_checkout_form' => array(new stdClass()),
     'woocommerce_single_product_summary' => array(),
+    'woocommerce_after_add_to_cart_form' => array(),
+    'woocommerce_after_single_product_summary' => array(),
     'woocommerce_sale_flash' => array('<span class="onsale">Reducere</span>', new WP_Post(), new WC_Product()),
     'woocommerce_product_get_sale_price' => array('', new WC_Product()),
     'woocommerce_product_get_price' => array('10', new WC_Product()),
@@ -348,6 +359,7 @@ $fixtures = array(
     'woocommerce_product_variation_get_price' => array('10', new WC_Product_Variation()),
     'woocommerce_variation_prices' => array(array('price' => array(), 'regular_price' => array(), 'sale_price' => array()), new WC_Product(), false),
     'woocommerce_available_variation' => array(array(), new WC_Product(), new WC_Product_Variation()),
+    'woocommerce_get_item_data' => array(array(), array('key' => 'cart-key', 'data' => new WC_Product(), 'quantity' => 1)),
     'woocommerce_cart_item_price' => array('10', array('data' => new WC_Product(), 'quantity' => 1), 'cart-key'),
     'woocommerce_cart_item_subtotal' => array('10', array('data' => new WC_Product(), 'quantity' => 1), 'cart-key'),
     'woocommerce_before_calculate_totals' => array($cart),
@@ -356,6 +368,7 @@ $fixtures = array(
     'update_option_adc_settings_offers_mass' => array(),
     'woocommerce_checkout_update_order_meta' => array(42, array()),
     'woocommerce_checkout_create_order' => array($order, array()),
+    'woocommerce_checkout_create_order_line_item' => array($order_item, 'cart-key', array(), $order),
     'woocommerce_checkout_order_processed' => array(42),
     'woocommerce_thankyou' => array(42),
     'woocommerce_store_api_checkout_order_processed' => array($order),
@@ -415,6 +428,21 @@ foreach ($GLOBALS['adc_test_hooks'] as $hook => $groups) {
                 if (in_array($hook, array('wp_ajax_adc_product_stats', 'wp_ajax_nopriv_adc_product_stats'), true)) {
                     // Public collection is authenticated by the daily HMAC, consent gate, and limiter rather than admin capability/nonce.
                     $callback(...array_slice($fixtures[$hook] ?? array(), 0, $accepted));
+                    continue;
+                }
+                if (in_array($hook, array('admin_post_adc_bundle_add', 'admin_post_nopriv_adc_bundle_add'), true)) {
+                    // Public add-to-cart action: no capability/nonce by design (same trust model as WooCommerce's ?add-to-cart=).
+                    // Bundles are disabled by default, so the callback fails closed and redirects; stop it there.
+                    $stopped = false;
+                    try {
+                        $callback(...array_slice($fixtures[$hook] ?? array(), 0, $accepted));
+                    } catch (ADC_Test_Stop) {
+                        $stopped = true; // Expected: fail() short-circuits after the redirect.
+                    }
+                    if (!$stopped) {
+                        throw new RuntimeException('Bundle endpoint did not short-circuit through the redirect: ' . $hook);
+                    }
+                    ++$count;
                     continue;
                 }
                 $endpoint = str_starts_with($hook, 'admin_post_') || str_starts_with($hook, 'wp_ajax_');

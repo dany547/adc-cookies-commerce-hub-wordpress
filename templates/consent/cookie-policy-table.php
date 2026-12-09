@@ -37,10 +37,10 @@ if (!defined('ABSPATH')) {
                         }
                         ?>
                         <tr>
-                            <td><code><?php echo esc_html($name !== '' ? $name : '—'); ?></code></td>
-                            <td><?php echo esc_html((string) ($row['provider'] ?? '') ?: '—'); ?></td>
-                            <td><?php echo esc_html((string) ($row['purpose'] ?? '') ?: '—'); ?></td>
-                            <td><?php echo esc_html((string) ($row['duration'] ?? '') ?: '—'); ?></td>
+                            <td><code><?php echo esc_html($name !== '' ? $name : '-'); ?></code></td>
+                            <td><?php echo esc_html((string) ($row['provider'] ?? '') ?: '-'); ?></td>
+                            <td><?php echo esc_html((string) ($row['purpose'] ?? '') ?: '-'); ?></td>
+                            <td><?php echo esc_html((string) ($row['duration'] ?? '') ?: '-'); ?></td>
                         </tr>
                     <?php endforeach; ?>
                 </tbody>

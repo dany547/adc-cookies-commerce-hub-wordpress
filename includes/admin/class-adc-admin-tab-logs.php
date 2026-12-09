@@ -152,6 +152,15 @@ final class ADC_Admin_Tab_Logs implements ADC_Admin_Tab_Interface, ADC_Module_In
     }
 
     /**
+     * No page-wide save bar: this is a diagnostic page. The two log settings
+     * have their own submit button beside them, inside the advanced block.
+     */
+    public function shows_save_button(): bool
+    {
+        return false;
+    }
+
+    /**
      * Render the tab inner HTML (no form, no nonce — the shell wraps them).
      */
     public function render(): void
@@ -160,9 +169,7 @@ final class ADC_Admin_Tab_Logs implements ADC_Admin_Tab_Interface, ADC_Module_In
         $counts   = ADC_Outbox::counts();
         $jobs     = ADC_Outbox::recent(200);
 
-        self::render_catalog_requirements();
         ?>
-
         <h3 class="title"><?php esc_html_e('Evenimente trimise', 'adc-marketing'); ?> <?php echo ADC_Admin_Help::icon('adc-help-outbox', __('Evenimente trimise', 'adc-marketing'), $this->help_outbox()); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- helper escapes its own output. ?></h3>
         <p class="description"><?php esc_html_e('Numărătoarea pe stări a cozii de expediere: „În așteptare”, „Trimis”, „Eșuat definitiv” și „Omis” (fără consimțământ / integrare dezactivată).', 'adc-marketing'); ?></p>
         <table class="widefat striped adc-logs-counts" role="presentation">
@@ -214,10 +221,10 @@ final class ADC_Admin_Tab_Logs implements ADC_Admin_Tab_Interface, ADC_Module_In
                             <td><?php echo esc_html((string) $job->id); ?></td>
                             <td><?php echo esc_html($job->event_name); ?></td>
                             <td><?php echo esc_html($job->platform); ?></td>
-                            <td><?php echo $job->order_id > 0 ? esc_html((string) $job->order_id) : '—'; ?></td>
+                            <td><?php echo $job->order_id > 0 ? esc_html((string) $job->order_id) : '-'; ?></td>
                             <td><span class="adc-status adc-status--<?php echo esc_attr($job->status); ?>"><?php echo esc_html(self::status_label($job->status)); ?></span></td>
                             <td><?php echo esc_html((string) $job->attempts); ?></td>
-                            <td><?php echo $job->http_code > 0 ? esc_html((string) $job->http_code) : '—'; ?></td>
+                            <td><?php echo $job->http_code > 0 ? esc_html((string) $job->http_code) : '-'; ?></td>
                             <td><?php echo esc_html($job->scheduled_at); ?></td>
                             <td>
                                 <?php if ('sent' !== $job->status) : ?>
@@ -225,7 +232,7 @@ final class ADC_Admin_Tab_Logs implements ADC_Admin_Tab_Interface, ADC_Module_In
                                         <?php esc_html_e('Reîncearcă', 'adc-marketing'); ?>
                                     </button>
                                 <?php else : ?>
-                                    —
+                                    -
                                 <?php endif; ?>
                             </td>
                         </tr>
@@ -240,10 +247,12 @@ final class ADC_Admin_Tab_Logs implements ADC_Admin_Tab_Interface, ADC_Module_In
         </table>
         </div>
 
+        <?php self::render_catalog_requirements(); ?>
+
         <?php ADC_Admin_Help::advanced_start(__('Instrumente și setări avansate', 'adc-marketing')); ?>
 
         <h3 class="title"><?php esc_html_e('Căutare consimțământ după cid', 'adc-marketing'); ?> <?php echo ADC_Admin_Help::icon('adc-help-consent-lookup', __('Căutare consimțământ după cid', 'adc-marketing'), $this->help_consent_lookup()); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- helper escapes its own output. ?></h3>
-        <p class="description"><?php esc_html_e('Lipește identificatorul anonim de consimțământ (UUID) al unui vizitator pentru a-i vedea deciziile efectiv valabile — util pentru solicitări GDPR.', 'adc-marketing'); ?></p>
+        <p class="description"><?php esc_html_e('Lipește identificatorul anonim de consimțământ (UUID) al unui vizitator pentru a-i vedea deciziile efectiv valabile, util pentru solicitări GDPR.', 'adc-marketing'); ?></p>
         <p>
             <input type="text" id="adc-consent-cid" class="regular-text" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" />
             <button type="button" class="button" id="adc-consent-lookup"><?php esc_html_e('Caută', 'adc-marketing'); ?></button>
@@ -273,6 +282,10 @@ final class ADC_Admin_Tab_Logs implements ADC_Admin_Tab_Interface, ADC_Module_In
         echo '</div>';
         ?>
 
+        <p class="submit adc-logs-submit">
+            <button type="submit" class="button button-primary"><?php esc_html_e('Salvează setările', 'adc-marketing'); ?></button>
+        </p>
+
         <?php self::render_conflicts(); ?>
 
         <?php ADC_Admin_Help::advanced_end(); ?>
@@ -284,7 +297,7 @@ final class ADC_Admin_Tab_Logs implements ADC_Admin_Tab_Interface, ADC_Module_In
     /** Render the Catalog runtime/storage requirements checklist in Logs. */
     public static function render_catalog_requirements(): void
     {
-        echo '<section class="adc-logs-catalog-requirements" aria-labelledby="adc-catalog-requirements-title">';
+        echo '<section class="adc-settings-section adc-logs-catalog-requirements" aria-labelledby="adc-catalog-requirements-title">';
         echo '<h3 class="title" id="adc-catalog-requirements-title">' . esc_html__('Cerințe Catalog', 'adc-marketing') . '</h3>';
         if (!class_exists('ADC_Feed_Module') || !method_exists('ADC_Feed_Module', 'requirements')) {
             echo '<p class="description">' . esc_html__('Verificarea cerințelor Catalog nu este disponibilă în această versiune.', 'adc-marketing') . '</p></section>';
@@ -774,7 +787,7 @@ final class ADC_Admin_Tab_Logs implements ADC_Admin_Tab_Interface, ADC_Module_In
             $conflicts,
             $warnings
         );
-        echo ' — <a href="' . esc_url($url) . '">' . esc_html__('Deschide Conflicte', 'adc-marketing') . '</a></p>';
+        echo '. <a href="' . esc_url($url) . '">' . esc_html__('Deschide Conflicte', 'adc-marketing') . '</a></p>';
 
         echo '<ul class="adc-logs-conflicts">';
         foreach (array_slice($findings, 0, 5) as $finding) {
@@ -823,7 +836,7 @@ final class ADC_Admin_Tab_Logs implements ADC_Admin_Tab_Interface, ADC_Module_In
 
         if (!class_exists('ActionScheduler')) {
             $result['status']      = 'recommended';
-            $result['label']       = __('Action Scheduler nu este disponibil — coada folosește WP-Cron ca rezervă', 'adc-marketing');
+            $result['label']       = __('Action Scheduler nu este disponibil: coada folosește WP-Cron ca rezervă', 'adc-marketing');
             $result['badge']['color'] = 'orange';
 
             return $result;

@@ -345,7 +345,7 @@ final class ADC_Admin_Tab_Banner implements ADC_Admin_Tab_Interface, ADC_Module_
                             'id'               => 'adc-banner-privacy-page',
                             'name'             => 'adc_banner[privacy_page_id]',
                             'selected'         => (int) ($banner['privacy_page_id'] ?? 0),
-                            'show_option_none' => __('— Pagina implicită WordPress —', 'adc-marketing'),
+                            'show_option_none' => __('- Pagina implicită WordPress -', 'adc-marketing'),
                             'option_none_value' => '0',
                         ));
                         ?>
@@ -357,7 +357,7 @@ final class ADC_Admin_Tab_Banner implements ADC_Admin_Tab_Interface, ADC_Module_
                             'id'               => 'adc-banner-cookie-page',
                             'name'             => 'adc_banner[cookie_page_id]',
                             'selected'         => (int) ($banner['cookie_page_id'] ?? 0),
-                            'show_option_none' => __('— Fără pagină dedicată —', 'adc-marketing'),
+                            'show_option_none' => __('- Fără pagină dedicată -', 'adc-marketing'),
                             'option_none_value' => '0',
                         ));
                         ?>
@@ -421,7 +421,7 @@ final class ADC_Admin_Tab_Banner implements ADC_Admin_Tab_Interface, ADC_Module_
             </tbody></table>
 
             <h3><?php esc_html_e('Poziție și format', 'adc-marketing'); ?></h3>
-            <p class="description"><?php esc_html_e('Alegeți cum și unde se așază bannerul pe ecran; miniurile reproduc poziția reală.', 'adc-marketing'); ?></p>
+            <p class="description"><?php esc_html_e('Alegeți cum și unde se așază bannerul pe ecran; miniaturile reproduc poziția reală.', 'adc-marketing'); ?></p>
             <fieldset class="adc-layout-picker">
                 <legend class="screen-reader-text"><?php esc_html_e('Poziție și format', 'adc-marketing'); ?></legend>
                 <?php foreach ($layouts as $slug => $caption) : ?>

@@ -443,6 +443,9 @@ final class ADC_Admin_Shell implements ADC_Module_Interface
                     <?php if ('' !== $active && count($nav[$active]['tabs']) > 1) : ?>
                         <?php self::render_subtabs($nav[$active], $slug); ?>
                     <?php endif; ?>
+                    <?php if (interface_exists('ADC_Admin_Tab_Subnav_Interface') && $tab instanceof ADC_Admin_Tab_Subnav_Interface) : ?>
+                        <?php $tab->render_subnav(); ?>
+                    <?php endif; ?>
                 <?php else : ?>
                     <div class="adc-hub-head">
                         <div class="adc-hub-head__text">
@@ -820,11 +823,18 @@ final class ADC_Admin_Shell implements ADC_Module_Interface
 
         self::store_notices($notices);
 
+        // Optional local view of the tab (e.g. Offers): preserve it after a save.
+        $view = isset($post['_adc_view']) ? sanitize_key((string) $post['_adc_view']) : '';
+        $target = array(
+            'page' => self::PAGE_SLUG,
+            'tab'  => $slug,
+        );
+        if ('' !== $view) {
+            $target['view'] = $view;
+        }
+
         wp_safe_redirect(add_query_arg(
-            array(
-                'page' => self::PAGE_SLUG,
-                'tab'  => $slug,
-            ),
+            $target,
             admin_url('admin.php')
         ));
         exit;
@@ -935,10 +945,23 @@ final class ADC_Admin_Shell implements ADC_Module_Interface
             wp_add_inline_script('adc-admin-help', 'window.adcAdminHelp = ' . $help_config . ';', 'before');
         }
 
+        // Shared "Testează conexiunea" handler (Meta / GA4 / TikTok). A dependency
+        // of the shell so it prints before the tabs' `after` bind calls.
+        wp_register_script(
+            'adc-admin-integration-test',
+            self::asset_url('js/admin-integration-test.js'),
+            array(),
+            self::asset_version('js/admin-integration-test.js', $version),
+            array(
+                'in_footer' => true,
+                'strategy'  => 'defer',
+            )
+        );
+
         wp_enqueue_script(
             'adc-admin-shell',
             self::asset_url('js/admin-shell.js'),
-            array(),
+            array('adc-admin-integration-test'),
             self::asset_version('js/admin-shell.js', $version),
             array(
                 'in_footer' => true,
@@ -1068,7 +1091,7 @@ final class ADC_Admin_Shell implements ADC_Module_Interface
             'matching'  => __('Trimite platformelor e-mailul și telefonul clienților doar ca hash, ca să atribuie mai multe comenzi campaniilor.', 'adc-marketing'),
             'platforms' => __('Starea fiecărei platforme dintr-o privire: ce se încarcă în browser, ce pleacă de pe server și ce trebuie verificat.', 'adc-marketing'),
             'feeds'     => __('Feedurile de produse pentru Google Shopping, Meta și TikTok, construite din catalogul WooCommerce.', 'adc-marketing'),
-            'offers'    => __('Configurează reduceri la cantitate și campanii de discount cu setări independente.', 'adc-marketing'),
+            'offers'    => __('Configurează reducerile la cantitate, campaniile de discount și pachetele de produse.', 'adc-marketing'),
             'meta'      => __('Trimite către Meta (Facebook și Instagram) evenimentele magazinului, pentru optimizarea reclamelor și publicuri.', 'adc-marketing'),
             'ga4'       => __('Trimite evenimentele de pe server către Google Analytics 4, mai fiabil decât o etichetă din browser.', 'adc-marketing'),
             'tiktok'    => __('Trimite către TikTok evenimentele magazinului, pentru optimizarea reclamelor și publicuri.', 'adc-marketing'),
@@ -1291,7 +1314,12 @@ final class ADC_Admin_Shell implements ADC_Module_Interface
     public static function asset_version(string $relative, ?string $fallback): ?string
     {
         $root = defined('ADC_MARKETING_PLUGIN_DIR') ? ADC_MARKETING_PLUGIN_DIR : dirname(__DIR__, 2) . '/';
-        $path = rtrim((string) $root, '/\\') . '/assets/' . ltrim($relative, '/');
+        // Callers pass either 'css/x.css' or 'assets/css/x.css'; both are accepted.
+        $relative = ltrim($relative, '/');
+        if (!str_starts_with($relative, 'assets/')) {
+            $relative = 'assets/' . $relative;
+        }
+        $path = rtrim((string) $root, '/\\') . '/' . $relative;
         $mtime = is_file($path) ? filemtime($path) : false;
 
         return false !== $mtime ? (string) $mtime : $fallback;

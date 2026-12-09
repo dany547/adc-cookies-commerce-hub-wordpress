@@ -37,12 +37,20 @@
      --adc-space-3  24px   page head -> content; card padding
      --adc-space-4  32px   between titled sections (heading + intro + body)
      --adc-space-5  48px   reserved (page-level breaks)
+   SHARED CHROME (card, promo, save bar, flow rules) must NOT read
+   --adc-space-*: v3 redefines those names (1=4, 2=8, 3=12, 4=16) for the nav
+   and the .adc-hub-content zone. It uses fixed px or the shell-only
+   --adc-shell-gap (between cards/sections) and --adc-shell-card-pad: 24px,
+   16px below 768px. The scale above applies inside .adc-hub-legacy only.
+
    Rhythm is applied by "lobotomized owl" rules on the flow containers
    (.adc-admin-tab-content, .adc-settings-section, .adc-banner-section__body,
-   .adc-gtm-card, .adc-cookie-scanner, .adc-export-form, .adc-admin-shell-inner):
-   children carry NO outer margin; `> * + *` supplies 16px, a titled section
-   (.adc-admin-section-head, h3, .adc-settings-section) gets 32px above it and
-   16px below its head. Alerts and tables therefore get the same space above and
+   .adc-gtm-card, .adc-cookie-scanner, .adc-export-form, .adc-advanced__body,
+   .adc-admin-shell-inner):
+   children carry NO outer margin; a sibling after a visible one gets 16px
+   (leading hidden inputs never push the first block down), a titled section
+   (.adc-admin-section-head, h3, .adc-settings-section) gets --adc-shell-gap
+   above it and 16px below its head. Alerts and tables therefore get the same space above and
    below wherever they appear. Component CSS must not add margin-top/bottom to
    a direct child of those containers; use the container's gap instead. */
 
@@ -119,6 +127,10 @@
     --adc-shell-pad-y: var(--adc-space-2);
     /* #wpcontent padding-left: 20px desktop (folded identical), 10px <=782px. */
     --adc-wp-content-pad-x: 20px;
+
+    /* Shared-chrome rhythm. Names are shell-only on purpose (no v3 collision). */
+    --adc-shell-gap: 24px;
+    --adc-shell-card-pad: 24px;
 
     /* The Numerals Rule (§3): every figure in the shell renders tabular. */
     font-variant-numeric: tabular-nums lining-nums;
@@ -212,7 +224,7 @@
 }
 
 .adc-admin-shell .adc-admin-shell-inner > * + * {
-    margin-block-start: var(--adc-space-2);
+    margin-block-start: 16px;
 }
 
 /* WP core gives .notice margin: 5px 15px 2px; the shell owns the spacing. */
@@ -430,44 +442,60 @@
 
 .adc-admin-tab-content {
     box-sizing: border-box;
-    padding: var(--adc-space-3);
+    padding: var(--adc-shell-card-pad);
     background: var(--adc-surface);
     border: 1px solid var(--adc-border);
-    border-radius: var(--adc-radius);
+    border-radius: var(--adc-radius-container);
+}
+
+/* Legacy card outline: the soft separator. In Dark, --adc-border is the
+   stronger control boundary and stays reserved for controls. */
+.adc-hub .adc-hub-legacy .adc-admin-tab-content {
+    border-color: var(--adc-border-soft);
+}
+
+/* Migrated (v3) tabs draw their own sections: no card around them. */
+.adc-hub .adc-hub-content .adc-admin-tab-content {
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
 }
 
 /* The tab card sits in its own inner wrapper (inside the form), after the
    header/nav wrapper: same 16px as the rest of the chrome. */
 .adc-admin-shell form > .adc-admin-shell-inner {
-    margin-block-start: var(--adc-space-2);
+    margin-block-start: 16px;
 }
 
 /* ---------- Content flow: the single spacing system (see scale in header) ---------- */
 .adc-admin-shell :is(.adc-admin-tab-content, .adc-settings-section, .adc-banner-section__body,
-    .adc-gtm-card, .adc-cookie-scanner, .adc-export-form) > * {
+    .adc-gtm-card, .adc-cookie-scanner, .adc-export-form, .adc-advanced__body) > * {
     margin-block: 0;
 }
 
+/* :where() keeps the specificity at the level of the old `> * + *`, so the
+   titled-section rules below still win. */
 .adc-admin-shell :is(.adc-admin-tab-content, .adc-settings-section, .adc-banner-section__body,
-    .adc-gtm-card, .adc-cookie-scanner, .adc-export-form) > * + * {
-    margin-block-start: var(--adc-space-2);
+    .adc-gtm-card, .adc-cookie-scanner, .adc-export-form, .adc-advanced__body) > :where(:not(input[type="hidden"])) ~ * {
+    margin-block-start: 16px;
 }
 
-/* Titled sections: 32px above, 16px between head and body. */
+/* Titled sections: one section gap above, 16px between head and body. */
 .adc-admin-shell :is(.adc-admin-tab-content, .adc-settings-section, .adc-banner-section__body,
-    .adc-export-form) > * + :is(.adc-admin-section-head, .adc-settings-section, h3) {
-    margin-block-start: var(--adc-space-4);
+    .adc-export-form, .adc-advanced__body) > :where(:not(input[type="hidden"])) ~ :is(.adc-admin-section-head, .adc-settings-section, h3) {
+    margin-block-start: var(--adc-shell-gap);
 }
 
 /* A heading and its own description are one unit: 4px. */
 .adc-admin-shell :is(.adc-admin-tab-content, .adc-settings-section, .adc-banner-section__body,
-    .adc-export-form) > :is(h3, h4) + :is(p, .description) {
-    margin-block-start: var(--adc-space-0);
+    .adc-export-form, .adc-advanced__body) > :is(h3, h4) + :is(p, .description) {
+    margin-block-start: 4px;
 }
 
 /* Page head -> first block. */
 .adc-admin-shell .adc-admin-tab-content > .adc-page-head + * {
-    margin-block-start: var(--adc-space-3);
+    margin-block-start: var(--adc-shell-gap);
 }
 
 /* A heading-like head and its one-line description inside a card: 4px. */
@@ -477,13 +505,60 @@
 
 /* A hint under its own button row stays close to it: 8px. */
 .adc-admin-shell :is(.adc-admin-tab-content, .adc-cookie-scanner) > :is(.adc-cookie-toolbar, .adc-logs-actions) + .description {
-    margin-block-start: var(--adc-space-1);
+    margin-block-start: 8px;
 }
 
 /* Alerts inside flow containers: no WP default margins, no side offsets. */
 .adc-admin-shell :is(.adc-admin-tab-content, .adc-settings-section, .adc-banner-section__body,
-    .adc-gtm-card, .adc-cookie-scanner, .adc-export-form) > .notice {
+    .adc-gtm-card, .adc-cookie-scanner, .adc-export-form, .adc-advanced__body) > .notice {
     margin-inline: 0;
+}
+
+/* ---------- Legacy tab bodies: shared type scale and card rhythm ----------
+   Section head 16/600, body and help 14px, sentence case. These sit here so
+   they outrank the per-tab sheets whatever order they load in. */
+.adc-hub .adc-hub-legacy h3.title,
+.adc-hub .adc-hub-legacy .adc-gtm-card-head h3 {
+    margin: 0;
+    color: var(--adc-ink);
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.4;
+    letter-spacing: normal;
+    text-transform: none;
+}
+
+/* WP gives h3.title its own margins; the flow rules own the gaps. */
+.adc-hub .adc-hub-legacy .adc-admin-tab-content :where(:not(input[type="hidden"])) ~ h3.title {
+    margin-block-start: var(--adc-shell-gap);
+}
+
+.adc-hub .adc-hub-legacy h3.title + :is(p, .description) {
+    margin-block-start: 4px;
+}
+
+.adc-hub .adc-hub-legacy :is(p.description, .description, .adc-help-row__desc, .adc-admin-section-intro,
+    .adc-help-row__label, .adc-help-row__label label) {
+    font-size: 14px;
+}
+
+.adc-hub .adc-hub-legacy :is(.adc-admin-section-intro, .adc-admin-tab-content > p) {
+    max-width: 90ch;
+}
+
+.adc-hub .adc-hub-legacy .adc-gtm-cards,
+.adc-hub .adc-hub-legacy .adc-banner-layout,
+.adc-hub .adc-hub-legacy .adc-ce-editor {
+    gap: var(--adc-shell-gap);
+}
+
+.adc-hub .adc-hub-legacy .adc-gtm-card {
+    padding: var(--adc-shell-card-pad);
+}
+
+.adc-hub .adc-hub-legacy .adc-banner-preview-panel-wrap,
+.adc-hub .adc-hub-legacy .adc-banner-section:not(:last-child) {
+    margin-block-end: var(--adc-shell-gap);
 }
 
 /* Short semantic warning tied to the control or data row it affects: 8px top
@@ -496,36 +571,44 @@
 }
 
 /* ---------- Sticky save bar ---------- */
-/* Bleeds the shell padding AND #wpcontent padding-left so it reads as a
-   full-width action bar of the admin window on every width, including mobile. */
+/* Spans exactly the content column: same left/right edges as the promo banner
+   and the tab card, in both content zones. It floats over the card while
+   scrolling, so it has its own tonal fill and a full border (never reads as a
+   clipped card). Fixed px: one size in the v3 and legacy zones. */
 .adc-admin-save-bar {
     position: sticky;
     bottom: 0;
     z-index: 20;
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: var(--adc-space-1);
-    margin: var(--adc-space-2) calc(-1 * var(--adc-shell-pad-x)) calc(-1 * var(--adc-shell-pad-y))
-        calc(-1 * (var(--adc-shell-pad-x) + var(--adc-wp-content-pad-x)));
-    padding: var(--adc-space-2) var(--adc-shell-pad-x);
-    background: var(--adc-surface-subtle);
-    border-top: 1px solid var(--adc-border);
+    gap: 8px;
+    margin: var(--adc-shell-gap) 0 0;
+    padding: 12px var(--adc-shell-card-pad);
+    background: var(--adc-selected-bg);
+    border: 1px solid var(--adc-border-strong);
+    border-radius: var(--adc-radius-container);
+}
+
+/* Keyboard focus scrolls a control clear of the bar (WCAG 2.4.11). Scoped to
+   the form that has the bar; the page scroller itself is never styled. */
+.adc-hub form:has(> .adc-admin-save-bar) .adc-admin-tab-content :is(input, select, textarea, button, a, summary, [tabindex]) {
+    scroll-margin-block-end: 96px;
 }
 
 .adc-admin-save-bar p.submit,
 .adc-admin-save-bar .submit {
     display: flex;
     align-items: center;
-    gap: var(--adc-space-1);
+    gap: 8px;
     margin: 0;
     padding: 0;
 }
 
-/* ---------- Native skin: buttons (DESIGN.md §5 "Buttons (native skin)") ---------- */
-/* One shared shape for every button rendered inside the shell:
-   .button, .button-primary, .button-secondary, .adc-copy-btn, .adc-secret-replace,
-   and any tab-specific buttons (logs actions, banner, export, ...).
-   One control height module-wide: 32px (was 30). */
+/* ---------- Native skin: buttons ---------- */
+/* One shared shape for every WP-class button inside the shell, mapped to the
+   v3 action tokens (same colours as .adc-btn, both themes) and the v3 control
+   height: 36px, 44px below 768px. */
 .adc-admin-shell .button,
 .adc-admin-shell .button-primary,
 .adc-admin-shell .button-secondary,
@@ -535,24 +618,27 @@
     align-items: center;
     justify-content: center;
     box-sizing: border-box;
-    min-height: 32px;
-    padding: 0 12px;
-    border-radius: var(--adc-radius);
-    font-size: 13px;
-    line-height: 1;
+    min-height: var(--adc-control-h);
+    padding: 0 16px;
+    border-radius: var(--adc-radius-control);
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.2;
     white-space: nowrap;
     vertical-align: middle;
-    transition: background-color .1s ease-in, border-color .1s ease-in, color .1s ease-in;
+    transition: background-color .15s ease, border-color .15s ease, color .15s ease;
 }
 
-/* Default / secondary look: outline accent on light surface. */
+/* Default / secondary look: surface + neutral border. :focus is listed so WP
+   core's focus colours never apply; the ring itself is :focus-visible only. */
 .adc-admin-shell .button,
+.adc-admin-shell .button:focus,
 .adc-admin-shell .button-secondary,
 .adc-admin-shell .adc-copy-btn,
 .adc-admin-shell .adc-secret-replace {
-    border: 1px solid var(--adc-accent);
-    background: var(--adc-surface-subtle);
-    color: var(--adc-accent);
+    border: 1px solid var(--adc-border-strong);
+    background: var(--adc-surface);
+    color: var(--adc-text);
     box-shadow: none;
     text-decoration: none;
 }
@@ -561,46 +647,40 @@
 .adc-admin-shell .button-secondary:hover,
 .adc-admin-shell .adc-copy-btn:hover,
 .adc-admin-shell .adc-secret-replace:hover {
-    border-color: var(--adc-accent);
-    background: var(--adc-canvas);
-    color: var(--adc-accent);
+    border-color: var(--adc-border-strong);
+    background: var(--adc-surface-subtle);
+    color: var(--adc-text);
 }
 
 .adc-admin-shell .button:active,
-.adc-admin-shell .button-secondary:active,
-.adc-admin-shell .button.button-primary:active,
-.adc-admin-shell .button-primary:active {
-    border-color: var(--adc-accent-hover);
-    color: var(--adc-accent-hover);
+.adc-admin-shell .button-secondary:active {
+    border-color: var(--adc-border-control);
 }
 
-.adc-admin-shell .button.button-primary:active,
-.adc-admin-shell .button-primary:active {
-    color: #fff;
-}
-
-/* Primary: solid accent. Higher specificity wins over .wp-core-ui .button-primary. */
+/* Primary: solid action colour. Higher specificity wins over .wp-core-ui. */
 .adc-admin-shell .button.button-primary,
+.adc-admin-shell .button.button-primary:focus,
 .adc-admin-shell .button-primary {
-    border: 1px solid var(--adc-accent);
-    background: var(--adc-accent);
-    color: #fff;
+    border: 1px solid var(--adc-action-bg);
+    background: var(--adc-action-bg);
+    color: var(--adc-action-text);
     box-shadow: none;
 }
 
 .adc-admin-shell .button.button-primary:hover,
+.adc-admin-shell .button.button-primary:active,
 .adc-admin-shell .button-primary:hover {
-    border-color: var(--adc-accent-hover);
-    background: var(--adc-accent-hover);
-    color: #fff;
+    border-color: var(--adc-action-bg-hover);
+    background: var(--adc-action-bg-hover);
+    color: var(--adc-action-text);
 }
 
-/* The single focus ring everywhere (§9): replaces the three legacy variants. */
-.adc-admin-shell :is(.button, .button-primary, .button-secondary, .adc-copy-btn, .adc-secret-replace):focus,
+/* The single focus ring everywhere (§9): keyboard focus only. */
+.adc-admin-shell :is(.button, .button-primary, .button-secondary, .adc-copy-btn, .adc-secret-replace):focus-visible,
 .adc-admin-shell .adc-admin-tab a:focus-visible,
 .adc-admin-shell :is(input, select, textarea):focus-visible,
 .adc-admin-shell .notice-dismiss button:focus-visible {
-    outline: 2px solid var(--adc-accent);
+    outline: 2px solid var(--adc-focus);
     outline-offset: 2px;
     box-shadow: none;
 }
@@ -610,6 +690,16 @@
 .adc-admin-shell .button-secondary:disabled {
     opacity: .55;
     cursor: default;
+}
+
+/* Long Romanian actions wrap on narrow screens instead of overflowing. */
+@media (max-width: 600px) {
+    .adc-admin-shell :is(.button, .button-primary, .button-secondary, .adc-copy-btn, .adc-secret-replace) {
+        max-width: 100%;
+        padding-block: 4px;
+        text-align: center;
+        white-space: normal;
+    }
 }
 
 /* ---------- Native skin: form controls ---------- */
@@ -622,12 +712,12 @@
     input[type="month"], input[type="week"], textarea),
 .adc-admin-shell select {
     box-sizing: border-box;
-    min-height: 32px;
+    min-height: var(--adc-control-h);
     border: 1px solid var(--adc-border);
     border-radius: var(--adc-radius);
     background: var(--adc-surface);
     color: var(--adc-ink);
-    font-size: 13px;
+    font-size: 14px;
     transition: border-color .1s ease-in;
 }
 
@@ -929,13 +1019,20 @@
         white-space: nowrap;
     }
 
-    .adc-admin-tab-content {
-        padding: var(--adc-space-2);
-    }
-
     .adc-admin-shell .adc-secret-input {
         min-width: 0;
         width: 100%;
+    }
+}
+
+@media (max-width: 767px) {
+    .adc-admin-shell {
+        --adc-shell-gap: 16px;
+        --adc-shell-card-pad: 16px;
+    }
+
+    .adc-hub .adc-hub-legacy .adc-banner-section__body {
+        padding: var(--adc-shell-card-pad);
     }
 }
 
@@ -955,7 +1052,7 @@
     gap: 7px;
     margin-inline-end: auto;
     color: var(--adc-muted);
-    font-size: 12.5px;
+    font-size: 12px;
 }
 
 .adc-admin-save-bar .adc-unsaved-status[hidden] {
@@ -971,80 +1068,34 @@
 }
 
 .adc-admin-save-bar .adc-unsaved-save {
-    box-shadow: 0 0 0 2px var(--adc-accent-tint), 0 0 0 3px var(--adc-accent);
+    outline: 2px solid var(--adc-focus);
+    outline-offset: 2px;
 }
 
 /* ---------- Promo banner (ADC_Admin_Promo) ----------
-   Adcelerum brand surface: navy #162237, CSS sky wash (one warm + one cool
-   blurred radial, static), 16px radius, blue pill CTA with dark label
-   (dense small-text tier, 4.68:1). Orange appears once: the wash only. */
+   Flat, compact navy strip in both themes (brand source tokens, which the
+   dark bridge never remaps). Container radius, no gradient, blur or lift.
+   Fixed px: shared by the v3 and legacy zones, one density everywhere. The
+   gap above it is the content zone's own section gap. */
+.adc-admin-shell .adc-admin-shell-inner > :is(.wp-header-end, .wp-header-end + .adc-promo) {
+    margin-block-start: 0;
+}
+
+.adc-admin-shell .adc-admin-shell-inner > .wp-header-end {
+    margin-block-end: 0;
+}
+
 .adc-promo {
     position: relative;
-    isolation: isolate;
-    overflow: hidden;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--adc-space-2) var(--adc-space-3);
-    padding: var(--adc-space-3) calc(var(--adc-space-3) + 32px) var(--adc-space-3) var(--adc-space-3);
-    border: 1px solid rgba(255, 255, 255, .1);
-    border-radius: 16px;
-    background: var(--adc-surface-dark, #162237);
-    color: var(--adc-ink-on-dark, #e6edf7);
-}
-
-.adc-promo__aurora,
-.adc-promo__aurora::before,
-.adc-promo__aurora::after {
-    position: absolute;
-    pointer-events: none;
-}
-
-.adc-promo__aurora {
-    inset: 0;
-    z-index: -1;
-    background: linear-gradient(135deg, #1e293b 0%, #162237 55%);
-}
-
-.adc-promo__aurora::before,
-.adc-promo__aurora::after {
-    content: "";
-}
-
-/* aurora curtain — brand blue, glowing lower edge, behind the CTA side */
-.adc-promo__aurora::after {
-    width: 70%;
-    height: 170%;
-    inset-inline-end: -4%;
-    bottom: -100%;
-    background:
-        radial-gradient(closest-side, rgba(123, 159, 214, .6), rgba(104, 140, 200, .3) 50%, transparent 78%);
-    filter: blur(24px);
-}
-
-/* second, cooler veil higher up so the light reads as a curtain, not a spot */
-.adc-promo::before {
-    content: "";
-    position: absolute;
-    z-index: -1;
-    pointer-events: none;
-    width: 55%;
-    height: 120%;
-    inset-inline-end: 12%;
-    top: -70%;
-    background: radial-gradient(closest-side, rgba(104, 140, 200, .22), transparent 75%);
-    filter: blur(32px);
-}
-
-/* warm signal — orange, rare, bottom-end corner only */
-.adc-promo__aurora::before {
-    z-index: 1;
-    width: 26%;
-    height: 120%;
-    inset-inline-end: -4%;
-    bottom: -80%;
-    background: radial-gradient(closest-side, rgba(249, 96, 4, .38), transparent 72%);
-    filter: blur(30px);
+    gap: 8px 16px;
+    padding: 12px 56px 12px 16px;
+    border: 1px solid var(--adc-border-strong);
+    border-radius: var(--adc-radius-container);
+    background: var(--adc-brand-navy);
+    color: var(--adc-brand-offwhite);
 }
 
 .adc-promo__body {
@@ -1053,45 +1104,43 @@
 }
 
 .adc-promo__title {
-    margin: 0 0 var(--adc-space-0);
-    font-size: 16px;
+    margin: 0;
+    font-size: 14px;
     font-weight: 600;
-    line-height: 1.35;
-    color: #fff;
+    line-height: 1.4;
+    color: var(--adc-brand-offwhite);
 }
 
 .adc-promo__text {
     margin: 0;
-    max-width: 64ch;
-    font-size: 13px;
-    line-height: 1.5;
-    color: var(--adc-muted-on-dark, #9fb0c9);
+    max-width: 90ch;
+    font-size: 14px;
+    line-height: 1.4;
+    color: var(--adc-brand-blue-pale);
 }
 
 .adc-promo__cta,
 .adc-promo__cta:visited {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: 4px;
     flex: 0 0 auto;
-    min-height: 36px;
-    padding: 0 18px;
-    border-radius: 999px;
-    /* The promo box is dark navy in both themes, so the CTA uses a fixed
-       light-blue fill + navy text (8.43:1) — readable in Light and Dark and
-       never overridden by the generic dark link colour. */
-    background: var(--adc-brand-blue-light, #a7bee3);
-    color: var(--adc-brand-navy, #162237);
-    font-size: 13px;
+    min-height: 32px;
+    padding: 0 12px;
+    border-radius: var(--adc-radius-control);
+    /* Fixed light-blue fill + navy text (8.43:1): readable in Light and Dark
+       and never overridden by the generic dark link colour. */
+    background: var(--adc-brand-blue-light);
+    color: var(--adc-brand-navy);
+    font-size: 14px;
     font-weight: 600;
     text-decoration: none;
-    transition: transform .15s ease, background-color .15s ease;
+    transition: background-color .15s ease;
 }
 
 .adc-promo__cta:hover {
-    background: var(--adc-brand-blue-pale, #cee6f7);
-    color: var(--adc-brand-navy, #162237);
-    transform: translateY(-2px);
+    background: var(--adc-brand-blue-pale);
+    color: var(--adc-brand-navy);
 }
 
 .adc-promo__cta .dashicons {
@@ -1103,33 +1152,56 @@
 .adc-promo__dismiss,
 .adc-promo__dismiss:visited {
     position: absolute;
-    top: 8px;
+    inset-block: 0;
+    margin-block: auto;
     inset-inline-end: 8px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    box-sizing: border-box;
     width: 32px;
     height: 32px;
-    border-radius: 999px;
-    color: var(--adc-muted-on-dark, #9fb0c9);
+    border: 1px solid transparent;
+    border-radius: var(--adc-radius-control);
+    color: var(--adc-brand-blue-pale);
     text-decoration: none;
 }
 
 .adc-promo__dismiss:hover {
-    background: rgba(255, 255, 255, .08);
-    color: #fff;
+    border-color: var(--adc-brand-blue);
+    color: var(--adc-brand-offwhite);
 }
 
 .adc-promo__cta:focus-visible,
 .adc-promo__dismiss:focus-visible {
-    outline: 2px solid var(--adc-link-on-dark, #a5c1e4);
+    outline: 2px solid var(--adc-brand-blue-light);
     outline-offset: 2px;
     box-shadow: none;
 }
 
+@media (max-width: 767px) {
+    .adc-promo__cta {
+        min-height: 44px;
+    }
+
+    .adc-promo__dismiss {
+        inset-block: 8px auto;
+        inset-inline-end: 4px;
+        margin-block: 0;
+        width: 44px;
+        height: 44px;
+    }
+}
+
 @media (max-width: 600px) {
+    /* Only the title shares its line with the dismiss button, so the text gets
+       the full width and the strip stays short. */
     .adc-promo {
-        padding: var(--adc-space-2) calc(var(--adc-space-2) + 28px) var(--adc-space-2) var(--adc-space-2);
+        padding: 12px;
+    }
+
+    .adc-promo__title {
+        padding-inline-end: 40px;
     }
 
     .adc-promo__body {
@@ -1147,33 +1219,26 @@
     .adc-promo__cta {
         transition: none;
     }
-
-    .adc-promo__cta:hover {
-        transform: none;
-    }
 }
 
 /* ---------- DESIGN-v3 transition bridge ----------
    The v3 shell (adc-hub-tokens.css / adc-hub-components.css) owns the root.
    Tab bodies not migrated yet render inside .adc-hub-legacy, which re-declares
-   the legacy tokens above (same block) and keeps its old light canvas in both
-   v3 themes, so they stay readable in Dark until their tab is migrated.
-   The save bar bleeds to the panel edge (no #wpcontent offset inside it). */
+   the legacy tokens above (same block), so their own spacing/type scale keeps
+   working until the tab is migrated; the dark bridge below remaps them for
+   the Dark theme.
+
+   The zone adds no inset and no canvas of its own: the shell frame gutter
+   (.adc-hub__frame) is the single content edge, so the promo banner and the
+   tab card line up exactly like they do in the migrated zone. An extra
+   zone padding here made legacy tabs sit 24px narrower and pushed the banner
+   down; a canvas background would now show through the gaps between them. */
 .adc-hub-legacy {
-    --adc-shell-pad-x: var(--adc-space-3);
-    --adc-shell-pad-y: var(--adc-space-2);
-    --adc-wp-content-pad-x: 0px;
-    padding: var(--adc-shell-pad-y) var(--adc-shell-pad-x);
-    background: var(--adc-canvas);
+    padding: 0;
+    background: transparent;
     color: var(--adc-ink);
     color-scheme: light;
-    font-size: 13px;
-}
-
-@media (max-width: 782px) {
-    .adc-hub-legacy {
-        --adc-shell-pad-x: var(--adc-space-2);
-    }
+    font-size: 14px;
 }
 
 /* ---------- DESIGN-v3 dark bridge for legacy tab bodies ----------
@@ -1217,12 +1282,12 @@
     color: var(--adc-muted);
 }
 
-.adc-hub[data-theme="dark"] .adc-hub-legacy a:not(.button):not(.adc-promo__cta):not(.adc-promo__dismiss) {
+.adc-hub[data-theme="dark"] .adc-hub-legacy a:not(.button):not(.adc-promo__cta):not(.adc-promo__dismiss):not(.adc-tabs__link) {
     color: var(--adc-accent);
 }
 
-.adc-hub[data-theme="dark"] .adc-hub-legacy a:not(.button):not(.adc-promo__cta):not(.adc-promo__dismiss):hover,
-.adc-hub[data-theme="dark"] .adc-hub-legacy a:not(.button):not(.adc-promo__cta):not(.adc-promo__dismiss):focus {
+.adc-hub[data-theme="dark"] .adc-hub-legacy a:not(.button):not(.adc-promo__cta):not(.adc-promo__dismiss):not(.adc-tabs__link):hover,
+.adc-hub[data-theme="dark"] .adc-hub-legacy a:not(.button):not(.adc-promo__cta):not(.adc-promo__dismiss):not(.adc-tabs__link):focus {
     color: var(--adc-accent-hover);
 }
 
@@ -1289,22 +1354,6 @@
     color: var(--adc-ink);
 }
 
-/* Primary buttons: legacy rules write #fff text on the accent; on the light
-   dark-theme accent the text must be navy (8.43:1). */
-.adc-hub[data-theme="dark"] .adc-hub-legacy .button-primary,
-.adc-hub[data-theme="dark"] .adc-hub-legacy .button-primary:hover,
-.adc-hub[data-theme="dark"] .adc-hub-legacy .button-primary:focus {
-    border-color: var(--adc-accent);
-    background-color: var(--adc-accent);
-    color: var(--adc-brand-navy, #162237);
-}
-
-.adc-hub[data-theme="dark"] .adc-hub-legacy .button:not(.button-primary) {
-    border-color: var(--adc-border);
-    background-color: var(--adc-surface);
-    color: var(--adc-accent);
-}
-
 /* wp_editor(): the chrome follows; the TinyMCE iframe is its own document. */
 .adc-hub[data-theme="dark"] .adc-hub-legacy :is(.wp-editor-container, .quicktags-toolbar, .mce-toolbar-grp, .mce-statusbar, .wp-switch-editor) {
     border-color: var(--adc-border-soft);
@@ -1328,9 +1377,4 @@
     border-color: var(--adc-border-dark);
     background-color: var(--adc-surface-dark);
     color: var(--adc-ink-on-dark);
-}
-
-.adc-hub[data-theme="dark"] .adc-hub-legacy .adc-admin-save-bar {
-    border-top-color: var(--adc-border-soft);
-    background-color: var(--adc-surface-subtle);
 }

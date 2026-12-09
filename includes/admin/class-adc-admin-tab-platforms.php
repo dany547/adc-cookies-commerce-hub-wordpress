@@ -1,26 +1,35 @@
 <?php
 /**
- * Admin tab "Integrări ▸ Platforme" — read-only overview matrix.
+ * Admin tab "Integrări ▸ Platforme": read-only overview matrix.
  *
  * One page that answers, for Meta, GA4 and TikTok at once:
  * - how the pixel is loaded in the visitor's browser (off / through GTM /
  *   direct), read from each platform's own settings, with a link to the
  *   platform tab for editing;
- * - whether server-side sending is on;
+ * - whether server-side sending is on, and whether its credentials exist;
  * - the computed overall state (active / inactive + reason / off).
+ *
+ * A channel only counts as delivering when it can actually deliver:
+ * 'direct' needs the platform's own id (otherwise browser_config() ships an
+ * empty id and nothing loads), 'gtm' needs a live web container, and the
+ * server channel needs its credentials.
  *
  * Below the matrix, warnings are COMPUTED from the stored settings (never
  * stored themselves):
  * 1. a platform set to browser_mode 'gtm' while the web GTM container is
  *    off or has no container id (the pixel never loads);
- * 2. GA4 loaded directly while the web GTM container is active — the
+ * 1b. a platform set to browser_mode 'direct' without its own id (the
+ *    direct loader gets an empty id, so nothing loads);
+ * 1c. a platform set to browser_mode 'gtm' without its own id while the
+ *    container is live (delivery depends on a tag inside the container);
+ * 2. GA4 loaded directly while the web GTM container is active: the
  *    container usually also carries the GA4 tag, so events can double.
  *    Platforms declared 'gtm' cannot also be 'direct' (single select), and
  *    Meta/TikTok declared 'direct' have no container-carried declaration,
  *    so this fires for GA4 only;
  * 3. server sending enabled without the platform's credentials;
  * 4. ga4.purchase_channel 'server' while the browser GA4 channel is
- *    effectively active (purchase can be counted twice — D6);
+ *    effectively active (purchase can be counted twice, see D6);
  * 5. Server GTM enabled without a server container URL.
  *
  * The tab saves nothing: render() prints no form fields and save() returns
@@ -135,7 +144,7 @@ final class ADC_Admin_Tab_Platforms implements ADC_Admin_Tab_Interface
      *     gtm_active: bool,
      *     sgtm_enabled: bool,
      *     sgtm_url: string,
-     *     rows: array<string, array{label: string, browser_mode: string, browser_ok: bool, server_enabled: bool, server_ok: bool, status: array{state: string, label: string, reasons: string[]}}>,
+     *     rows: array<string, array{label: string, browser_mode: string, browser_ok: bool, server_enabled: bool, server_ok: bool, server_state: string, status: array{state: string, label: string, reasons: string[]}}>,
      *     warnings: array<int, array{id: string, platform: string, fix_tab: string, text: string}>
      * }
      */
@@ -156,10 +165,16 @@ final class ADC_Admin_Tab_Platforms implements ADC_Admin_Tab_Interface
                 $mode = 'off';
             }
 
-            $creds     = self::credentials_status($slug, $s);
-            $server_ok = $server_enabled && $creds['ok'];
-            // Effective browser channel: direct always loads; 'gtm' needs a live container.
-            $browser_ok = 'direct' === $mode || ('gtm' === $mode && $gtm_active);
+            $platform_id = self::platform_id($slug, $s);
+            $has_id      = '' !== $platform_id;
+
+            $creds        = self::credentials_status($slug, $s);
+            $server_ok    = $server_enabled && $creds['ok'];
+            $server_state = !$server_enabled ? 'off' : ($creds['ok'] ? 'ok' : 'incomplete');
+            // Effective browser channel: 'direct' needs the platform's own id
+            // (an empty id is shipped to the loader and nothing loads), 'gtm'
+            // needs a live container.
+            $browser_ok = ('direct' === $mode && $has_id) || ('gtm' === $mode && $gtm_active);
 
             $reasons    = array();
             $channel_on = false;
@@ -169,12 +184,19 @@ final class ADC_Admin_Tab_Platforms implements ADC_Admin_Tab_Interface
                 $channel_on = true;
                 if ($gtm_active) {
                     $channel_ok = true;
+                    if (!$has_id) {
+                        $reasons[] = __('prin GTM se încarcă doar dacă eticheta platformei există în container', 'adc-marketing');
+                    }
                 } else {
                     $reasons[] = __('containerul GTM web este oprit sau fără ID', 'adc-marketing');
                 }
             } elseif ('direct' === $mode) {
                 $channel_on = true;
-                $channel_ok = true;
+                if ($has_id) {
+                    $channel_ok = true;
+                } else {
+                    $reasons[] = __('lipsește ID-ul platformei', 'adc-marketing');
+                }
             }
 
             if ($server_enabled) {
@@ -205,6 +227,7 @@ final class ADC_Admin_Tab_Platforms implements ADC_Admin_Tab_Interface
                 'browser_ok'     => $browser_ok,
                 'server_enabled' => $server_enabled,
                 'server_ok'      => $server_ok,
+                'server_state'   => $server_state,
                 'status'         => $status,
             );
 
@@ -215,7 +238,32 @@ final class ADC_Admin_Tab_Platforms implements ADC_Admin_Tab_Interface
                     'id'       => 'browser_gtm_container_off',
                     'platform' => $slug,
                     'fix_tab'  => 'gtm',
-                    'text'     => sprintf(__('Pixelul %1$s este setat să se încarce prin Google Tag Manager, dar containerul GTM web este oprit sau nu are un ID salvat — până atunci pixelul nu se încarcă deloc.', 'adc-marketing'), $label),
+                    'text'     => sprintf(__('Pixelul %1$s este setat să se încarce prin Google Tag Manager, dar containerul GTM web este oprit sau nu are un ID salvat: până atunci pixelul nu se încarcă deloc.', 'adc-marketing'), $label),
+                );
+            }
+
+            // (1b) 'direct' mode without the platform's own id: the loader
+            // receives an empty id, so nothing loads in the browser.
+            if ('direct' === $mode && !$has_id) {
+                /* translators: %s: platform name (Meta, GA4, TikTok). */
+                $warnings[] = array(
+                    'id'       => 'browser_missing_id',
+                    'platform' => $slug,
+                    'fix_tab'  => $slug,
+                    'text'     => sprintf(__('Pixelul %1$s este setat să se încarce direct, dar lipsește ID-ul platformei: până îl completezi, pixelul nu se încarcă deloc.', 'adc-marketing'), $label),
+                );
+            }
+
+            // (1c) 'gtm' mode without the platform's own id while the web
+            // container is live: delivery depends entirely on a tag that
+            // someone configured inside the container.
+            if ('gtm' === $mode && $gtm_active && !$has_id) {
+                /* translators: %s: platform name (Meta, GA4, TikTok). */
+                $warnings[] = array(
+                    'id'       => 'browser_gtm_without_id',
+                    'platform' => $slug,
+                    'fix_tab'  => $slug,
+                    'text'     => sprintf(__('Pixelul %1$s este setat să se încarce prin Google Tag Manager, dar nu are un ID propriu salvat. Se încarcă doar dacă eticheta platformei există deja în container; completează ID-ul dacă vrei să fie sigur.', 'adc-marketing'), $label),
                 );
             }
 
@@ -226,7 +274,7 @@ final class ADC_Admin_Tab_Platforms implements ADC_Admin_Tab_Interface
                     'id'       => 'browser_double_delivery',
                     'platform' => 'ga4',
                     'fix_tab'  => 'ga4',
-                    'text'     => __('GA4 se încarcă direct în browser, iar containerul GTM web este activ. Dacă eticheta GA4 există și în container, evenimentele ajung la Google de două ori — păstrează o singură cale de încărcare pentru GA4.', 'adc-marketing'),
+                    'text'     => __('GA4 se încarcă direct în browser, iar containerul GTM web este activ. Dacă eticheta GA4 există și în container, evenimentele ajung la Google de două ori: păstrează o singură cale de încărcare pentru GA4.', 'adc-marketing'),
                 );
             }
 
@@ -237,7 +285,7 @@ final class ADC_Admin_Tab_Platforms implements ADC_Admin_Tab_Interface
                     'id'       => 'server_missing_credentials',
                     'platform' => $slug,
                     'fix_tab'  => $slug,
-                    'text'     => sprintf(__('Trimiterea de pe server pentru %1$s este activată, dar lipsesc datele de conectare (%2$s) — până le completezi, evenimentele nu se trimit.', 'adc-marketing'), $label, $creds['label']),
+                    'text'     => sprintf(__('Trimiterea de pe server pentru %1$s este activată, dar lipsesc datele de conectare (%2$s): până le completezi, evenimentele nu se trimit.', 'adc-marketing'), $label, $creds['label']),
                 );
             }
 
@@ -247,7 +295,7 @@ final class ADC_Admin_Tab_Platforms implements ADC_Admin_Tab_Interface
                     'id'       => 'purchase_double_channel',
                     'platform' => 'ga4',
                     'fix_tab'  => 'ga4',
-                    'text'     => __('Comenzile GA4 (purchase) se trimit din server, dar și pixelul GA4 din browser este activ — comenzile pot fi numărate de două ori. Lasă o singură cale pentru comenzi.', 'adc-marketing'),
+                    'text'     => __('Comenzile GA4 (purchase) se trimit din server, dar și pixelul GA4 din browser este activ: comenzile pot fi numărate de două ori. Lasă o singură cale pentru comenzi.', 'adc-marketing'),
                 );
             }
         }
@@ -258,7 +306,7 @@ final class ADC_Admin_Tab_Platforms implements ADC_Admin_Tab_Interface
                 'id'       => 'sgtm_missing_url',
                 'platform' => 'sgtm',
                 'fix_tab'  => 'gtm',
-                'text'     => __('Server GTM este activat, dar lipsește URL-ul containerului server — transportul prin propriul domeniu nu poate funcționa.', 'adc-marketing'),
+                'text'     => __('Server GTM este activat, dar lipsește URL-ul containerului server: transportul prin propriul domeniu nu poate funcționa.', 'adc-marketing'),
             );
         }
 
@@ -269,6 +317,24 @@ final class ADC_Admin_Tab_Platforms implements ADC_Admin_Tab_Interface
             'rows'         => $rows,
             'warnings'     => $warnings,
         );
+    }
+
+    /**
+     * The platform's own browser id (Meta pixel id, GA4 measurement id,
+     * TikTok pixel code). Empty when the merchant never saved one.
+     *
+     * @param string $slug Platform slug (settings group).
+     * @param array  $s    Platform settings (ADC_Settings::all).
+     * @return string
+     */
+    private static function platform_id(string $slug, array $s): string
+    {
+        return trim(match ($slug) {
+            'meta'   => (string) ($s['pixel_id'] ?? ''),
+            'ga4'    => (string) ($s['measurement_id'] ?? ''),
+            'tiktok' => (string) ($s['pixel_code'] ?? ''),
+            default  => '',
+        });
     }
 
     /**
@@ -293,7 +359,7 @@ final class ADC_Admin_Tab_Platforms implements ADC_Admin_Tab_Interface
     }
 
     /**
-     * Render the tab inner HTML (no form tag, no nonce, no inputs — the
+     * Render the tab inner HTML (no form tag, no nonce, no inputs; the
      * shell wraps read-only tabs too, minus the save bar).
      */
     public function render(): void
@@ -331,10 +397,23 @@ final class ADC_Admin_Tab_Platforms implements ADC_Admin_Tab_Interface
                 . esc_html__('Modifică', 'adc-marketing')
                 . '</a></td>';
 
-            // Server column: on/off with text (never colour alone).
-            echo '<td><span class="adc-platforms-server adc-platforms-server--' . ($row['server_enabled'] ? 'on' : 'off') . '">'
-                . '<span class="adc-platforms-dot" aria-hidden="true">' . ($row['server_enabled'] ? '✓' : '–') . '</span>'
-                . ($row['server_enabled'] ? esc_html__('Activ', 'adc-marketing') : esc_html__('Inactiv', 'adc-marketing'))
+            // Server column: state with icon + text (never colour alone).
+            // 'incomplete' means the toggle is on but the credentials are
+            // missing, so the channel cannot deliver yet.
+            $server_state = (string) ($row['server_state'] ?? 'off');
+            $server_label = match ($server_state) {
+                'ok'         => __('Activ', 'adc-marketing'),
+                'incomplete' => __('Pornit, fără date', 'adc-marketing'),
+                default      => __('Inactiv', 'adc-marketing'),
+            };
+            $server_icon = match ($server_state) {
+                'ok'         => '✓',
+                'incomplete' => '!',
+                default      => '−',
+            };
+            echo '<td><span class="adc-platforms-server adc-platforms-server--' . esc_attr($server_state) . '">'
+                . '<span class="adc-platforms-dot" aria-hidden="true">' . esc_html($server_icon) . '</span>'
+                . esc_html($server_label)
                 . '</span></td>';
 
             // State column: computed, icon + text.
@@ -406,7 +485,7 @@ final class ADC_Admin_Tab_Platforms implements ADC_Admin_Tab_Interface
             'ok'   => '✓',
             'warn' => '!',
             'bad'  => '✕',
-            default => '–',
+            default => '−',
         };
     }
 }

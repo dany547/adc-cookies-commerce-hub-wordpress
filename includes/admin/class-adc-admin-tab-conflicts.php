@@ -235,7 +235,7 @@ final class ADC_Admin_Tab_Conflicts implements ADC_Admin_Tab_Interface, ADC_Modu
         } else {
             echo '<ul class="adc-conflicts-plugins">';
             foreach ($plugins as $plugin) {
-                echo '<li><strong>' . esc_html((string) ($plugin['label'] ?? '')) . '</strong> — '
+                echo '<li><strong>' . esc_html((string) ($plugin['label'] ?? '')) . '</strong>: '
                     . esc_html(self::domain_label((string) ($plugin['domain'] ?? '')))
                     . '</li>';
             }

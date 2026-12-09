@@ -73,7 +73,6 @@ final class ADC_Admin_Promo
         );
         ?>
         <aside class="adc-promo" aria-labelledby="adc-promo-title" data-adc-promo>
-            <span class="adc-promo__aurora" aria-hidden="true"></span>
             <div class="adc-promo__body">
                 <p class="adc-promo__title" id="adc-promo-title"><?php esc_html_e('Dorești o soluție personalizată pentru afacerea ta?', 'adc-marketing'); ?></p>
                 <p class="adc-promo__text"><?php esc_html_e('Echipa Adcelerum construiește integrări, automatizări și funcționalități pe măsura magazinului tău.', 'adc-marketing'); ?></p>

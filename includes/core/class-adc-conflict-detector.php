@@ -557,7 +557,7 @@ final class ADC_Conflict_Detector
                     'title'    => __('Alt instrument de consimțământ detectat', 'adc-marketing'),
                     'detail'   => sprintf(
                         /* translators: %s: plugin names, comma separated. */
-                        __('%s este activ, dar bannerul propriu este oprit — cele două nu se suprapun.', 'adc-marketing'),
+                        __('%s este activ, dar bannerul propriu este oprit, deci cele două nu se suprapun.', 'adc-marketing'),
                         $names
                     ),
                     'action'   => '',
@@ -670,7 +670,7 @@ final class ADC_Conflict_Detector
                     ),
                     'detail'   => sprintf(
                         /* translators: 1: plugin names, 2: platform name. */
-                        __('%1$s încarcă %2$s, iar pluginul propriu are %2$s oprit — nu se suprapune.', 'adc-marketing'),
+                        __('%1$s încarcă %2$s, iar pluginul propriu are %2$s oprit, deci nu se suprapune.', 'adc-marketing'),
                         $list,
                         $platform_label
                     ),
@@ -713,7 +713,7 @@ final class ADC_Conflict_Detector
                     'title'    => __('Containerul propriu se încarcă de două ori', 'adc-marketing'),
                     'detail'   => sprintf(
                         /* translators: 1: GTM container id, 2: number of occurrences. */
-                        _n('Containerul %1$s apare de %2$d ori în HTML-ul paginii.', 'Containerul %1$s apare de %2$d ori în HTML-ul paginii.', $count, 'adc-marketing'),
+                        _n('Containerul %1$s apare o dată în HTML-ul paginii.', 'Containerul %1$s apare de %2$d ori în HTML-ul paginii.', $count, 'adc-marketing'),
                         $own_gtm,
                         $count
                     ),
@@ -726,7 +726,7 @@ final class ADC_Conflict_Detector
                     'title'    => __('Containerul GTM se încarcă înainte de consimțământ', 'adc-marketing'),
                     'detail'   => sprintf(
                         /* translators: %s: GTM container id. */
-                        __('Modul „doar după consimțământ” este activ, dar containerul %s apare deja în HTML-ul paginii — semn de snippet hardcodat în temă sau în alt plugin. Etichetele pot porni fără consimțământ.', 'adc-marketing'),
+                        __('Modul „doar după consimțământ” este activ, dar containerul %s apare deja în HTML-ul paginii (semn de snippet hardcodat în temă sau în alt plugin). Etichetele pot porni fără consimțământ.', 'adc-marketing'),
                         $own_gtm
                     ),
                     'action'   => __('Eliminați snippet-ul hardcodat; lăsați încărcarea exclusiv pluginului, după consimțământ.', 'adc-marketing'),
@@ -795,7 +795,7 @@ final class ADC_Conflict_Detector
                     ),
                     'detail'   => sprintf(
                         /* translators: 1: platform name, 2: comma separated ids. */
-                        __('Pagina conține inițializarea %1$s (%2$s) din altă sursă. Pluginul propriu are %1$s pe „%3$s” — verificați să nu rulați aceeași etichetă de două ori.', 'adc-marketing'),
+                        __('Pagina conține inițializarea %1$s (%2$s) din altă sursă. Pluginul propriu are %1$s pe „%3$s”; verificați să nu rulați aceeași etichetă de două ori.', 'adc-marketing'),
                         $label,
                         $found,
                         'gtm' === $mode ? __('prin GTM', 'adc-marketing') : __('oprit', 'adc-marketing')

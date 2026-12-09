@@ -1,0 +1,254 @@
+/* Adcelerum Commerce Hub — Offers tab: offer navigation, campaign sections and
+ * offer header with the engine switch.
+ *
+ * Tab, switch and state label components come from adc-hub-components.css. The
+ * offer navigation sits outside the tab body, on the hub spacing scale. The
+ * Offers tab body renders inside `.adc-hub-legacy`, which redefines the spacing
+ * scale (0=4, 1=8, 2=16, 3=24px); every var(--adc-space-*) below uses that
+ * scale. Gaps with no legacy token are written in px.
+ *
+ * Selectors chain extra classes on purpose: this file has no guaranteed print
+ * order against the component and shell styles, and the switch also has to beat
+ * the dark bridge for legacy checkboxes and the WordPress core checkbox rules.
+ */
+
+/* ---------- Offer row ---------- */
+/* Layout comes from the shell's .adc-tabs--sub; only the state label is spaced. */
+[data-adc-offers-nav] .adc-offers-nav__label + .adc-state {
+    margin-inline-start: var(--adc-space-2);
+}
+
+/* ---------- View body flow ---------- */
+.adc-hub .adc-offers-view {
+    min-width: 0;
+}
+
+/* The shell spaces only direct children of the tab card, so the view wrapper
+   repeats that rhythm for its own children. */
+.adc-hub .adc-offers-view > * {
+    margin-block: 0;
+}
+
+.adc-hub .adc-offers-view > * + * {
+    margin-block-start: var(--adc-space-2);
+}
+
+.adc-hub .adc-offers-view > * + :is(.adc-admin-section-head, h3) {
+    margin-block-start: var(--adc-shell-gap);
+}
+
+.adc-hub .adc-offers-view > :is(h3, h4) + :is(p, .description) {
+    margin-block-start: 4px;
+}
+
+/* Subsections never outrank the 16px offer head, and never drop below the
+   14px body text under them: 14/600, separated by the section gap. */
+.adc-hub .adc-offers-view .adc-admin-section-head h2 {
+    font-size: var(--adc-text-sm);
+}
+
+/* ---------- Offer header ---------- */
+/* First block of the card: the card padding is its only top space (the offer
+   navigation sits outside the card). */
+.adc-hub .adc-offers-view > .adc-offers-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--adc-space-2);
+    margin-block: 0;
+}
+
+.adc-hub .adc-offers-head__text {
+    min-width: 0;
+}
+
+.adc-hub .adc-offers-head__text h2 {
+    margin: 0;
+    font-size: var(--adc-text-md);
+    font-weight: 600;
+}
+
+.adc-hub .adc-offers-head__text p {
+    max-width: 74ch;
+    margin: 4px 0 0;
+    color: var(--adc-text-muted);
+    font-size: var(--adc-text-sm);
+    line-height: 1.5;
+}
+
+.adc-hub .adc-offers-head__toggle {
+    flex: 0 0 auto;
+}
+
+/* The whole label is the hit target: 36px, 44px on small screens. */
+.adc-hub .adc-offers-head__toggle .adc-switch-wrap {
+    min-height: var(--adc-control-h);
+    gap: var(--adc-space-1);
+}
+
+/* ---------- Compact switch, both themes ---------- */
+.adc-hub .adc-offers-head .adc-offers-head__toggle .adc-switch[role="switch"] {
+    width: 32px;
+    min-width: 32px;
+    height: 18px;
+    min-height: 18px;
+    border-color: var(--adc-border-control);
+    background-color: var(--adc-surface-subtle);
+}
+
+.adc-hub .adc-offers-head .adc-offers-head__toggle .adc-switch[role="switch"]:checked {
+    border-color: var(--adc-action-bg);
+    background-color: var(--adc-action-bg);
+}
+
+/* Resets WordPress core's check glyph so the knob stays a plain disc. */
+.adc-hub .adc-offers-head .adc-offers-head__toggle .adc-switch[role="switch"]::before {
+    content: "";
+    float: none;
+    width: 12px;
+    height: 12px;
+    margin: 0;
+}
+
+.adc-hub .adc-offers-head .adc-offers-head__toggle .adc-switch[role="switch"]:checked::before {
+    content: "";
+    float: none;
+    width: 12px;
+    height: 12px;
+    margin: 0;
+    inset-inline-start: 16px;
+    background: var(--adc-action-text);
+}
+
+/* ---------- Campaign sections ---------- */
+.adc-hub .adc-tabs--sub.adc-offers-sections {
+    margin-block-start: var(--adc-space-2);
+}
+
+/* 4px keeps the focus ring inside the scrollable list. */
+.adc-hub .adc-offers-sections .adc-tabs__list {
+    padding-block: 4px;
+}
+
+.adc-hub .adc-tabs__link.adc-offers-sections__link {
+    padding-inline: 12px;
+    font-size: var(--adc-text-sm);
+    font-weight: 500;
+}
+
+.adc-hub .adc-tabs__link.adc-offers-sections__link[aria-current] {
+    font-weight: 600;
+}
+
+.adc-hub .adc-offers-section-title {
+    font-size: var(--adc-text-sm);
+    font-weight: 600;
+}
+
+/* ---------- Bundle rules table ---------- */
+/* Seven columns of controls: below this width .adc-table-wrap scrolls the
+   table, so the page itself never scrolls sideways. */
+.adc-hub .adc-offers-rules-wrap > table {
+    min-width: 64rem;
+}
+
+.adc-hub .adc-offers-rules-wrap:focus-visible {
+    outline: 2px solid var(--adc-focus);
+    outline-offset: 2px;
+}
+
+@media (max-width: 767px) {
+    .adc-hub .adc-offers-view > .adc-offers-head {
+        flex-direction: column;
+        gap: var(--adc-space-1);
+    }
+}
+
+/* ---------- WooCommerce enhanced select (bundle rule rows) ----------
+   `wc-enhanced-select` turns the two product pickers of every rule row into
+   select2 widgets. WooCommerce's select2.css is light-only and draws a 28px
+   white control, so the row pickers are re-pointed at the v3 tokens here;
+   --adc-control-h already resolves to 36px and to 44px below 768px
+   (adc-hub-tokens.css breakpoints), so no extra media query is needed.
+   WooCommerce's stylesheet loads after this file, so every selector below
+   outranks the one it replaces instead of relying on source order. */
+
+/* Row control: 36/44px tall, token border and surface. */
+.adc-hub .adc-offers-rules-wrap .select2-container--default .select2-selection--single {
+    height: var(--adc-control-h);
+    border-color: var(--adc-border-control);
+    background: var(--adc-surface);
+}
+
+.adc-hub .adc-offers-rules-wrap .select2-container--default .select2-selection--single .select2-selection__rendered {
+    line-height: calc(var(--adc-control-h) - 2px);
+    color: var(--adc-text);
+}
+
+.adc-hub .adc-offers-rules-wrap .select2-container--default .select2-selection--single .select2-selection__arrow {
+    height: calc(var(--adc-control-h) - 2px);
+}
+
+.adc-hub .adc-offers-rules-wrap .select2-container--default .select2-selection--single .select2-selection__placeholder {
+    color: var(--adc-text-muted);
+}
+
+/* select2 appends the panel to <body>, outside .adc-hub: there only the :root
+   token mirror (admin-shell.css §7) is reachable, so each v3 token falls back to
+   its legacy root equivalent instead of resolving to nothing. */
+.wp-admin .select2-container--open .select2-dropdown {
+    background: var(--adc-surface);
+    border-color: var(--adc-border);
+    color: var(--adc-text, var(--adc-ink));
+}
+
+.wp-admin .select2-container--open .select2-search__field {
+    background: var(--adc-surface);
+    border-color: var(--adc-border-control, var(--adc-border));
+    color: var(--adc-text, var(--adc-ink));
+}
+
+.wp-admin .select2-container--open .select2-results__option {
+    color: var(--adc-text, var(--adc-ink));
+}
+
+.wp-admin .select2-container--open .select2-results__option--load-more,
+.wp-admin .select2-container--open .select2-results__option[aria-disabled="true"],
+.wp-admin .select2-container--open .select2-results__option--group .select2-results__group {
+    color: var(--adc-text-muted, var(--adc-muted));
+}
+
+.wp-admin .select2-container--open .select2-results__option--highlighted[aria-selected] {
+    background: var(--adc-selected-bg, var(--adc-surface-subtle));
+    color: var(--adc-text, var(--adc-ink));
+}
+
+/* Dark theme: the portal cannot inherit .adc-hub[data-theme="dark"], so it is
+   matched through :has() and takes the dark token family. Browsers without
+   :has() keep the light :root values (unchanged behaviour). */
+body:has(.adc-hub[data-theme="dark"]) .select2-container--open .select2-dropdown {
+    background: var(--adc-surface-dark);
+    border-color: var(--adc-border-dark);
+    color: var(--adc-ink-on-dark);
+}
+
+body:has(.adc-hub[data-theme="dark"]) .select2-container--open .select2-search__field {
+    background: var(--adc-surface-dark-raised);
+    border-color: var(--adc-border-dark);
+    color: var(--adc-ink-on-dark);
+}
+
+body:has(.adc-hub[data-theme="dark"]) .select2-container--open .select2-results__option {
+    color: var(--adc-ink-on-dark);
+}
+
+body:has(.adc-hub[data-theme="dark"]) .select2-container--open .select2-results__option--load-more,
+body:has(.adc-hub[data-theme="dark"]) .select2-container--open .select2-results__option[aria-disabled="true"],
+body:has(.adc-hub[data-theme="dark"]) .select2-container--open .select2-results__option--group .select2-results__group {
+    color: var(--adc-muted-on-dark);
+}
+
+body:has(.adc-hub[data-theme="dark"]) .select2-container--open .select2-results__option--highlighted[aria-selected] {
+    background: var(--adc-surface-dark-raised);
+    color: var(--adc-ink-on-dark);
+}

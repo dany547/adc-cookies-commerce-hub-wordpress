@@ -191,6 +191,9 @@ final class ADC_Admin_Tab_Settings implements ADC_Admin_Tab_Interface
                 if (!empty($quantity['enabled'])) {
                     return 'on';
                 }
+                if (class_exists('ADC_Offers_Bundles') && !empty(ADC_Settings::all(ADC_Offers_Bundles::GROUP)['enabled'])) {
+                    return 'on';
+                }
                 if (empty($mass['enabled'])) {
                     return 'off';
                 }
@@ -214,7 +217,7 @@ final class ADC_Admin_Tab_Settings implements ADC_Admin_Tab_Interface
 
         ADC_Admin_Help::section(
             __('Toate setările, într-un singur loc', 'adc-marketing'),
-            __('Starea este calculată din valorile salvate. Deschide zona de care ai nevoie — fiecare tab își salvează propriile câmpuri.', 'adc-marketing')
+            __('Starea este calculată din valorile salvate. Deschide zona de care ai nevoie, deoarece fiecare tab își salvează propriile câmpuri.', 'adc-marketing')
         );
 
         echo '<table class="widefat striped adc-settings-index">';
@@ -224,13 +227,18 @@ final class ADC_Admin_Tab_Settings implements ADC_Admin_Tab_Interface
             . '<th scope="col"><span class="screen-reader-text">' . esc_html__('Deschide', 'adc-marketing') . '</span></th>'
             . '</tr></thead>';
 
+        // A group whose only row repeats its name needs no group heading.
+        $group_sizes = array_count_values(array_map('strval', array_column($rows, 'group')));
+
         $current_group = '';
         echo '<tbody>';
         foreach ($rows as $row) {
             if ((string) $row['group'] !== $current_group) {
                 $current_group = (string) $row['group'];
-                echo '<tr class="adc-settings-index-group"><th scope="colgroup" colspan="3">'
-                    . esc_html($current_group) . '</th></tr>';
+                if (1 !== $group_sizes[$current_group] || (string) $row['label'] !== $current_group) {
+                    echo '<tr class="adc-settings-index-group"><th scope="colgroup" colspan="3">'
+                        . esc_html($current_group) . '</th></tr>';
+                }
             }
 
             $url   = admin_url('admin.php?page=' . ADC_Admin_Shell::PAGE_SLUG . '&tab=' . rawurlencode((string) $row['slug']));
@@ -239,7 +247,7 @@ final class ADC_Admin_Tab_Settings implements ADC_Admin_Tab_Interface
             echo '<tr>';
             echo '<th scope="row">' . esc_html((string) $row['label']) . '</th>';
             echo '<td>' . self::state_badge($state) . '</td>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built and escaped in state_badge().
-            echo '<td><a class="button button-small" href="' . esc_url($url) . '">'
+            echo '<td class="adc-settings-index__action"><a class="button" href="' . esc_url($url) . '">'
                 . esc_html__('Deschide', 'adc-marketing') . '</a></td>';
             echo '</tr>';
         }
@@ -255,13 +263,13 @@ final class ADC_Admin_Tab_Settings implements ADC_Admin_Tab_Interface
     private static function state_badge(?string $state): string
     {
         if (null === $state) {
-            return '<span class="adc-settings-state adc-settings-state--na" aria-hidden="true">—</span>'
+            return '<span class="adc-settings-state adc-settings-state--na" aria-hidden="true">-</span>'
                 . '<span class="screen-reader-text">' . esc_html__('Fără comutator', 'adc-marketing') . '</span>';
         }
 
         $map = array(
             'on'      => array('icon' => '✓', 'label' => __('Activ', 'adc-marketing')),
-            'off'     => array('icon' => '–', 'label' => __('Dezactivat', 'adc-marketing')),
+            'off'     => array('icon' => '-', 'label' => __('Dezactivat', 'adc-marketing')),
             'partial' => array('icon' => '!', 'label' => __('Configurare incompletă', 'adc-marketing')),
         );
         $entry = $map[$state] ?? $map['off'];

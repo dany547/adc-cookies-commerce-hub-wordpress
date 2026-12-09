@@ -1,15 +1,15 @@
 
-ADC Cookies Commerce Hub — Product Feeds & Smart Feeds
+ADC Cookies Commerce Hub: Product Feeds & Smart Feeds
 
 Technical Implementation Specification / Agent Handoff
-Versiune: 1.1 — 20.10.2026 · adaptată la codul de pe main (Git tree SHA 49c29d6ef4b9eb6d64935f7df95e698433d6417e)
+Versiune: 1.1 (20.10.2026), adaptată la codul de pe main (Git tree SHA 49c29d6ef4b9eb6d64935f7df95e698433d6417e)
 Proiect existent:
 https://github.com/dany547/adc-cookies-commerce-hub-wordpress/tree/main
 Scope: doar feed-uri de produse și Smart Feeds; fără rescrierea consent manager, analytics sau core.
 
     Status audit: Am inspectat prin conexiunea GitHub arborele complet al repo-ului și fișierele de bootstrap, autoload, administrație, analytics, evenimente, instalare, release și CI. Aceasta este o revizie statică read-only, nu un test runtime WordPress. Clasele noi și API-urile rămân propuneri; agentul verifică din nou branch-ul/commitul și execută testele local înainte de cod. Nu dubla consent, analytics sau tracking.
 
-REPO FACTS — audit static confirmat (nu modifica fără ADR)
+REPO FACTS: audit static confirmat (nu modifica fără ADR)
 Componentă	Real în repo main	Implicație pentru Feed
 Bootstrap	adc-marketing.php, plugin v2.2.4, PHP 8.2+, WP 6.8+, WooCommerce 9.5+	păstrează plugin slug adc-marketing, constante și semver; modul în aceeași instalare
 Registry	includes/class-adc-marketing.php → ADC_Marketing::boot_modules() cu clase ADC_* ce implementează ADC_Module_Interface	adaugă ADC_Feed_Module, fără bootstrap paralel
@@ -19,7 +19,7 @@ Analytics traffic	adc_analytics_traffic: stat_date, stat_hour, channel, page_typ
 Analytics commerce	adc_analytics_products_daily: stat_date, currency, product_id, units, items_net, items_tax, refund_units, refund_net, refund_tax; ADC_Analytics_Commerce + ADC_Analytics_Store	sursă principală pentru Top Sellers/Revenue; nu crea tabel paralel de product metrics
 Variații în comenzi	ADC_Analytics_Commerce::line_product_id() folosește get_product_id() (părinte), fallback variation ID	rankings comerciale sunt per părinte, nu per SKU de variație; exportul feed rămâne pe variații
 Data semantics	evenimentele order_paid sunt deduplicate prin ledger; refund separat; site-local stat_date, pe monede separate	units_net = units - refund_units, revenue_net = items_net - refund_net; nu recalcula din total_sales lifetime
-Analytics availability	ADC_Analytics_Settings::commerce_enabled()/traffic_enabled() necesită enabled_* + *_ack, implicit false; min_cell_count între 3–50	reguli dependent de datele inaccesibile = indisponibile, cu explicație; fără bypass la gating
+Analytics availability	ADC_Analytics_Settings::commerce_enabled()/traffic_enabled() necesită enabled_* + *_ack, implicit false; min_cell_count între 3-50	reguli dependent de datele inaccesibile = indisponibile, cu explicație; fără bypass la gating
 Data privacy	ADC_Analytics_Traffic fără cookie/IP/user_id; exclude GPC/DNT, bot/prefetch, admin, search, query-string etc.	views reprezintă doar accesări eligibile, cu subnumărare posibilă; „conversion rate” nu este KPI exact
 Raportare	ADC_Analytics_Reports::top_products() limitează top la 100 și afișează units brute cu suppressions; ADC_Analytics_Store::product_rows() are parametru limit validat dar întoarce toate rândurile perioadei	Smart Engine are nevoie de reader SQL agregat/paginat nou, numai pentru citire, nu să reutilizeze direct lista top existentă
 Tracking IDs	ADC_Event_Builder::item_id_for() citește ADC_Settings::get('events','item_id_source','id'): id, sku, gla; gla citește _wc_gla_id; fallback la ID	feed item IDs trebuie reconciliate cu strategia curentă, per variație, și cu Meta/TikTok content_ids
@@ -36,7 +36,7 @@ Punctele de modificare recomandate, concrete
     includes/admin/class-adc-admin-tab-feeds.php: admin UI pe același shell, asset-uri assets/css/admin-feeds.css, assets/js/admin-feeds.js, enqueue condițional doar pentru tab.
     includes/feeds/: class-adc-feed-module.php, class-adc-feed-schema.php, class-adc-feed-settings.php, class-adc-feed-catalog.php, class-adc-feed-metrics.php, class-adc-feed-rules.php, class-adc-feed-mapper.php, class-adc-feed-generator.php, class-adc-feed-scheduler.php, class-adc-feed-rest.php și profile/writers după nevoie. Nume propuse ce respectă autoloader-ul existent, nu contracte deja implementate.
     includes/core/class-adc-installer.php și uninstall.php: activează, upgradează și șterge numai datele modulului feed, urmând opt-in-ul la wipe al pluginului și fără modificarea schema analytics existentă.
-    tests/feeds/*-test.php, bin/feed-smoke.sh (sau extinde smoke-ul actual), .github/workflows/ci.yml: teste deterministe pe PHP 8.2–8.5, verificarea buildului ZIP și E2E doar într-un mediu WP de test.
+    tests/feeds/*-test.php, bin/feed-smoke.sh (sau extinde smoke-ul actual), .github/workflows/ci.yml: teste deterministe pe PHP 8.2-8.5, verificarea buildului ZIP și E2E doar într-un mediu WP de test.
     README.md și README.txt, CHANGELOG.md: documentează feature, limite, extensibilitate și upgrade; sincronizează versiunea doar prin workflowul/release tooling deja existent, NU manual în afara SemVer.
 
 Nu cere modificarea fișierelor consent/analytics/tracking pentru a livra feed-uri. Extinde doar punctele de integrare strict necesare. Dacă un câmp nou de metrică devine indispensabil, propune separat un ADR și schema delta, nu migrarea silentioasă a tabelelor de analytics.
@@ -44,13 +44,13 @@ Nu cere modificarea fișierelor consent/analytics/tracking pentru a livra feed-u
 
 Implementarea unui modul WooCommerce-first, activabil independent, cu:
 
-    Standard Feed Builder — Google Merchant Center / Shopping, Meta Commerce Catalog, TikTok Commerce Product Catalog, plus Custom Feeds configurabile.
-    Smart Feed Engine — reguli de selecție pe vânzări WooCommerce, popularitate agregată (doar date colectate legal și disponibile în plugin), conversie, categorii, vechime, disponibilitate și filtre.
-    Feed Delivery — URL de feed accesibil platformelor, export manual, regenerare programată, validare, previzualizare și diagnostice.
-    Segmentare în catalogul principal — Google custom_label_0–custom_label_4, Meta internal_label, TikTok custom_label_0–custom_label_4; opțiuni de Smart Subfeeds când utilizatorul vrea fișiere separate.
+    Standard Feed Builder: Google Merchant Center / Shopping, Meta Commerce Catalog, TikTok Commerce Product Catalog, plus Custom Feeds configurabile.
+    Smart Feed Engine: reguli de selecție pe vânzări WooCommerce, popularitate agregată (doar date colectate legal și disponibile în plugin), conversie, categorii, vechime, disponibilitate și filtre.
+    Feed Delivery: URL de feed accesibil platformelor, export manual, regenerare programată, validare, previzualizare și diagnostice.
+    Segmentare în catalogul principal: Google custom_label_0..custom_label_4, Meta internal_label, TikTok custom_label_0..custom_label_4; opțiuni de Smart Subfeeds când utilizatorul vrea fișiere separate.
 
 Nu implementa în această fază: aplicație SaaS, tracking nou fără consimțământ, identificare cross-device, conectare OAuth la marketplace, sincronizare directă a comenzilor și stocurilor în marketplace-uri, pricing intelligence extern, suport garantat pentru eMAG/Amazon fără specificațiile destinației.
-1. Faza 0 obligatorie — Auditul codului existent
+1. Faza 0 obligatorie: Auditul codului existent
 
 Înainte de prima modificare:
 
@@ -140,7 +140,7 @@ Surse de câmp: Woo built-in, meta keys în allowlist, taxonomy, constantă, atr
 Exemplu: salePrice ← sale_price (0.00, RON), productCode ← sku || feed_item_id, stock ← map(instock→1, outofstock→0). Validează cheile XML/JSON și escaping-ul; CSV protejat la injectarea de formule la export destinat Excel (mod explicit configurabil; nu modifica valori consumate de platforme).
 
 Marketplace-specific: eMAG, Amazon, Ocazii etc. pornesc ca Custom Template / Bring Your Own Specification. Nu declara integrare oficială dacă platforma cere autentificare/API, transformări sau sincronizare bilaterală; acestea devin adaptoare dedicate ulterioare. Posibil import/export JSON pentru a distribui configurațiile de mapping, cu schemă versionată și validată.
-5. Smart Feed Engine — metrici, reguli și scoruri
+5. Smart Feed Engine: metrici, reguli și scoruri
 
 Ferestre: preset 7, 14, 30, 60, 90 zile sau custom cu dată inițială/finală; default 30d. Utilizează calendarul site-local folosit deja în coloana stat_date și în ADC_Analytics_Reports::range(), nu compara direct cu date UTC fără conversie. Întotdeauna folosește datele din fereastra selectată, nu total_sales lifetime pentru top 30 zile.
 5.1 Metrici
@@ -172,13 +172,13 @@ Trending determinist: definește velocity_7 = views_last_7 / 7, velocity_prev = 
 id, name, type, window_days, page_scope (site/global/term/manual collection), eligibility_filters (published/purchasable/stock/price/category/tag/brand), metric, sort_direction, min_thresholds, limit (5/10/20/50/100/custom bounded), refresh_interval, fallback_mode (empty sau static selection explicit), segment_key.
 
 Un produs poate intra în mai multe segmente. Rezolvă conflictele între top_seller și low_seller printr-o ordine explicită pe fiecare slot de label și preview. Calculul nu trebuie să depindă de evenimente individuale sau identificatori de vizitatori. Expune coverage și last_metric_update lângă fiecare Smart Feed.
-6. Persistență propusă — adaptați la repo
+6. Persistență propusă (adaptați la repo)
 
 Tabele WordPress cu $wpdb->prefix și dbDelta/migration versioning; numele sunt orientative:
 
-    adc_feeds — config/metadata (id, slug, type, channel, format, config_json, status, created_at, updated_at).
-    adc_feed_runs — istoric limitat (run_id, feed_id, started_at, finished_at, status, products_examined, products_exported, errors, warnings, snapshot_hash, error_summary).
-    adc_feed_membership — feed_id, item_id, score, rank, computed_at; doar unde ajută la preview/diff, nu obligatoriu materializat pentru toate feed-urile.
+    adc_feeds: config/metadata (id, slug, type, channel, format, config_json, status, created_at, updated_at).
+    adc_feed_runs: istoric limitat (run_id, feed_id, started_at, finished_at, status, products_examined, products_exported, errors, warnings, snapshot_hash, error_summary).
+    adc_feed_membership: feed_id, item_id, score, rank, computed_at; doar unde ajută la preview/diff, nu obligatoriu materializat pentru toate feed-urile.
     Nu adăuga tabel de analytics pentru Smart Feeds. Folosește direct, read-only, ADC_Analytics_Schema::PRODUCTS / TRAFFIC; dacă este nevoie de un cache pentru calculul segmentelor, folosește adc_feed_membership strict pentru rezultate derivate, cu computed_at, source_coverage și versioning. Nu rescrie tabelele analitice.
 
 Elimină propunerea unei noi tabele de produse agregate! Nu se creează adc_product_metrics_daily fiindcă există deja adc_analytics_products_daily și adc_analytics_traffic (ținute de ADC_Analytics_Schema). Creează cel mult adc_feeds, adc_feed_runs, adc_feed_membership și adc_feed_snapshots dacă justifici materializarea. ADC_Feed_Metrics face interogări read-only agregate și paginate pe tabelele actuale. Evită ADC_Analytics_Reports::top_products() pentru ranking raw: este plafonat la 100, are suppressed values și sortează pe units brute; evita ADC_Analytics_Store::product_rows() pentru cataloage mari pentru că limit nu este aplicat SQL în metoda inspectată. Reutilizează datele și convențiile de date/monede/gating, dar implementează queryuri GROUP BY product_id, SUM(...), filtrate și paginate, cu query plan/index evaluate în benchmark.
@@ -197,7 +197,7 @@ Păstrează configurarea în JSON cu versiune de schemă explicită, validate la
     Validează orice câmp custom și filtrare; fără SQL concatenat cu input nesigur, fără path traversal, SSRF sau executare de expresii programabile.
     Lazy-loading: niciun impact frontend pentru vizitatori în afara serviciilor de analytics deja existente.
     Refolosește strategia demonstrată de ADC_Analytics_Commerce: Action Scheduler cu acțiuni unice când este disponibil, fallback WP-Cron; grup dedicat adc-feeds, hook de exemplu adc_feed_generate, retries idempotente și scheduler separat. Nu rula generarea completă în admin request. WP-Cron fără trafic poate întârzia execuția: documentează cron real/server.
-    Streaming în chunk-uri 100–500 produse configurabil (măsurat), lock per feed pentru a evita concurența, retry cu backoff, job idempotent; nu păstra toate rândurile în memorie pentru magazine mari.
+    Streaming în chunk-uri 100-500 produse configurabil (măsurat), lock per feed pentru a evita concurența, retry cu backoff, job idempotent; nu păstra toate rândurile în memorie pentru magazine mari.
     Debounce pentru save_post_product, schimbări de stoc/preț, status comandă sau refund: marchează feedul dirty și planifică regenerare, nu lansează generare imediată la fiecare hook.
     Cleanup snapshots vechi/runs, limite de retenție și opțiune de ștergere completă la dezinstalare, fără ștergere implicită a metricilor altor module.
     HPOS: comenzi prin WooCommerce CRUD/wc_get_orders, nu raw wp_posts/wp_postmeta; pentru metrici istorice voluminoase, import agregat în pagini și actualizări incrementale idempotente.
@@ -225,7 +225,7 @@ Namespace REST: verifică rutele existente din ADC_Tracking_Rest și ADC_Consent
     GET /smart-rules/presets, POST /smart-rules/preview
     GET /catalog/field-sources (doar câmpuri disponibile efectiv)
 
-Route de download public separată de REST administrativ; JSON response fără secrete, filesystem paths sau stack traces. Permisiuni administrative și nonces pentru browser. Adaugă hooks PHP publice pentru extindere: adc_feed_profiles, adc_feed_field_sources, adc_feed_transformers, adc_feed_product_eligibility — doar dacă nu există un mecanism de extensibilitate deja implementat.
+Route de download public separată de REST administrativ; JSON response fără secrete, filesystem paths sau stack traces. Permisiuni administrative și nonces pentru browser. Adaugă hooks PHP publice pentru extindere: adc_feed_profiles, adc_feed_field_sources, adc_feed_transformers, adc_feed_product_eligibility (doar dacă nu există un mecanism de extensibilitate deja implementat).
 10. Edge cases și verificări funcționale
 
     Simple product; variable product cu două variații (preț, stoc, imagine, link diferit); virtual/downloadable; produs privat/draft/hidden; fără imagine; fără SKU; preț 0; fără stoc; backorders; promo cu dată de expirare.
@@ -256,19 +256,19 @@ Route de download public separată de REST administrativ; JSON response fără s
 
 12. Plan de implementare și livrabile agent
 
-PR 0 — Discovery / confirmare audit: verifică lista REPO FACTS față de HEAD, confirmă exact strategia item IDs și meniul, notează ADR pentru variații + snapshot storage; rulează baseline CI/smoke. Fără features.
+PR 0 (Discovery / confirmare audit): verifică lista REPO FACTS față de HEAD, confirmă exact strategia item IDs și meniul, notează ADR pentru variații + snapshot storage; rulează baseline CI/smoke. Fără features.
 
-PR 1 — Feed Core: ADC_Feed_Module, autoload, schema proprie, tab Catalog > Feeds, normalized Woo catalog, Google profil, RSS writer, feed config CRUD, snapshot server, Action Scheduler grup adc-feeds, teste + version/release checks.
+PR 1 (Feed Core): ADC_Feed_Module, autoload, schema proprie, tab Catalog > Feeds, normalized Woo catalog, Google profil, RSS writer, feed config CRUD, snapshot server, Action Scheduler grup adc-feeds, teste + version/release checks.
 
-PR 2 — Profiles: Meta + TikTok Commerce, mapping de variații, prices/enum/brands, diagnostics channel-specific, golden fixtures.
+PR 2 (Profiles): Meta + TikTok Commerce, mapping de variații, prices/enum/brands, diagnostics channel-specific, golden fixtures.
 
-PR 3 — Custom Builder: field registry, custom mapping și transformări declarative, UI editor/preview, export JSON/CSV/XML/TSV, template import/export validat.
+PR 3 (Custom Builder): field registry, custom mapping și transformări declarative, UI editor/preview, export JSON/CSV/XML/TSV, template import/export validat.
 
-PR 4 — Smart Metrics & Rules: ADC_Feed_Metrics read-only pe adc_analytics_products_daily/adc_analytics_traffic, gating, agregare corectă netă/monedă/site date, scoruri per părinte, Top Sellers/New/Most Viewed/Low Sellers/Trending; fără tabel nou de analytics sau rerun arbitrar de comenzi Woo; teste HPOS/refund/gates.
+PR 4 (Smart Metrics & Rules): ADC_Feed_Metrics read-only pe adc_analytics_products_daily/adc_analytics_traffic, gating, agregare corectă netă/monedă/site date, scoruri per părinte, Top Sellers/New/Most Viewed/Low Sellers/Trending; fără tabel nou de analytics sau rerun arbitrar de comenzi Woo; teste HPOS/refund/gates.
 
-PR 5 — Smart Distribution: segment labels + subfeeds + scope per categorie/pagină configurată, calendar regenerare, UX și rapoarte diffs.
+PR 5 (Smart Distribution): segment labels + subfeeds + scope per categorie/pagină configurată, calendar regenerare, UX și rapoarte diffs.
 
-PR 6 — Hardening: 10k/100k performanță, security/SSRF, cron failures, snapshot rollback, WP-CLI utility, user guide, migration checks.
+PR 6 (Hardening): 10k/100k performanță, security/SSRF, cron failures, snapshot rollback, WP-CLI utility, user guide, migration checks.
 
 Pentru fiecare PR agentul trebuie să furnizeze: fișiere modificate, schema de migrare, teste și rezultate, benchmark când e relevant, comportament previzibil la dezactivarea WooCommerce, changelog, limitări și decizii tehnice. Nu atinge componente funcționale nerelevante.
 13. Referințe verificate pentru implementare
@@ -276,8 +276,8 @@ Pentru fiecare PR agentul trebuie să furnizeze: fișiere modificate, schema de 
     Google Merchant Center product specification: https://support.google.com/merchants/answer/7052112?hl=en
     Google custom labels: https://support.google.com/merchants/answer/6324473?hl=en
     Google RSS 2.0 feed: https://support.google.com/merchants/answer/14987622?hl=en
-    Google changes 2026–2027: https://support.google.com/merchants/answer/16989427?hl=en
-    Meta Catalog Fields: https://developers.facebook.com/documentation/ads-commerce/commerce-platform/catalog/fields — direct page inaccessible at redactare, deci revalidează live la implementare; snapshot din 2025:
+    Google changes 2026-2027: https://support.google.com/merchants/answer/16989427?hl=en
+    Meta Catalog Fields: https://developers.facebook.com/documentation/ads-commerce/commerce-platform/catalog/fields (pagină inaccesibilă direct la redactare, deci revalidează live la implementare; snapshot din 2025):
     https://github.com/emeraldtarek/meta-ads-api-docs-md/blob/main/full/commerce-platform__catalog__fields.md
     TikTok Commerce Catalog Product Parameters: https://ads.tiktok.com/help/article/catalog-product-parameters?lang=en
     TikTok Catalog API: https://business-api.tiktok.com/gateway/docs/index?doc_id=1740665197662210
@@ -290,7 +290,7 @@ Instrucțiune finală pentru agent
 
     Implementează această specificație în repo-ul existent, nu crea un plugin separat. Întâi auditează arhitectura și raportează gap-urile reale. Nu rescrie consent/analytics. Păstrează compatibilitatea și ID-urile existente; dacă se impune migrare, propune-o explicit. Construiește incremental, cu PR-uri independente și teste. În caz de conflict între acest document și codul existent, explică incompatibilitatea înainte de alegerea soluției. Prioritatea este un modul feed robust, compatibil WooCommerce/HPOS și un Smart Engine determinist și verificabil.
 
-A. Repository sources — linkuri verificabile (audit 20.10.2026)
+A. Repository sources: linkuri verificabile (audit 20.10.2026)
 
     Bootstrap, v2.2.4:
     https://github.com/dany547/adc-cookies-commerce-hub-wordpress/blob/main/adc-marketing.php

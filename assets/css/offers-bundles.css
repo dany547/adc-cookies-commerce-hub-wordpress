@@ -1,0 +1,247 @@
+/**
+ * Product bundle box ("Pachet recomandat") — assets/css/offers-bundles.css.
+ *
+ * Prefix: .adc-bundle*. Deliberately palette-agnostic: borders, badges and muted text
+ * derive from currentColor so the box inherits the theme's (or page builder's) colors.
+ * The only literal color is the rgba() fallback declared before each color-mix().
+ *
+ * No inline styles, no !important, no fixed white/black.
+ */
+
+.adc-bundle {
+	box-sizing: border-box;
+	display: flex;
+	flex-direction: column;
+	gap: 0.75em;
+	margin: 1.25em 0;
+	padding: 1em;
+	/* Plain rgba() first: an engine that cannot parse color-mix() drops only the
+	 * second declaration, so the grey edge always survives. */
+	border: 1px solid rgba(128, 128, 128, 0.35);
+	border-color: color-mix(in srgb, currentColor 22%, transparent);
+	border-radius: 8px;
+	background: rgba(128, 128, 128, 0.04);
+	background: color-mix(in srgb, currentColor 3%, transparent);
+	color: inherit;
+	font-size: 0.95em;
+	line-height: 1.4;
+}
+
+.adc-bundle *,
+.adc-bundle *::before,
+.adc-bundle *::after {
+	box-sizing: border-box;
+}
+
+.adc-bundle__eyebrow {
+	margin: 0;
+	font-size: 0.8em;
+	font-weight: 700;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+	opacity: 0.75;
+}
+
+/* ── Items: main + decorative operator + recommended ───────────────────── */
+
+.adc-bundle__items {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: center;
+	gap: 0.75em;
+}
+
+.adc-bundle__item {
+	flex: 1 1 0;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 0.35em;
+	margin: 0;
+	text-align: center;
+}
+
+.adc-bundle__thumb {
+	display: block;
+	max-width: 100%;
+	line-height: 0;
+}
+
+.adc-bundle__thumb img {
+	width: auto;
+	max-width: 96px;
+	height: auto;
+	border-radius: 6px;
+}
+
+.adc-bundle__caption {
+	display: flex;
+	flex-direction: column;
+	gap: 0.15em;
+	min-width: 0;
+}
+
+.adc-bundle__name {
+	font-weight: 600;
+	overflow-wrap: break-word;
+}
+
+.adc-bundle__price {
+	opacity: 0.75;
+	font-size: 0.95em;
+}
+
+.adc-bundle__op {
+	flex: 0 0 auto;
+	font-size: 1.25em;
+	font-weight: 700;
+	line-height: 1;
+	opacity: 0.6;
+}
+
+/* ── Price math ────────────────────────────────────────────────────────── */
+
+.adc-bundle__math {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 0.4em;
+	margin: 0;
+}
+
+.adc-bundle__math[hidden],
+.adc-bundle__saving[hidden],
+.adc-bundle__hint[hidden] {
+	display: none;
+}
+
+.adc-bundle__was {
+	opacity: 0.7;
+}
+
+.adc-bundle__eq {
+	opacity: 0.6;
+}
+
+.adc-bundle__now {
+	font-size: 1.1em;
+	font-weight: 700;
+}
+
+.adc-bundle__badge {
+	display: inline-block;
+	padding: 0.1em 0.55em;
+	border: 1px solid rgba(128, 128, 128, 0.45);
+	border-color: color-mix(in srgb, currentColor 30%, transparent);
+	border-radius: 999px;
+	background: rgba(128, 128, 128, 0.12);
+	background: color-mix(in srgb, currentColor 10%, transparent);
+	font-size: 0.85em;
+	font-weight: 700;
+	white-space: nowrap;
+}
+
+.adc-bundle__saving {
+	margin: 0;
+	font-size: 0.9em;
+	font-weight: 600;
+}
+
+.adc-bundle__hint,
+.adc-bundle__note {
+	margin: 0;
+	font-size: 0.85em;
+	opacity: 0.75;
+}
+
+/* ── Form ──────────────────────────────────────────────────────────────── */
+
+.adc-bundle__form {
+	margin: 0;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5em;
+}
+
+.adc-bundle__cta {
+	min-height: 44px;
+	padding: 0.6em 1.2em;
+	cursor: pointer;
+}
+
+.adc-bundle__cta[disabled] {
+	cursor: not-allowed;
+	opacity: 0.6;
+}
+
+.adc-bundle__cta:focus-visible {
+	outline: 2px solid currentColor;
+	outline-offset: 2px;
+}
+
+/* ── Secondary row: compact, smaller thumbs, one price line ────────────── */
+
+.adc-bundle--secondary {
+	gap: 0.5em;
+	margin-top: -0.5em;
+	padding: 0.75em;
+	font-size: 0.85em;
+}
+
+.adc-bundle--secondary .adc-bundle__thumb img {
+	max-width: 56px;
+}
+
+.adc-bundle--secondary .adc-bundle__eyebrow {
+	font-size: 0.75em;
+	text-transform: none;
+	letter-spacing: 0;
+}
+
+.adc-bundle--secondary .adc-bundle__now {
+	font-size: 1em;
+}
+
+/* ── Small screens (< 480 px): items side by side, CTA full width ──────── */
+
+@media screen and (max-width: 480px) {
+	.adc-bundle {
+		padding: 0.75em;
+		gap: 0.6em;
+	}
+
+	.adc-bundle__items {
+		gap: 0.5em;
+	}
+
+	.adc-bundle__thumb img {
+		max-width: 72px;
+	}
+
+	.adc-bundle--secondary .adc-bundle__thumb img {
+		max-width: 48px;
+	}
+
+	.adc-bundle__math {
+		font-size: 0.95em;
+	}
+
+	.adc-bundle__cta {
+		width: 100%;
+		min-height: 44px;
+	}
+}
+
+/* ── Motion ────────────────────────────────────────────────────────────── */
+
+@media (prefers-reduced-motion: reduce) {
+	.adc-bundle,
+	.adc-bundle *,
+	.adc-bundle *::before,
+	.adc-bundle *::after {
+		transition: none;
+		animation: none;
+	}
+}

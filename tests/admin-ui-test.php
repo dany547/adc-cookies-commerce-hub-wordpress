@@ -159,11 +159,11 @@ check(has($zero, '<p class="adc-stat__label">Comenzi</p>'), 'kpi(): label paragr
 check(has($zero, 'class="adc-stat__meta">Ultimele 30 de zile · WooCommerce</p>'), 'kpi(): meta line');
 
 $null = ADC_Admin_UI::kpi('Venit', null);
-check(has($null, '<p class="adc-stat__value">—</p>') && has($null, 'class="adc-stat"') === true, 'kpi(null): no value renders — without a modifier');
+check(has($null, '<p class="adc-stat__value">-</p>') && has($null, 'class="adc-stat"') === true, 'kpi(null): no value renders a hyphen without a modifier');
 
 $unavailable = ADC_Admin_UI::kpi('Venit', '128', null, 'Nedisponibil', 'unavailable');
 check(has($unavailable, 'class="adc-stat adc-stat--unavailable"'), 'kpi(unavailable): modifier class');
-check(has($unavailable, '<p class="adc-stat__value">—</p>') && !has($unavailable, '128'), 'kpi(unavailable): the dash wins over the passed value');
+check(has($unavailable, '<p class="adc-stat__value">-</p>') && !has($unavailable, '128'), 'kpi(unavailable): the hyphen wins over the passed value');
 
 $unconfigured = ADC_Admin_UI::kpi('Conversii', null, null, null, 'unconfigured');
 check(has($unconfigured, 'class="adc-stat adc-stat--unconfigured"'), 'kpi(unconfigured): modifier class');

@@ -564,7 +564,7 @@ run('duplicate of a 73-character label writes a valid extra rule', static functi
     $rules = stored_rules();
     check(count($rules) === 2, 'duplicate of a 73-char label must add a rule, got ' . count($rules));
     check(utf8_len($rules[1]['label']) <= 80, 'copy label must be at most 80 characters');
-    check(str_ends_with($rules[1]['label'], ' — copie'), 'copy label must end with the copy suffix');
+    check(str_ends_with($rules[1]['label'], ' (copie)'), 'copy label must end with the parenthesised copy suffix');
 });
 
 run('duplicate of an 80-character label writes a valid extra rule within the 80-character limit', static function (): void {

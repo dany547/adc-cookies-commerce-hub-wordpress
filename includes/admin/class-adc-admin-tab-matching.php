@@ -144,7 +144,7 @@ final class ADC_Admin_Tab_Matching implements ADC_Admin_Tab_Interface
         );
 
         $datalayer_control = '<select id="adc-matching-datalayer-format" name="datalayer_format">'
-            . '<option value="hashed" ' . selected('hashed', (string) $s['datalayer_format'], false) . '>' . esc_html__('Criptat (sha256_*) — implicit', 'adc-marketing') . '</option>'
+            . '<option value="hashed" ' . selected('hashed', (string) $s['datalayer_format'], false) . '>' . esc_html__('Criptat (sha256_*, implicit)', 'adc-marketing') . '</option>'
             . '<option value="plain" ' . selected('plain', (string) $s['datalayer_format'], false) . '>' . esc_html__('Text clar (tag-ul GTM criptează)', 'adc-marketing') . '</option>'
             . '</select>';
         if ('plain' === (string) $s['datalayer_format']) {

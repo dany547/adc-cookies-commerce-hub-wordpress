@@ -402,6 +402,56 @@
     border-color: var(--adc-border-soft, #dcdcde);
 }
 
+/* In progress: neutral like --off; the dashicons-update glyph turns. */
+.adc-status--busy {
+    color: var(--adc-muted, #50575e);
+    background: var(--adc-surface-subtle, #f6f7f7);
+    border-color: var(--adc-border-soft, #dcdcde);
+}
+
+.adc-status--busy .dashicons {
+    animation: adc-status-spin 1s linear infinite;
+}
+
+/* Failure: modelled on --on with the danger pair. */
+.adc-status--error {
+    color: var(--adc-danger, #8a1f24);
+    background: var(--adc-danger-tint, #fcf0f0);
+    border-color: color-mix(in srgb, var(--adc-danger, #8a1f24) 30%, var(--adc-danger-tint, #fcf0f0));
+}
+
+@keyframes adc-status-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .adc-status--busy .dashicons {
+        animation: none;
+    }
+}
+
+/* ---------- Connection test result (Meta / GA4 / TikTok) ----------
+   Filled by assets/js/admin-integration-test.js: one .adc-status pill, then an
+   optional muted detail line (server message, form-values note). Scoped to
+   the state modifiers so the sGTM result (plain text, own script) is unchanged. */
+.adc-test-result--busy,
+.adc-test-result--ok,
+.adc-test-result--fail {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--adc-space-0, 4px);
+    vertical-align: middle;
+    margin-inline-start: var(--adc-space-1, 8px);
+}
+
+.adc-test-result__detail {
+    font-size: 12.5px;
+    color: var(--adc-muted, #50575e);
+}
+
 /* ---------- Page head (shell: tab title + one-sentence intro) ---------- */
 .adc-page-head {
     margin: 0;

@@ -95,13 +95,14 @@ final class ADC_Admin_Tab_Feeds implements ADC_Admin_Tab_Interface
     }
 
     /**
-     * Render the state card (no <form>, no nonce: the shell wraps the tab).
+     * Render the state content (no <form>, no nonce: the shell wraps the tab).
      */
     public function render(): void
     {
         $state = self::woocommerce_state();
 
-        echo '<div class="adc-box adc-box--light adc-feeds">';
+        // No box of its own: the shell's tab card is the only frame.
+        echo '<div class="adc-feeds">';
         self::render_critical_requirements_notice(self::requirements());
 
         if ('missing' === $state) {
@@ -307,7 +308,7 @@ final class ADC_Admin_Tab_Feeds implements ADC_Admin_Tab_Interface
             "feed_ui_133" => __("vara, promo", 'adc-marketing'),
             "feed_ui_134" => __("Export CSV compatibil cu Excel", 'adc-marketing'),
             "feed_ui_135" => __("Valoarea sursei", 'adc-marketing'),
-            "feed_ui_136" => __("— alege —", 'adc-marketing'),
+            "feed_ui_136" => __("- alege -", 'adc-marketing'),
             "feed_ui_137" => __("Argument", 'adc-marketing'),
             "feed_ui_138" => __("Obligatoriu", 'adc-marketing'),
             "feed_ui_139" => __("Parametru", 'adc-marketing'),
@@ -356,7 +357,7 @@ final class ADC_Admin_Tab_Feeds implements ADC_Admin_Tab_Interface
             "feed_ui_182" => __('Metrică', 'adc-marketing'),
             "feed_ui_183" => __('Perioadă', 'adc-marketing'),
             "feed_ui_184" => __('zile', 'adc-marketing'),
-            "feed_ui_185" => __('Număr maxim de produse (1–500)', 'adc-marketing'),
+            "feed_ui_185" => __('Număr maxim de produse (1-500)', 'adc-marketing'),
             "feed_ui_186" => __('Valoare minimă', 'adc-marketing'),
             "feed_ui_187" => __('Cele mai vândute · 30 zile', 'adc-marketing'),
             "feed_ui_188" => __('Cele mai vizualizate · 14 zile', 'adc-marketing'),
@@ -367,7 +368,7 @@ final class ADC_Admin_Tab_Feeds implements ADC_Admin_Tab_Interface
             "feed_ui_193" => __('Valoare statistică', 'adc-marketing'),
             "feed_ui_194" => __('Opțional: limitează produsele selectate la aceste categorii.', 'adc-marketing'),
             "feed_ui_195" => __('Feedul a fost salvat, dar reîmprospătarea recurentă nu a putut fi programată. Verifică Action Scheduler.', 'adc-marketing'),
-            "feed_ui_196" => __('Procent maxim de conversie (0–100)', 'adc-marketing'),
+            "feed_ui_196" => __('Procent maxim de conversie (0-100)', 'adc-marketing'),
             "feed_ui_197" => __('Smart: %s · %s · %s zile · reîmprospătare %s', 'adc-marketing'),
             "feed_ui_198" => __('categorii: %s', 'adc-marketing'),
             "feed_ui_215" => __('Livrare', 'adc-marketing'),
@@ -412,6 +413,9 @@ final class ADC_Admin_Tab_Feeds implements ADC_Admin_Tab_Interface
             "feed_ui_254" => __('Doar produsul principal, la prețul cel mai mic', 'adc-marketing'),
             "feed_ui_255" => __('Doar produsul principal, la prețul cel mai mare', 'adc-marketing'),
             "feed_ui_256" => __('%1$s din %2$s produse procesate (%3$s%)', 'adc-marketing'),
+            "feed_ui_257" => __('%s categorii din magazin au rămas nemapate. Produsele lor primesc categoria implicită sau nicio categorie Google.', 'adc-marketing'),
+            "feed_ui_258" => __('Mapează categoriile', 'adc-marketing'),
+            "feed_ui_259" => __('Se încarcă categoriile magazinului…', 'adc-marketing'),
             "feed_ui_099" => __('în curând', 'adc-marketing')
         );
     }

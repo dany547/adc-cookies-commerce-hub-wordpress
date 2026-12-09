@@ -286,7 +286,7 @@ final class ADC_Integration_Sgtm implements ADC_Integration_Interface, ADC_Modul
                 200,
                 '' !== $loader
                     ? sprintf(/* translators: %s: first-party loader URL. */ __('Transport configurat: %s', 'adc-marketing'), substr($loader, 0, 120))
-                    : __('Transport configurat (fără container GTM — loader-ul public va fi folosit).', 'adc-marketing')
+                    : __('Transport configurat (fără container GTM; loader-ul public va fi folosit).', 'adc-marketing')
             );
         }
 

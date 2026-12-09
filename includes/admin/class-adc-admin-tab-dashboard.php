@@ -1428,7 +1428,7 @@ trait ADC_Admin_Analytics_Stats {
 		if ( ! $complete ) {
 			return array(
 				'available' => false,
-				'text'      => __( 'Interval incomplet — comparația cu perioada anterioară nu este afișată.', 'adc-marketing' ),
+				'text'      => __( 'Interval incomplet: comparația cu perioada anterioară nu este afișată.', 'adc-marketing' ),
 				'rows'      => array(),
 			);
 		}
@@ -1958,7 +1958,7 @@ trait ADC_Admin_Analytics_Stats {
 				'number' => $views,
 				'note'   => $traffic
 					? __( 'Estimativ: cache/CDN și roboții afectează precizia', 'adc-marketing' )
-					: __( 'Indisponibil — colectarea oprită', 'adc-marketing' ),
+					: __( 'Indisponibil: colectarea este oprită', 'adc-marketing' ),
 				'tone'   => $traffic ? '' : 'blocked',
 			),
 			array(
@@ -2501,7 +2501,7 @@ trait ADC_Admin_Analytics_Report {
 				$traffic,
 				array( __( 'Cereri estimate', 'adc-marketing' ) ),
 				'est',
-				array( 'traffic' => __( 'Export CSV — trafic', 'adc-marketing' ) ),
+				array( 'traffic' => __( 'Export CSV: trafic', 'adc-marketing' ) ),
 				$v,
 				__( 'Fără date de trafic pentru acest interval', 'adc-marketing' ),
 				__( 'Colectarea este activă, dar nu a fost înregistrată nicio celulă de trafic între datele selectate.', 'adc-marketing' )
@@ -2526,12 +2526,12 @@ trait ADC_Admin_Analytics_Report {
 					array( __( 'Venit brut (linie)', 'adc-marketing' ), __( 'Comenzi plătite (bare)', 'adc-marketing' ) ),
 					'fin',
 					array(
-						'orders'  => __( 'Export CSV — comenzi', 'adc-marketing' ),
-						'revenue' => __( 'Export CSV — venit', 'adc-marketing' ),
+						'orders'  => __( 'Export CSV: comenzi', 'adc-marketing' ),
+						'revenue' => __( 'Export CSV: venit', 'adc-marketing' ),
 					),
 					$v,
 					__( 'Fără comenzi înregistrate în acest interval', 'adc-marketing' ),
-					__( 'Agregatele financiare sunt goale pentru datele selectate. Comenzile existente în alte monede nu sunt incluse — alegeți moneda corectă de mai sus.', 'adc-marketing' )
+					__( 'Agregatele financiare sunt goale pentru datele selectate. Comenzile existente în alte monede nu sunt incluse; alegeți moneda corectă de mai sus.', 'adc-marketing' )
 				);
 			} else {
 				$gate     = $this->gate( $v, 'commerce' );
@@ -2728,8 +2728,8 @@ trait ADC_Admin_Analytics_Report {
 		$blocks = array();
 		if ( ! empty( $v['traffic'] ) ) {
 			$blocks[] = '<div class="adc-grid-2">'
-				. $this->ranking( $v, (array) $v['channels'], 'channels', __( 'Canale de proveniență (orientativ)', 'adc-marketing' ), __( 'Cereri estimate', 'adc-marketing' ), false, 'est', __( 'Export CSV — canale', 'adc-marketing' ) )
-				. $this->ranking( $v, (array) $v['pages'], 'pages', __( 'Top pagini', 'adc-marketing' ), __( 'Cereri estimate', 'adc-marketing' ), false, 'est', __( 'Export CSV — pagini', 'adc-marketing' ) )
+				. $this->ranking( $v, (array) $v['channels'], 'channels', __( 'Canale de proveniență (orientativ)', 'adc-marketing' ), __( 'Cereri estimate', 'adc-marketing' ), false, 'est', __( 'Export CSV: canale', 'adc-marketing' ) )
+				. $this->ranking( $v, (array) $v['pages'], 'pages', __( 'Top pagini', 'adc-marketing' ), __( 'Cereri estimate', 'adc-marketing' ), false, 'est', __( 'Export CSV: pagini', 'adc-marketing' ) )
 				. '</div>';
 		}
 
@@ -2759,7 +2759,7 @@ trait ADC_Admin_Analytics_Report {
 			}
 
 			$blocks[] = '<div class="adc-grid-2">'
-				. $this->ranking( $v, (array) $v['products'], 'products', __( 'Top produse', 'adc-marketing' ), __( 'Bucăți', 'adc-marketing' ), true, 'fin', __( 'Export CSV — produse', 'adc-marketing' ) )
+				. $this->ranking( $v, (array) $v['products'], 'products', __( 'Top produse', 'adc-marketing' ), __( 'Bucăți', 'adc-marketing' ), true, 'fin', __( 'Export CSV: produse', 'adc-marketing' ) )
 				. $status_block
 				. '</div>';
 		}
@@ -3124,7 +3124,7 @@ trait ADC_Admin_Analytics_Report {
 			return '';
 		}
 
-		return ADC_Admin_UI::button( $label, 'ghost', array( 'aria-label' => $label . ' — ' . __( 'cu filtrele și intervalul active', 'adc-marketing' ) ), $url );
+		return ADC_Admin_UI::button( $label, 'ghost', array( 'aria-label' => $label . ' (' . __( 'cu filtrele și intervalul active', 'adc-marketing' ) . ')' ), $url );
 	}
 
 	/**

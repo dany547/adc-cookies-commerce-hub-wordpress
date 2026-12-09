@@ -294,6 +294,19 @@ def extract():
 
 
 # --------------------------------------------------------------------------
+# Plugin version
+# --------------------------------------------------------------------------
+
+def plugin_version() -> str:
+    """Read the `Version:` plugin header from the main plugin file."""
+    header = (ROOT / "adc-marketing.php").read_text(encoding="utf-8")[:8192]
+    m = re.search(r"^[ \t/*#@]*Version:[ \t]*(\S+)", header, re.M)
+    if not m:
+        sys.exit("[version] lipsește antetul Version: din adc-marketing.php")
+    return m.group(1)
+
+
+# --------------------------------------------------------------------------
 # PO / POT serialisation
 # --------------------------------------------------------------------------
 
@@ -342,7 +355,7 @@ def write_pot(entries: list[Entry]) -> None:
         '#',
         'msgid ""',
         'msgstr ""',
-        '"Project-Id-Version: Adcelerum Commerce Hub 2.2.1\\n"',
+        f'"Project-Id-Version: Adcelerum Commerce Hub {plugin_version()}\\n"',
         '"Report-Msgid-Bugs-To: \\n"',
         '"POT-Creation-Date: ' + _pot_date() + '\\n"',
         '"MIME-Version: 1.0\\n"',
@@ -461,7 +474,7 @@ def write_po(path: Path, entries: list[POEntry], language: str, extra_header: st
         '#',
         'msgid ""',
         'msgstr ""',
-        f'"Project-Id-Version: Adcelerum Commerce Hub 2.2.1\\n"',
+        f'"Project-Id-Version: Adcelerum Commerce Hub {plugin_version()}\\n"',
         '"Report-Msgid-Bugs-To: \\n"',
         f'"PO-Revision-Date: {_pot_date()}\\n"',
         '"Last-Translator: Adcelerum Commerce Hub build\\n"',
@@ -568,6 +581,9 @@ _GB_STEMS: dict[str, str] = {
 
 # Whole-word rules (irregular or context-sensitive ones).
 _GB_WORDS: dict[str, str] = {
+    "catalog": "catalogue",
+    "catalogs": "catalogues",
+    "catalog's": "catalogue's",
     "gray": "grey",
     "defense": "defence",
     "license": "licence",

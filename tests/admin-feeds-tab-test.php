@@ -167,7 +167,7 @@ check((new ADC_Admin_Tab_Feeds())->slug() === 'feeds', "[{$state}] slug is feeds
 check((new ADC_Admin_Tab_Feeds())->group() === 'catalog', "[{$state}] group is catalog");
 check((new ADC_Admin_Tab_Feeds())->label() === 'Catalog', "[{$state}] label is Catalog");
 check((new ADC_Admin_Tab_Feeds())->shows_save_button() === false, "[{$state}] read-only: no save bar");
-check(str_contains($all, 'class="adc-box adc-box--light adc-feeds"'), "[{$state}] content sits in the light box card");
+check(str_contains($all, '<div class="adc-feeds">') && !str_contains($all, 'adc-box'), "[{$state}] no box nested inside the tab card");
 check(!str_contains($all, '<form') && !str_contains($none, '<form'), "[{$state}] no nested <form>");
 check(!str_contains($all, '<script') && !str_contains($all, '<?php'), "[{$state}] no stray script or PHP output");
 
@@ -211,6 +211,14 @@ switch ($state) {
         $localized = $GLOBALS['adc_feeds_inline_scripts'][0] ?? array();
         check(($localized['handle'] ?? '') === 'adc-admin-feeds' && ($localized['position'] ?? '') === 'before', '[active] PHP gettext strings are attached before the feed script');
         check(str_contains((string) ($localized['data'] ?? ''), 'feed_ui_001') && str_contains((string) ($localized['data'] ?? ''), 'feed_ui_155'), '[active] localized strings cover channel settings and product labels');
+        $localized_data = (string) ($localized['data'] ?? '');
+        foreach (array('feed_ui_216', 'feed_ui_218', 'feed_ui_257', 'feed_ui_258', 'feed_ui_259') as $step_key) {
+            check(str_contains($localized_data, $step_key), "[active] category step string {$step_key} is localized");
+        }
+        check(str_contains($localized_data, 'Categorii Google') && str_contains($localized_data, 'Mapeaz'), '[active] category step label and review action reach the five-step wizard');
+        $tab_source = (string) file_get_contents(dirname(__DIR__) . '/includes/admin/class-adc-admin-tab-feeds.php');
+        preg_match_all("/\"feed_ui_(?:216|257|258|259)\" => __\\('([^']*)'/u", $tab_source, $step_strings);
+        check(count($step_strings[1]) === 4 && !preg_match('/[\x{2013}\x{2014}]/u', implode('', $step_strings[1])), '[active] new category step strings use no em or en dash');
         check(preg_match('/data-channels="([^"]*)"/', $all, $ch) === 1, "[{$state}] channel list attribute present");
         $channel_rows = json_decode(html_entity_decode($ch[1] ?? '', ENT_QUOTES, 'UTF-8'), true);
         $by_id = array();

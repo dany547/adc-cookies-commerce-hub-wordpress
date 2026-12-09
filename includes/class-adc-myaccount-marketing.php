@@ -142,7 +142,7 @@ class ADC_MyAccount_Marketing
         }
 
         if (!isset($_POST['adc_marketing_preferences_nonce']) || !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['adc_marketing_preferences_nonce'])), 'adc_marketing_preferences')) {
-            wc_add_notice(__('Eroare de securitate. Vă rugăm să încercați din nou.', 'adc-marketing'), 'error');
+            wc_add_notice(__('Eroare de securitate. Încearcă din nou.', 'adc-marketing'), 'error');
             return;
         }
 

@@ -44,11 +44,11 @@ final class ADC_Cookie_Scanner implements ADC_Module_Interface
         $add(array('ttcsid*'), 'marketing', 'TikTok', __('Identificator de sesiune folosit de pixelul TikTok.', 'adc-marketing'), '1 an');
         $add(array('_gac_*'), 'marketing', 'Google Ads', __('Reține informații despre campaniile Google Ads care au adus vizitatorul.', 'adc-marketing'), '90 de zile');
         $add(array('_clck','_clsk'), 'statistics', 'Microsoft Clarity', __('Analizează comportamentul vizitatorilor pe site.', 'adc-marketing'), '1 an');
-        $add(array('_hjSessionUser_*','_hjSession_*','_hjid','_hjAbsoluteSessionInProgress','_hjFirstSeen','_hjIncludedInSessionSample*','_hjIncludedInPageviewSample'), 'statistics', 'Hotjar', __('Identifică sesiunea pentru hărți termice și înregistrări de sesiune.', 'adc-marketing'), '30 de minute – 1 an');
-        $add(array('__stripe_mid','__stripe_sid'), 'necessary', 'Stripe', __('Prevenirea fraudei și detectarea plăților suspecte.', 'adc-marketing'), '30 de minute – 1 an');
-        $add(array('__cf_bm','cf_clearance','_cfuvid','__cflb'), 'necessary', 'Cloudflare', __('Protecție împotriva traficului automat și distribuirea încărcării.', 'adc-marketing'), 'sesiune – 30 de minute');
+        $add(array('_hjSessionUser_*','_hjSession_*','_hjid','_hjAbsoluteSessionInProgress','_hjFirstSeen','_hjIncludedInSessionSample*','_hjIncludedInPageviewSample'), 'statistics', 'Hotjar', __('Identifică sesiunea pentru hărți termice și înregistrări de sesiune.', 'adc-marketing'), '30 de minute - 1 an');
+        $add(array('__stripe_mid','__stripe_sid'), 'necessary', 'Stripe', __('Prevenirea fraudei și detectarea plăților suspecte.', 'adc-marketing'), '30 de minute - 1 an');
+        $add(array('__cf_bm','cf_clearance','_cfuvid','__cflb'), 'necessary', 'Cloudflare', __('Protecție împotriva traficului automat și distribuirea încărcării.', 'adc-marketing'), 'sesiune - 30 de minute');
         $add(array('pll_language'), 'preferences', 'Polylang', __('Reține limba aleasă de vizitator.', 'adc-marketing'), '1 an');
-        $add(array('wf_loginalerted_*','wfwaf-authcookie-*'), 'necessary', 'Wordfence', __('Securitate: recunoaște dispozitivele de administrare și autentificarea pentru firewall.', 'adc-marketing'), 'sesiune – 1 an');
+        $add(array('wf_loginalerted_*','wfwaf-authcookie-*'), 'necessary', 'Wordfence', __('Securitate: recunoaște dispozitivele de administrare și autentificarea pentru firewall.', 'adc-marketing'), 'sesiune - 1 an');
         $add(array('wp-postpass_*'), 'necessary', 'WordPress', __('Menține accesul la un articol protejat cu parolă.', 'adc-marketing'), '10 zile');
         $add(array('adc_consent'), 'necessary', 'Adcelerum Commerce Hub', __('Reține alegerile privind cookie-urile.', 'adc-marketing'));
         return $rows;

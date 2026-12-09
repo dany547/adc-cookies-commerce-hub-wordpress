@@ -47,8 +47,9 @@ final class ADC_Admin_Tab_Meta implements ADC_Admin_Tab_Interface, ADC_Module_In
     }
 
     /**
-     * Attach the test-button config + script to the shell handle (enqueued
-     * by ADC_Admin_Shell on this page only).
+     * Attach the test-button config + bind call to the shell handle (enqueued
+     * by ADC_Admin_Shell on this page only). The click handler and result
+     * states live in the shared assets/js/admin-integration-test.js.
      *
      * @param string $hook_suffix Current admin page hook.
      */
@@ -76,7 +77,7 @@ final class ADC_Admin_Tab_Meta implements ADC_Admin_Tab_Interface, ADC_Module_In
                     'testing'  => __('Se testează conexiunea…', 'adc-marketing'),
                     'ok'       => __('Conexiune reușită', 'adc-marketing'),
                     'failed'   => __('Conexiunea a eșuat', 'adc-marketing'),
-                    'error'    => __('Eroare de rețea — încearcă din nou.', 'adc-marketing'),
+                    'error'    => __('Eroare de rețea. Încearcă din nou.', 'adc-marketing'),
                     'fromForm' => __('s-au folosit valorile curente din formular, fără salvare', 'adc-marketing'),
                 ),
             ),
@@ -90,7 +91,7 @@ final class ADC_Admin_Tab_Meta implements ADC_Admin_Tab_Interface, ADC_Module_In
         wp_add_inline_script('adc-admin-shell', 'window.adcMetaTest = ' . $config . ';', 'before');
         wp_add_inline_script(
             'adc-admin-shell',
-            '(function(){var b=document.getElementById("adc-meta-test"),o=document.getElementById("adc-meta-test-result");if(!b||!o||!window.adcMetaTest){return}var c=window.adcMetaTest,i=c.i18n;function v(el){return el&&typeof el.value==="string"?el.value:""}b.addEventListener("click",function(){b.disabled=true;o.textContent=i.testing;o.className="adc-test-result";var f=new FormData(),p={},n=0,k,spec,val;f.append("action","adc_test_integration");f.append("platform",c.platform);f.append("nonce",c.nonce);for(k in c.fields){if(!Object.prototype.hasOwnProperty.call(c.fields,k)){continue}spec=c.fields[k];val=v(document.getElementById(spec.id));if(""===val&&spec.secret){continue}p[k]=val;n=n+1}if(n>0){f.append("fields",JSON.stringify(p))}fetch(c.ajaxUrl,{method:"POST",credentials:"same-origin",body:f}).then(function(r){return r.json()}).then(function(j){var d=j&&j.data?j.data:{},ok=!!(j&&j.success&&d.status==="sent");o.textContent=(ok?i.ok:i.failed)+(d.message?" — "+d.message:"")+(d.from_form?" — "+i.fromForm:"");o.className="adc-test-result "+(ok?"adc-test-ok":"adc-test-fail")}).catch(function(){o.textContent=i.error;o.className="adc-test-result adc-test-fail"}).finally(function(){b.disabled=false})});})();'
+            'window.adcIntegrationTest&&window.adcIntegrationTest(window.adcMetaTest,"adc-meta-test","adc-meta-test-result");'
         );
     }
 
@@ -164,9 +165,9 @@ final class ADC_Admin_Tab_Meta implements ADC_Admin_Tab_Interface, ADC_Module_In
         );
 
         $browser_mode_options = array(
-            'off'    => __('Dezactivat — fără pixel în browser', 'adc-marketing'),
+            'off'    => __('Dezactivat: fără pixel în browser', 'adc-marketing'),
             'gtm'    => __('Gestionat prin Google Tag Manager (recomandat)', 'adc-marketing'),
-            'direct' => __('Încărcare directă — doar după consimțământul de marketing', 'adc-marketing'),
+            'direct' => __('Încărcare directă, doar după consimțământul de marketing', 'adc-marketing'),
         );
         $browser_control = '<select id="adc-meta-browser-mode" name="browser_mode">';
         foreach ($browser_mode_options as $value => $caption) {
@@ -188,7 +189,7 @@ final class ADC_Admin_Tab_Meta implements ADC_Admin_Tab_Interface, ADC_Module_In
         );
 
         $token_desc = $has_token
-            ? __('••••• (salvat) — lasă câmpul gol pentru a păstra tokenul curent.', 'adc-marketing')
+            ? __('••••• (salvat). Lasă câmpul gol pentru a păstra tokenul curent.', 'adc-marketing')
             : __('Tokenul din Events Manager; se stochează criptat și nu se mai afișează după salvare.', 'adc-marketing');
         ADC_Admin_Help::row(
             __('Token de acces', 'adc-marketing'),
@@ -220,11 +221,11 @@ final class ADC_Admin_Tab_Meta implements ADC_Admin_Tab_Interface, ADC_Module_In
             __('Cod eveniment test', 'adc-marketing'),
             '<input type="text" id="adc-meta-test-code" name="test_event_code" value="' . esc_attr((string) $s['test_event_code']) . '" class="regular-text" maxlength="40" autocomplete="off" />',
             '' !== (string) $s['test_event_code']
-                ? __('Atenție: cu un cod de test activ, evenimentele nu mai ajung în rapoartele reale — ștergeți codul în producție.', 'adc-marketing')
+                ? __('Atenție: cu un cod de test activ, evenimentele nu mai ajung în rapoartele reale. Ștergeți codul în producție.', 'adc-marketing')
                 : __('Gol = evenimente reale. Completat, toate evenimentele se direcționează doar în Test Events.', 'adc-marketing'),
             'adc-meta-test-code',
             'adc-help-meta-test-code',
-            '<p>' . esc_html__('Codul de eveniment test (TEST123...) se generează în Meta Events Manager → Test Events. Cât timp este salvat aici, NICIUN eveniment nu mai este raportat ca producție — toate merg în fereastra de test, inclusiv comenzile reale.', 'adc-marketing') . '</p><p>' . esc_html__('Folosiți-l temporar pentru verificare, apoi ștergeți câmpul și salvați. Pluginul afișează un avertisment la fiecare salvare cât timp codul este activ.', 'adc-marketing') . '</p>'
+            '<p>' . esc_html__('Codul de eveniment test (TEST123...) se generează în Meta Events Manager > Test Events. Cât timp este salvat aici, NICIUN eveniment nu mai este raportat ca producție; toate merg în fereastra de test, inclusiv comenzile reale.', 'adc-marketing') . '</p><p>' . esc_html__('Folosiți-l temporar pentru verificare, apoi ștergeți câmpul și salvați. Pluginul afișează un avertisment la fiecare salvare cât timp codul este activ.', 'adc-marketing') . '</p>'
         );
 
         ADC_Admin_Help::advanced_end();
@@ -263,7 +264,7 @@ final class ADC_Admin_Tab_Meta implements ADC_Admin_Tab_Interface, ADC_Module_In
         if ('' !== (string) ($input['test_event_code'] ?? '')) {
             $notices[] = array(
                 'type'    => 'warning',
-                'message' => __('Codul de eveniment test este activ — evenimentele Meta nu mai sunt ignorate. Șterge-l înainte de producție.', 'adc-marketing'),
+                'message' => __('Codul de eveniment test este activ: evenimentele Meta nu mai sunt ignorate. Șterge-l înainte de producție.', 'adc-marketing'),
             );
         }
 

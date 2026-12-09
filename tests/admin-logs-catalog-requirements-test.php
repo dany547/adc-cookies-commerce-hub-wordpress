@@ -37,7 +37,27 @@ $checks = array(
     str_contains($html, 'Director scriibil') && str_contains($html, 'Sondă HTTP informativă'),
     str_contains($html, 'adc-status--error') && str_contains($html, 'adc-status--warning'),
     str_contains($html, 'Neverificat'),
+    str_contains($html, '<section class="adc-settings-section adc-logs-catalog-requirements" aria-labelledby="adc-catalog-requirements-title">'),
+    false === (new ADC_Admin_Tab_Logs())->shows_save_button(),
 );
+
+// Hiding the global save bar must not strand the two log settings: the local
+// submit sits inside the advanced block, after both fields; requirements follow the log.
+$source = (string) file_get_contents(dirname(__DIR__) . '/includes/admin/class-adc-admin-tab-logs.php');
+$pos = static fn (string $needle): int => (int) strpos($source, $needle);
+$order = array(
+    $pos('class="widefat striped adc-logs-table"'),
+    $pos('self::render_catalog_requirements();'),
+    $pos('ADC_Admin_Help::advanced_start('),
+    $pos('name="level"'),
+    $pos('name="debug_console"'),
+    $pos('<button type="submit" class="button button-primary">'),
+    $pos('ADC_Admin_Help::advanced_end();'),
+);
+$sorted = $order;
+sort($sorted);
+$checks[] = !in_array(0, $order, true) && $order === $sorted;
+$checks[] = 1 === substr_count($source, 'type="submit"');
 if (in_array(false, $checks, true)) {
     fwrite(STDERR, "FAIL Logs Catalog requirements section\n");
     exit(1);

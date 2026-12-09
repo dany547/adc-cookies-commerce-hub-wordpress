@@ -113,7 +113,7 @@ final class ADC_Admin_Tab_Marketing implements ADC_Admin_Tab_Interface
                     </th>
                     <td>
                         <input type="date" id="adc_export_start_date" name="adc_export_start_date" class="regular-text" />
-                        <p class="description"><?php esc_html_e('Exportă doar consimțământele acordate după această dată (inclusiv). Gol = fără limită inferioară.', 'adc-marketing'); ?></p>
+                        <p class="description"><?php esc_html_e('Exportă doar consimțămintele acordate după această dată (inclusiv). Gol = fără limită inferioară.', 'adc-marketing'); ?></p>
                     </td>
                 </tr>
                 <tr>
@@ -122,7 +122,7 @@ final class ADC_Admin_Tab_Marketing implements ADC_Admin_Tab_Interface
                     </th>
                     <td>
                         <input type="date" id="adc_export_end_date" name="adc_export_end_date" class="regular-text" />
-                        <p class="description"><?php esc_html_e('Exportă doar consimțământele acordate până în această dată (inclusiv). Gol = fără limită superioară.', 'adc-marketing'); ?></p>
+                        <p class="description"><?php esc_html_e('Exportă doar consimțămintele acordate până în această dată (inclusiv). Gol = fără limită superioară.', 'adc-marketing'); ?></p>
                     </td>
                 </tr>
             </table>

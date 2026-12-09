@@ -1,12 +1,20 @@
 /**
  * Adcelerum Commerce Hub — "Catalog ▸ Feeduri" tab (WooCommerce gate card).
  *
- * Loaded only on the feeds tab. The card itself is .adc-box--light from
- * admin-shell.css; spacing uses the --adc-space-* scale (owl).
+ * Loaded only on the feeds tab. The shell's tab card is the only frame;
+ * spacing uses the --adc-space-* scale (owl).
  */
 
+/* Local layout tokens: one source for control widths and chip height across every step.
+   --adc-feeds-field-min  narrowest column for a field, option or table column group
+   --adc-feeds-field-max  widest a single stand-alone control grows
+   --adc-feeds-col-min    narrowest parameter-table column (columns 1 to 3)
+   --adc-feeds-chip-h     badges and the small buttons that sit beside them */
 .adc-feeds {
-    padding: var(--adc-space-3);
+    --adc-feeds-field-min: 15rem;
+    --adc-feeds-field-max: 32rem;
+    --adc-feeds-col-min: 10rem;
+    --adc-feeds-chip-h: var(--adc-space-3, 24px);
     min-width: 0;
     max-width: 100%;
 }
@@ -16,12 +24,20 @@
     font-size: 16px;
     font-weight: 600;
     line-height: 1.4;
-    color: var(--adc-text, #1d2327);
+    color: var(--adc-text);
+}
+
+/* The step heading receives programmatic focus on every step change:
+   give it a deliberate ring instead of the browser default. */
+.adc-feeds__title[tabindex="-1"]:focus {
+    outline: 2px solid var(--adc-accent);
+    outline-offset: 6px;
+    border-radius: var(--adc-radius-control);
 }
 
 .adc-feeds__text {
     margin: var(--adc-space-0) 0 0;
-    color: var(--adc-muted, #50575e);
+    color: var(--adc-muted);
     overflow-wrap: anywhere;
 }
 
@@ -47,7 +63,7 @@
 .adc-feeds__note {
     margin: var(--adc-space-1) 0 0;
     font-size: 13px;
-    color: var(--adc-muted, #50575e);
+    color: var(--adc-muted);
 }
 
 /* --- Loading and states ------------------------------------------------- */
@@ -62,38 +78,48 @@
 
 .adc-feeds__status {
     margin: var(--adc-space-1) 0 0;
-    color: var(--adc-muted, #50575e);
+    color: var(--adc-muted);
+}
+
+/* First block of the card (including the loading line): no top space. */
+.adc-feeds > :first-child,
+.adc-feeds__app > :first-child {
+    margin-block-start: 0;
 }
 
 .adc-feeds__notice {
     margin: var(--adc-space-2) 0 0;
     padding: var(--adc-space-1) var(--adc-space-2);
-    border-inline-start: 4px solid var(--adc-info, #1d4f91);
-    background: var(--adc-info-tint, #e8f0fe);
-    color: var(--adc-text, #1d2327);
+    border: 1px solid var(--adc-info);
+    border-radius: var(--adc-radius-control);
+    background: var(--adc-info-tint);
+    color: var(--adc-text);
     overflow-wrap: anywhere;
 }
 
 .adc-feeds__notice--success {
-    border-color: var(--adc-success, #13522a);
-    background: var(--adc-success-tint, #edf7f0);
+    border-color: var(--adc-success);
+    background: var(--adc-success-tint);
 }
 
 .adc-feeds__notice--error {
-    border-color: var(--adc-danger, #8a2424);
-    background: var(--adc-danger-tint, #fcf0f0);
+    border-color: var(--adc-danger);
+    background: var(--adc-danger-tint);
 }
 
 .adc-feeds__notice--warning {
-    border-color: var(--adc-warning, #7a5311);
-    background: var(--adc-warning-tint, #fcf6ee);
+    border-color: var(--adc-warning);
+    background: var(--adc-warning-tint);
 }
 
 .adc-feeds__errors {
     margin: var(--adc-space-2) 0 0;
-    padding: var(--adc-space-1) var(--adc-space-2) var(--adc-space-1) var(--adc-space-3);
-    border-inline-start: 4px solid var(--adc-danger, #8a2424);
-    color: var(--adc-danger, #8a2424);
+    padding: var(--adc-space-1) var(--adc-space-2);
+    list-style: none;
+    border: 1px solid var(--adc-danger);
+    border-radius: var(--adc-radius-control);
+    background: var(--adc-danger-tint);
+    color: var(--adc-danger);
     overflow-wrap: anywhere;
 }
 
@@ -127,9 +153,9 @@
     gap: var(--adc-space-1);
     min-width: 0;
     padding: var(--adc-space-2);
-    border: 1px solid var(--adc-border, #dcdcde);
-    border-radius: var(--adc-radius, 6px);
-    background: var(--adc-surface, #fff);
+    border: 1px solid var(--adc-border);
+    border-radius: var(--adc-radius-control);
+    background: var(--adc-surface);
 }
 
 .adc-feeds__item-head {
@@ -145,22 +171,36 @@
     overflow-wrap: anywhere;
 }
 
-.adc-feeds__badge {
-    padding: 2px 8px;
+/* Every chip (status badge, "soon", category suggestion) is one shape: a pill
+   exactly --adc-feeds-chip-h tall, so badge + button + text share a row height. */
+.adc-feeds__badge,
+.adc-feeds__soon,
+.adc-feeds-cat__badge {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--adc-space-0);
+    box-sizing: border-box;
+    height: var(--adc-feeds-chip-h);
+    padding: 0 var(--adc-space-1);
     border-radius: 999px;
     font-size: 12px;
-    background: var(--adc-surface-subtle, #f6f7f7);
-    color: var(--adc-muted, #50575e);
+    line-height: 1;
+    white-space: nowrap;
+}
+
+.adc-feeds__badge {
+    background: var(--adc-surface-subtle);
+    color: var(--adc-muted);
 }
 
 .adc-feeds__badge--active {
-    background: var(--adc-success-tint, #edf7f0);
-    color: var(--adc-success, #13522a);
+    background: var(--adc-success-tint);
+    color: var(--adc-success);
 }
 
 .adc-feeds__badge--disabled {
-    background: var(--adc-surface-subtle, #f6f7f7);
-    color: var(--adc-muted, #50575e);
+    background: var(--adc-surface-subtle);
+    color: var(--adc-muted);
 }
 
 /* The public URL: code wraps inside its box, the button never shrinks. */
@@ -184,10 +224,6 @@
     white-space: nowrap;
 }
 
-.adc-feeds__item .adc-feeds__actions {
-    margin-block-start: var(--adc-space-0);
-}
-
 .adc-feeds__item .button-link-delete {
     white-space: nowrap;
 }
@@ -201,18 +237,18 @@
     margin: var(--adc-space-2) 0 0;
     padding: 0;
     list-style: none;
-    color: var(--adc-muted, #50575e);
+    color: var(--adc-muted);
 }
 
 .adc-feeds__step {
     padding: 0;
     border-radius: 999px;
-    background: var(--adc-surface-subtle, #f6f7f7);
+    background: var(--adc-surface-subtle);
     font-size: 13px;
 }
 
 .adc-feeds__step-button {
-    padding: 4px 10px;
+    padding: var(--adc-space-0) var(--adc-space-1);
     border: 0;
     border-radius: inherit;
     background: transparent;
@@ -227,13 +263,13 @@
 }
 
 .adc-feeds__step.is-done {
-    background: var(--adc-success-tint, #edf7f0);
-    color: var(--adc-success, #13522a);
+    background: var(--adc-success-tint);
+    color: var(--adc-success);
 }
 
 .adc-feeds__step.is-current {
-    background: var(--adc-accent, #3b6ea5);
-    color: var(--adc-action-text, #fff);
+    background: var(--adc-accent);
+    color: var(--adc-action-text);
     font-weight: 600;
 }
 
@@ -242,51 +278,64 @@
     min-width: 0;
 }
 
-.adc-feeds__fields {
+/* One field model for every step: label above the control, fields flow into
+   columns no narrower than --adc-feeds-field-min. Fieldsets use the same columns,
+   so step 2 radios and the Smart rule line up exactly like step 1 options. */
+.adc-feeds__fields,
+.adc-feeds__fieldset {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
-    gap: var(--adc-space-2);
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--adc-feeds-field-min)), 1fr));
+    align-items: start;
     min-width: 0;
 }
 
 .adc-feeds__fields {
-    align-items: start;
-}
-
-.adc-feeds__fields > .adc-feeds__subtitle {
-    grid-column: 1 / -1;
-    margin-block-start: 0;
+    gap: var(--adc-space-2);
 }
 
 .adc-feeds__fieldset {
     grid-column: 1 / -1;
-    min-width: 0;
+    gap: var(--adc-space-1) var(--adc-space-2);
     margin: 0;
     padding: 0;
     border: 0;
 }
 
+/* Headings, notes, notices, option groups, button rows and nested fieldsets take the full row. */
+.adc-feeds__fields > :not(.adc-feeds__field):not(.adc-feeds__option),
+.adc-feeds__fieldset > :not(.adc-feeds__field):not(.adc-feeds__option):not(legend) {
+    grid-column: 1 / -1;
+}
+
+/* A checkbox card next to a field sits on the field's control line, not its label line. */
+.adc-feeds__fields > .adc-feeds__option,
+.adc-feeds__fieldset > .adc-feeds__option {
+    align-self: end;
+}
+
 .adc-feeds__fieldset legend {
     margin-block-end: var(--adc-space-1);
+    padding: 0;
     font-weight: 600;
 }
 
 .adc-feeds__options {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
-    gap: var(--adc-space-1);
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--adc-feeds-field-min)), 1fr));
+    gap: var(--adc-space-1) var(--adc-space-2);
 }
 
 .adc-feeds__option {
     display: flex;
     align-items: center;
     gap: var(--adc-space-1);
-    min-height: 44px;
+    min-height: var(--adc-control-h, 36px);
     min-width: 0;
+    box-sizing: border-box;
     padding: 0 var(--adc-space-1);
-    border: 1px solid var(--adc-border, #dcdcde);
-    border-radius: var(--adc-radius, 6px);
-    background: var(--adc-surface, #fff);
+    border: 1px solid var(--adc-border);
+    border-radius: var(--adc-radius-control);
+    background: var(--adc-surface);
     cursor: pointer;
 }
 
@@ -302,33 +351,27 @@
 
 .adc-feeds__soon {
     margin-inline-start: auto;
-    padding: 2px 8px;
-    border-radius: 999px;
-    background: var(--adc-surface-subtle, #f6f7f7);
-    font-size: 12px;
-    color: var(--adc-muted, #50575e);
-    white-space: nowrap;
+    background: var(--adc-surface-subtle);
+    color: var(--adc-muted);
 }
 
 .adc-feeds__field {
     display: grid;
-    gap: var(--adc-space-0);
+    align-content: start;
+    gap: var(--adc-space-1);
     min-width: 0;
 }
 
-.adc-feeds__field input,
+/* One control height across the wizard: text inputs and selects match the dropdown trigger. */
+.adc-feeds__field input:not([type="checkbox"]):not([type="radio"]),
 .adc-feeds__field select {
     width: 100%;
     max-width: 100%;
-    min-height: var(--adc-control-h, 32px);
-    box-sizing: border-box;
-}
-
-/* One control height across the wizard: text inputs and selects match the 32px dropdown trigger. */
-.adc-feeds__field input:not([type="checkbox"]):not([type="radio"]),
-.adc-feeds__field select {
-    height: var(--adc-control-h, 32px);
+    height: var(--adc-control-h, 36px);
+    min-height: var(--adc-control-h, 36px);
+    margin: 0;
     padding-block: 0;
+    box-sizing: border-box;
     line-height: 1.2;
 }
 
@@ -350,17 +393,8 @@
     overflow-wrap: anywhere;
 }
 
-/* Narrow admin: stack the summary and keep the feed actions reachable. */
+/* Phone widths: the copy button drops under the URL and takes the full row. */
 @media (max-width: 480px) {
-    .adc-feeds__item .adc-feeds__actions {
-        flex-wrap: wrap;
-        max-width: 100%;
-    }
-
-    .adc-feeds__summary {
-        grid-template-columns: minmax(0, 1fr);
-    }
-
     .adc-feeds__url {
         flex-wrap: wrap;
     }
@@ -376,49 +410,29 @@
     margin: var(--adc-space-3) 0 0;
     font-size: 14px;
     font-weight: 600;
-    color: var(--adc-text, #1d2327);
-}
-
-.adc-feeds__reqs-list {
-    display: grid;
-    gap: var(--adc-space-1);
-    margin: var(--adc-space-1) 0 0;
-    padding: 0;
-    list-style: none;
-}
-
-.adc-feeds__req {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--adc-space-1);
-    min-width: 0;
-    overflow-wrap: anywhere;
+    color: var(--adc-text);
 }
 
 .adc-feeds__badge--ok {
-    background: var(--adc-success-tint, #edf7f0);
-    color: var(--adc-success, #13522a);
+    background: var(--adc-success-tint);
+    color: var(--adc-success);
 }
 
 .adc-feeds__badge--error {
-    background: var(--adc-danger-tint, #fcf0f0);
-    color: var(--adc-danger, #8a2424);
+    background: var(--adc-danger-tint);
+    color: var(--adc-danger);
 }
 
 .adc-feeds__badge--warning {
-    background: var(--adc-warning-tint, #fcf6ee);
-    color: var(--adc-warning, #7a5311);
-    box-shadow: inset 0 0 0 1px var(--adc-warning, #7a5311);
-}
-
-.adc-feeds__req.is-warning {
-    color: var(--adc-warning, #7a5311);
+    background: var(--adc-warning-tint);
+    color: var(--adc-warning);
+    outline: 1px solid var(--adc-warning);
+    outline-offset: -1px;
 }
 
 .adc-feeds__badge--neutral {
-    background: var(--adc-surface-subtle, #f6f7f7);
-    color: var(--adc-muted, #50575e);
+    background: var(--adc-surface-subtle);
+    color: var(--adc-muted);
 }
 
 .adc-feeds__run {
@@ -441,33 +455,60 @@
     min-width: 0;
     max-width: 100%;
     padding: var(--adc-space-0) var(--adc-space-1);
-    border-radius: var(--adc-radius, 6px);
+    border-radius: var(--adc-radius-control);
 }
 
 .adc-feeds__run-details summary {
     display: flex;
     align-items: center;
+    gap: var(--adc-space-1);
     min-height: 44px;
     cursor: pointer;
     font-weight: 600;
+    list-style: none;
+}
+
+.adc-feeds__run-details summary::-webkit-details-marker {
+    display: none;
+}
+
+/* Disclosure chevron: points down when closed, up when open; pushed to the row end. */
+.adc-feeds__run-details summary::after {
+    content: "";
+    flex: 0 0 auto;
+    width: 6px;
+    height: 6px;
+    margin-inline: auto var(--adc-space-0);
+    border: solid currentColor;
+    border-width: 0 2px 2px 0;
+    transform: translateY(-2px) rotate(45deg);
+    transition: transform 0.15s ease;
+}
+
+.adc-feeds__run-details[open] > summary::after {
+    transform: translateY(2px) rotate(-135deg);
+}
+
+.adc-feeds__run-details summary:hover {
+    text-decoration: underline;
 }
 
 .adc-feeds__run-details--error {
-    border-inline-start: 4px solid var(--adc-danger, #8a2424);
-    background: var(--adc-danger-tint, #fcf0f0);
+    border: 1px solid var(--adc-danger);
+    background: var(--adc-danger-tint);
 }
 
 .adc-feeds__run-details--error summary {
-    color: var(--adc-danger, #8a2424);
+    color: var(--adc-danger);
 }
 
 .adc-feeds__run-details--warning {
-    border-inline-start: 4px solid var(--adc-warning, #7a5311);
-    background: var(--adc-warning-tint, #fcf6ee);
+    border: 1px solid var(--adc-warning);
+    background: var(--adc-warning-tint);
 }
 
 .adc-feeds__run-details--warning summary {
-    color: var(--adc-warning, #7a5311);
+    color: var(--adc-warning);
 }
 
 .adc-feeds__run-list {
@@ -519,15 +560,21 @@
     padding: var(--adc-space-1);
     text-align: start;
     vertical-align: top;
-    border-bottom: 1px solid var(--adc-border, #dcdcde);
+    border-bottom: 1px solid var(--adc-border);
     min-width: 0;
     overflow-wrap: anywhere;
 }
 
 .adc-feeds__ptable th {
     font-weight: 600;
-    color: var(--adc-muted, #50575e);
+    color: var(--adc-muted);
     white-space: nowrap;
+}
+
+/* Field, source and transformation columns keep a floor, so choosing a longer
+   option does not make the columns jump; the wrapper scrolls if the card is narrower. */
+.adc-feeds__ptable th:nth-child(-n + 3) {
+    min-width: var(--adc-feeds-col-min);
 }
 
 .adc-feeds__ptable th:nth-last-child(-n + 2),
@@ -543,15 +590,15 @@
 .adc-feeds__ptable input[type="text"] {
     width: 100%;
     max-width: 100%;
-    height: var(--adc-control-h, 32px);
-    min-height: var(--adc-control-h, 32px);
+    height: var(--adc-control-h, 36px);
+    min-height: var(--adc-control-h, 36px);
     margin: 0;
     box-sizing: border-box;
 }
 
 .adc-feeds__ptable .button {
-    height: var(--adc-control-h, 32px);
-    min-height: var(--adc-control-h, 32px);
+    height: var(--adc-control-h, 36px);
+    min-height: var(--adc-control-h, 36px);
     margin: 0;
     padding-block: 0;
     line-height: 1;
@@ -565,11 +612,11 @@
 .adc-feeds__ptable .adc-feeds__inline {
     flex-wrap: nowrap;
     align-items: center;
-    min-height: var(--adc-control-h, 32px);
+    min-height: var(--adc-control-h, 36px);
 }
 
 .adc-feeds__ptable td:nth-child(4) {
-    padding-block-start: calc(var(--adc-space-1) + (var(--adc-control-h, 32px) - 16px) / 2);
+    padding-block-start: calc(var(--adc-space-1) + (var(--adc-control-h, 36px) - 16px) / 2);
 }
 
 .adc-feeds__ptable td:nth-child(4) input[type="checkbox"] {
@@ -610,8 +657,8 @@
     word-break: normal;
 }
 
-/* Below 600px every row becomes a card; each cell names its column. */
-@media (max-width: 600px) {
+/* Below 900px every parameter row becomes a card; each cell names its column. */
+@media (max-width: 900px) {
     .adc-feeds__ptable thead {
         position: absolute;
         width: 1px;
@@ -631,9 +678,9 @@
     .adc-feeds__ptable tr {
         margin-bottom: var(--adc-space-2);
         padding: var(--adc-space-1);
-        border: 1px solid var(--adc-border, #dcdcde);
-        border-radius: var(--adc-radius, 6px);
-        background: var(--adc-surface, #fff);
+        border: 1px solid var(--adc-border);
+        border-radius: var(--adc-radius-control);
+        background: var(--adc-surface);
     }
 
     .adc-feeds__ptable td {
@@ -644,10 +691,10 @@
     .adc-feeds__ptable td::before {
         content: attr(data-label);
         display: block;
-        margin-bottom: 2px;
+        margin-bottom: var(--adc-space-0);
         font-size: 12px;
         font-weight: 600;
-        color: var(--adc-muted, #50575e);
+        color: var(--adc-muted);
     }
 
     .adc-feeds__ptable .adc-feeds__inline {
@@ -655,22 +702,38 @@
         min-height: 0;
     }
 
+    .adc-feeds__ptable .adc-feeds__inline > select,
+    .adc-feeds__ptable .adc-feeds__inline > input[type="text"] {
+        flex: 1 1 var(--adc-feeds-col-min);
+    }
+
+    .adc-feeds__ptable th:nth-child(-n + 3) {
+        min-width: 0;
+    }
+
     .adc-feeds__ptable td:nth-child(4) {
         padding-block-start: var(--adc-space-0);
     }
 }
 
-/* --- Category mapping (Google taxonomy, step 3) -------------------------- */
-/* Class contract shared with assets/js/admin-feeds.js (C4). Names are fixed. */
-
-.adc-feeds__app {
-    --adc-control-h: 32px;
-}
+/* --- Category mapping (Google taxonomy, wizard step 3 of 5) -------------- */
+/* Class contract shared with assets/js/admin-feeds.js (C4). Names are fixed.
+   Rhythm: 16px between blocks (intro, default, toolbar, list), 8px inside a block. */
 
 .adc-feeds-cat {
     display: grid;
     gap: var(--adc-space-2);
     min-width: 0;
+}
+
+.adc-feeds-cat__intro {
+    display: grid;
+    gap: var(--adc-space-1);
+    min-width: 0;
+}
+
+.adc-feeds-cat__intro > p {
+    margin: 0;
 }
 
 .adc-feeds-cat__summary {
@@ -690,8 +753,8 @@
 
 .adc-feeds-cat__toolbar input[type="search"],
 .adc-feeds-cat__toolbar .button {
-    height: var(--adc-control-h, 32px);
-    min-height: var(--adc-control-h, 32px);
+    height: var(--adc-control-h, 36px);
+    min-height: var(--adc-control-h, 36px);
     margin: 0;
     padding-block: 0;
     box-sizing: border-box;
@@ -699,8 +762,25 @@
 }
 
 .adc-feeds-cat__toolbar input[type="search"] {
-    min-width: min(16rem, 100%);
+    flex: 0 1 var(--adc-feeds-field-min);
+    min-width: min(var(--adc-feeds-field-min), 100%);
     max-width: 100%;
+}
+
+.adc-feeds-cat__toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--adc-space-1);
+    min-height: var(--adc-control-h, 36px);
+}
+
+.adc-feeds-cat__toggle input[type="checkbox"] {
+    margin: 0;
+}
+
+/* Bulk action sits at the row end, away from the filters. */
+.adc-feeds-cat__toolbar > .button {
+    margin-inline-start: auto;
 }
 
 .adc-feeds-cat__list {
@@ -710,7 +790,8 @@
 }
 
 /* Three columns: store category | Google category dropdown | status.
-   A muted header row names them; under 40rem the row stacks (see @container). */
+   Header and rows use the same fixed track minimums, so every column lines up row to row;
+   every cell is a control-high flex box centred on one line. */
 .adc-feeds-cat__head,
 .adc-feeds-cat__row {
     display: grid;
@@ -718,6 +799,16 @@
     align-items: center;
     gap: var(--adc-space-1) var(--adc-space-2);
     min-width: 0;
+}
+
+.adc-feeds-cat__head > span,
+.adc-feeds-cat__label,
+.adc-feeds-cat__control,
+.adc-feeds-cat__state {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    min-height: var(--adc-control-h, 36px);
 }
 
 .adc-feeds-cat__head {
@@ -746,23 +837,36 @@
     display: none;
 }
 
-.adc-feeds-cat__control {
-    min-width: 0;
+.adc-feeds-cat__control > .adc-gtax {
+    flex: 1 1 auto;
 }
 
-.adc-feeds-cat__default {
-    display: grid;
-    gap: var(--adc-space-1);
-    justify-items: start;
-}
-
+/* Default category: label, then dropdown + suggestion on one line, then the note. */
 .adc-feeds-cat__default-label {
     font-weight: 600;
 }
 
-.adc-feeds-cat__default .adc-gtax {
-    width: 100%;
-    max-width: 32rem;
+.adc-feeds-cat__default-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--adc-space-1) var(--adc-space-2);
+    min-width: 0;
+}
+
+.adc-feeds-cat__default-row > .adc-feeds-cat__control {
+    flex: 0 1 var(--adc-feeds-field-max);
+    min-width: min(var(--adc-feeds-field-min), 100%);
+}
+
+.adc-feeds-cat__default > .adc-feeds__note,
+.adc-feeds-cat__legacy {
+    margin: 0;
+}
+
+.adc-feeds-cat__legacy {
+    font-size: 12px;
+    color: var(--adc-muted);
 }
 
 .adc-feeds-cat__row--depth-1 .adc-feeds-cat__label {
@@ -781,19 +885,12 @@
     padding-inline-start: calc(var(--adc-space-2) * 4);
 }
 
+/* One line per label: ancestors shrink first, then the name; the count never shrinks.
+   The full path is the tooltip. Indentation (depth classes above) sits inside the cell. */
 .adc-feeds-cat__label {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 0 var(--adc-space-1);
-    min-width: 0;
+    gap: var(--adc-space-1);
+    box-sizing: border-box;
     font-weight: 600;
-    overflow-wrap: anywhere;
-}
-
-/* One line per label: the ancestors shrink first and ellipsize; the full path is the tooltip. */
-.adc-feeds-cat__label {
-    flex-wrap: nowrap;
     overflow: hidden;
 }
 
@@ -806,6 +903,11 @@
 
 .adc-feeds-cat__label > .adc-feeds-cat__ancestors {
     flex: 0 3 auto;
+}
+
+.adc-feeds-cat__label > span:not([class]) {
+    flex: 0 1 auto;
+    min-width: min(6rem, 100%);
 }
 
 .adc-feeds-cat__label > .adc-feeds-cat__count {
@@ -826,11 +928,9 @@
 }
 
 .adc-feeds-cat__state {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
+    flex-wrap: nowrap;
     gap: var(--adc-space-1);
-    min-width: 0;
+    overflow: hidden;
     font-size: 12px;
     color: var(--adc-muted);
 }
@@ -848,28 +948,25 @@
     font-weight: 600;
 }
 
-.adc-feeds-cat__state {
-    flex-wrap: nowrap;
-    overflow: hidden;
-}
-
 .adc-feeds-cat__state-text {
     min-width: 0;
-    overflow: hidden;
-    white-space: nowrap;
-    text-overflow: ellipsis;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    line-height: 1.35;
 }
 
-.adc-feeds-cat__state .button,
-.adc-feeds-cat__badge {
+/* Badge and Accept share one 24px height so a suggested row is as tall as any other. */
+/* Accept matches the chip height so a suggested row is as tall as any other. */
+.adc-feeds-cat__state .button {
     flex: 0 0 auto;
-}
-
-.adc-feeds-cat__row--unmapped .adc-feeds-cat__state::before {
-    content: "\f534";
-    font-family: dashicons;
-    font-size: 16px;
-    line-height: 1;
+    box-sizing: border-box;
+    height: var(--adc-feeds-chip-h);
+    min-height: var(--adc-feeds-chip-h);
+    margin: 0;
+    padding-block: 0;
+    padding-inline: var(--adc-space-1);
+    font-size: 12px;
+    line-height: calc(var(--adc-feeds-chip-h) - 2px);
 }
 
 .adc-feeds-cat__row--suggested.adc-feeds-cat__row--unmapped .adc-feeds-cat__state::before {
@@ -877,16 +974,28 @@
 }
 
 .adc-feeds-cat__badge {
-    display: inline-flex;
-    align-items: center;
-    min-height: 20px;
-    padding-inline: var(--adc-space-1);
-    border-radius: var(--adc-radius-pill);
+    flex: 0 0 auto;
     background: var(--adc-info-tint);
     color: var(--adc-info);
-    font-size: 12px;
     font-weight: 600;
-    white-space: nowrap;
+}
+
+/* Review step: unmapped categories notice, icon + text + action on one line. */
+.adc-feeds-cat__review {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--adc-space-1);
+    grid-column: 1 / -1;
+}
+
+.adc-feeds-cat__review-text {
+    flex: 1 1 16rem;
+    min-width: 0;
+}
+
+.adc-feeds-cat__review .button {
+    margin: 0;
 }
 
 /* Select-style dropdown: a button that looks like a WordPress <select>, one shared popup. */
@@ -903,16 +1012,16 @@
     align-items: center;
     gap: var(--adc-space-1);
     width: 100%;
-    height: var(--adc-control-h, 32px);
-    min-height: var(--adc-control-h, 32px);
+    height: var(--adc-control-h, 36px);
+    min-height: var(--adc-control-h, 36px);
     margin: 0;
     padding-block: 0;
-    padding-inline: 8px 28px;
+    padding-inline: var(--adc-space-1) calc(var(--adc-space-3) + var(--adc-space-0));
     box-sizing: border-box;
-    background: var(--adc-surface, #fff);
-    border: 1px solid var(--adc-border, #c3c4c7);
-    border-radius: 4px;
-    color: var(--adc-ink, #1d2327);
+    background: var(--adc-surface);
+    border: 1px solid var(--adc-border);
+    border-radius: var(--adc-radius-control);
+    color: var(--adc-ink);
     font: inherit;
     font-size: 14px;
     line-height: 2;
@@ -922,7 +1031,7 @@
 
 .adc-gtax__trigger[data-value=""] .adc-gtax__value,
 .adc-gtax__value.is-placeholder {
-    color: var(--adc-muted, #50575e);
+    color: var(--adc-muted);
 }
 
 .adc-gtax__value {
@@ -934,18 +1043,18 @@
 }
 
 .adc-gtax:has(.adc-gtax__clear) .adc-gtax__trigger {
-    padding-inline-end: 50px;
+    padding-inline-end: calc(var(--adc-space-3) * 2 + var(--adc-space-0));
 }
 
 .adc-gtax__chevron {
     position: absolute;
     inset-block-start: 50%;
-    inset-inline-end: 8px;
+    inset-inline-end: var(--adc-space-1);
     width: 6px;
     height: 6px;
     margin-block-start: -5px;
-    border-inline-end: 2px solid var(--adc-muted, #50575e);
-    border-block-end: 2px solid var(--adc-muted, #50575e);
+    border: solid var(--adc-muted);
+    border-width: 0 2px 2px 0;
     transform: rotate(45deg);
     pointer-events: none;
 }
@@ -957,7 +1066,7 @@
 .adc-gtax__clear {
     position: absolute;
     inset-block-start: 50%;
-    inset-inline-end: 24px;
+    inset-inline-end: var(--adc-space-3);
     transform: translateY(-50%);
     width: 22px;
     height: 22px;
@@ -966,37 +1075,37 @@
     border: 0;
     border-radius: 50%;
     background: transparent;
-    color: var(--adc-muted, #50575e);
+    color: var(--adc-muted);
     font-size: 16px;
     line-height: 1;
     cursor: pointer;
 }
 
 .adc-gtax__clear:hover {
-    background: var(--adc-surface-subtle, #f6f7f7);
-    color: var(--adc-danger, #8a2424);
+    background: var(--adc-surface-subtle);
+    color: var(--adc-danger);
 }
 
 .adc-gtax__trigger:focus-visible,
 .adc-gtax__clear:focus-visible,
 .adc-gtax__search:focus-visible,
 .adc-gtax__option:focus-visible,
-.adc-feeds-advanced__summary:focus-visible {
+.adc-feeds-advanced__summary:focus-visible,
+.adc-feeds__run-details summary:focus-visible {
     outline: 2px solid var(--adc-accent);
     outline-offset: 1px;
 }
 
 .adc-gtax__popup {
     position: absolute;
-    inset-block-start: calc(100% + 2px);
+    inset-block-start: calc(100% + var(--adc-space-0));
     inset-inline: 0;
     z-index: 100;
     min-width: min(24rem, 100%);
     box-sizing: border-box;
     background: var(--adc-surface);
-    border: 1px solid var(--adc-border-soft);
-    border-radius: var(--adc-radius-box);
-    box-shadow: var(--adc-shadow-pop);
+    border: 1px solid var(--adc-border-strong);
+    border-radius: var(--adc-radius-control);
 }
 
 .adc-gtax__popup[hidden] {
@@ -1006,12 +1115,12 @@
 .adc-gtax__search {
     display: block;
     width: 100%;
-    height: var(--adc-control-h, 32px);
-    min-height: var(--adc-control-h, 32px);
+    height: var(--adc-control-h, 36px);
+    min-height: var(--adc-control-h, 36px);
     margin: 0;
     box-sizing: border-box;
     border-width: 0 0 1px;
-    border-radius: var(--adc-radius-box) var(--adc-radius-box) 0 0;
+    border-radius: var(--adc-radius-control) var(--adc-radius-control) 0 0;
 }
 
 .adc-gtax__listbox {
@@ -1039,7 +1148,7 @@
 }
 
 .adc-gtax__status.is-error {
-    color: var(--adc-danger, #b32d2e);
+    color: var(--adc-danger);
 }
 
 .adc-gtax__option {
@@ -1060,7 +1169,8 @@
 }
 
 .adc-gtax__option.is-active {
-    box-shadow: inset 0 0 0 2px var(--adc-accent);
+    outline: 2px solid var(--adc-accent);
+    outline-offset: -2px;
 }
 
 .adc-gtax__leaf {
@@ -1094,7 +1204,7 @@
     padding-inline: var(--adc-space-2);
     background: var(--adc-surface);
     border: 1px solid var(--adc-border-soft);
-    border-radius: var(--adc-radius-box);
+    border-radius: var(--adc-radius-control);
 }
 
 .adc-feeds-advanced[open] {
@@ -1108,6 +1218,33 @@
     cursor: pointer;
     font-weight: 600;
     color: var(--adc-ink);
+    list-style: none;
+    gap: var(--adc-space-1);
+}
+
+.adc-feeds-advanced__summary::-webkit-details-marker {
+    display: none;
+}
+
+/* Chevron: points right when closed, down when open. */
+.adc-feeds-advanced__summary::before {
+    content: "";
+    flex: 0 0 auto;
+    width: 6px;
+    height: 6px;
+    margin-inline: var(--adc-space-0, 4px);
+    border: solid currentColor;
+    border-width: 0 2px 2px 0;
+    transform: rotate(-45deg);
+    transition: transform 0.15s ease;
+}
+
+.adc-feeds-advanced[open] > .adc-feeds-advanced__summary::before {
+    transform: rotate(45deg);
+}
+
+.adc-feeds-advanced__summary:hover {
+    color: var(--adc-accent);
 }
 
 .adc-feeds-advanced[open] > .adc-feeds-advanced__summary {
@@ -1115,7 +1252,8 @@
     border-block-end: 1px solid var(--adc-border-soft);
 }
 
-/* Narrow containers: category rows stack, label above combobox. */
+/* Narrow screens (900px) or a narrow list container: one column per row,
+   label above the dropdown, status below it, never a horizontal scroll. */
 @container (max-width: 40rem) {
     .adc-feeds-cat__head {
         display: none;
@@ -1123,45 +1261,54 @@
 
     .adc-feeds-cat__row {
         grid-template-columns: minmax(0, 1fr);
+        padding-block: var(--adc-space-2);
     }
-}
 
-/* Below WP's 782px fold the parameter inline groups wrap, controls grow to fill. */
-@media (max-width: 782px) {
-    .adc-feeds__ptable .adc-feeds__inline {
+    .adc-feeds-cat__label,
+    .adc-feeds-cat__state {
+        min-height: 0;
         flex-wrap: wrap;
     }
 
-    .adc-feeds__ptable .adc-feeds__inline > select,
-    .adc-feeds__ptable .adc-feeds__inline > input[type="text"] {
-        flex: 1 1 8rem;
+    .adc-feeds-cat__state-text {
+        white-space: normal;
     }
 }
 
-@media (prefers-reduced-motion: reduce) {
-    .adc-feeds__app * {
-        transition: none !important;
+@media (max-width: 900px) {
+    .adc-feeds-cat__head {
+        display: none;
     }
-}
 
-/* Variable products fieldset (step 2): checkbox, then the price select and note only when it is checked.
-   Checkbox and select share one capped width so the block reads as a single column. */
-.adc-feeds__variants {
-    display: grid;
-    gap: var(--adc-space-1);
-    justify-items: start;
-}
+    .adc-feeds-cat__row {
+        grid-template-columns: minmax(0, 1fr);
+        padding-block: var(--adc-space-2);
+    }
 
-.adc-feeds__variants > .adc-feeds__option,
-.adc-feeds__variants > .adc-feeds__field {
-    width: 100%;
-    max-width: 22rem;
-    box-sizing: border-box;
-}
+    .adc-feeds-cat__label,
+    .adc-feeds-cat__state {
+        min-height: 0;
+        flex-wrap: wrap;
+    }
 
-.adc-feeds__variants > .adc-feeds__note {
-    max-width: 60ch;
-    margin: 0;
+    .adc-feeds-cat__state-text {
+        white-space: normal;
+    }
+
+    .adc-feeds-cat__toolbar > .button {
+        margin-inline-start: 0;
+    }
+
+    .adc-feeds-cat__default-row > .adc-feeds-cat__control {
+        flex-basis: 100%;
+    }
+
+    .adc-feeds__fields,
+    .adc-feeds__fieldset,
+    .adc-feeds__options,
+    .adc-feeds__summary {
+        grid-template-columns: minmax(0, 1fr);
+    }
 }
 
 /* Generation progress: determinate when the run knows its total, a quiet sweep otherwise. */
@@ -1169,9 +1316,9 @@ progress.adc-feeds__progress {
     display: block;
     width: 100%;
     height: 10px;
-    margin-block: var(--adc-space-1);
+    margin: 0;
     border: 0;
-    border-radius: 5px;
+    border-radius: var(--adc-radius-control);
     overflow: hidden;
     background: var(--adc-border-soft);
     color: var(--adc-accent);
@@ -1185,18 +1332,18 @@ progress.adc-feeds__progress::-webkit-progress-bar {
 
 progress.adc-feeds__progress::-webkit-progress-value {
     background: var(--adc-accent);
-    border-radius: 5px;
+    border-radius: var(--adc-radius-control);
     transition: width 0.4s ease;
 }
 
 progress.adc-feeds__progress::-moz-progress-bar {
     background: var(--adc-accent);
-    border-radius: 5px;
+    border-radius: var(--adc-radius-control);
 }
 
 progress.adc-feeds__progress:indeterminate {
-    background: linear-gradient(90deg, var(--adc-border-soft) 0%, var(--adc-accent) 50%, var(--adc-border-soft) 100%) 0 0 / 200% 100%;
-    animation: adc-feeds-progress-sweep 1.6s linear infinite;
+    background: var(--adc-border-soft);
+    animation: adc-feeds-progress-sweep 0.8s ease-in-out infinite alternate;
 }
 
 .adc-feeds__progress-text {
@@ -1204,11 +1351,16 @@ progress.adc-feeds__progress:indeterminate {
 }
 
 @keyframes adc-feeds-progress-sweep {
-    from { background-position: 200% 0; }
-    to { background-position: -200% 0; }
+    from { background-color: var(--adc-border-soft); }
+    to { background-color: var(--adc-accent); }
 }
 
 @media (prefers-reduced-motion: reduce) {
+    .adc-feeds-advanced__summary::before,
+    .adc-feeds__run-details summary::after {
+        transition: none;
+    }
+
     progress.adc-feeds__progress:indeterminate {
         animation: none;
     }
@@ -1216,4 +1368,97 @@ progress.adc-feeds__progress:indeterminate {
     progress.adc-feeds__progress::-webkit-progress-value {
         transition: none;
     }
+}
+
+/* --- Control rows: one control height ------------------------------------ */
+/* Buttons, selects and text inputs that share a row (add parameter, preview, presets,
+   feed card actions, copy URL, wizard nav) all take the field control height, so
+   nothing in a row is 30px next to 36px. min-height lets long labels wrap on phones. */
+
+.adc-feeds__actions .button,
+.adc-feeds__url .button,
+.adc-feeds__inline .button,
+.adc-feeds__inline select,
+.adc-feeds__inline input[type="text"] {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--adc-control-h, 36px);
+    box-sizing: border-box;
+    padding-block: 0;
+    line-height: 1.2;
+}
+
+/* --- Empty list ----------------------------------------------------------- */
+
+.adc-feeds__empty {
+    display: grid;
+    gap: var(--adc-space-1);
+    margin-block-start: var(--adc-space-2);
+    min-width: 0;
+}
+
+/* --- States: an icon always accompanies the text; colour only reinforces -- */
+/* One glyph rule for every status in the tab (the .adc-status pattern). */
+
+.adc-feeds__notice::before,
+.adc-feeds__errors > li::before,
+.adc-feeds__run-details summary::before,
+.adc-feeds__item-head .adc-feeds__badge::before,
+.adc-feeds__run-line .adc-feeds__badge::before,
+.adc-feeds-cat__row--unmapped .adc-feeds-cat__state::before {
+    flex: 0 0 auto;
+    font-size: 16px;
+    font-weight: 400;
+    line-height: 1;
+}
+
+/* Block-level text (notices, error rows): the glyph sits inline before the first word. */
+.adc-feeds__notice::before,
+.adc-feeds__errors > li::before {
+    display: inline-block;
+    margin-inline-end: var(--adc-space-0);
+    vertical-align: text-bottom;
+}
+
+.adc-feeds-cat__review::before {
+    margin-inline-end: 0;
+}
+
+.adc-feeds__notice::before { content: "\2139\FE0E"; }
+.adc-feeds__notice--success::before { content: "\2713"; }
+.adc-feeds__notice--warning::before { content: "\26A0\FE0E"; }
+.adc-feeds__notice--error::before,
+.adc-feeds__errors > li::before,
+.adc-feeds__run-details--error summary::before { content: "\2715"; }
+.adc-feeds__run-details--warning summary::before { content: "\26A0\FE0E"; }
+/* Only status badges (feed card head, last-run line) carry a glyph; the "Obligatoriu" tag does not. */
+:is(.adc-feeds__item-head, .adc-feeds__run-line) .adc-feeds__badge--ok::before,
+:is(.adc-feeds__item-head, .adc-feeds__run-line) .adc-feeds__badge--active::before { content: "\2713"; }
+:is(.adc-feeds__item-head, .adc-feeds__run-line) .adc-feeds__badge--error::before { content: "\2715"; }
+:is(.adc-feeds__item-head, .adc-feeds__run-line) .adc-feeds__badge--warning::before { content: "\26A0\FE0E"; }
+:is(.adc-feeds__item-head, .adc-feeds__run-line) .adc-feeds__badge--neutral::before { content: "\25F7"; }
+:is(.adc-feeds__item-head, .adc-feeds__run-line) .adc-feeds__badge--disabled::before { content: "\2298"; }
+.adc-feeds-cat__row--unmapped .adc-feeds-cat__state::before { content: "\26A0\FE0E"; }
+
+/* --- Rhythm: containers that space with gap own the spacing --------------- */
+/* Their children carry no block margin, so a note, notice or button row never adds
+   4/8/16px on top of the gap (which produced 12, 24 and 32px steps before). */
+
+.adc-feeds__item > *,
+.adc-feeds__run > *,
+.adc-feeds__stack > *,
+.adc-feeds__fields > *,
+.adc-feeds__fieldset > :not(legend),
+.adc-feeds__field > *,
+.adc-feeds__transforms > *,
+.adc-feeds__add > *,
+.adc-feeds__empty > *,
+.adc-feeds-cat > *,
+.adc-feeds__head > *,
+.adc-feeds__item-head > *,
+.adc-feeds__run-line > *,
+.adc-feeds__inline > *,
+.adc-feeds__url > *,
+.adc-feeds__actions > * {
+    margin-block: 0;
 }

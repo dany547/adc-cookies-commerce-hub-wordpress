@@ -82,7 +82,7 @@ final class ADC_Consent_Privacy implements ADC_Module_Interface
     public static function register_exporter(array $exporters): array
     {
         $exporters[self::EXPORTER_KEY] = array(
-            'exporter_friendly_name' => __('Adcelerum Commerce Hub — consimțământ cookie', 'adc-marketing'),
+            'exporter_friendly_name' => __('Adcelerum Commerce Hub: consimțământ cookie', 'adc-marketing'),
             'callback'               => array(self::class, 'export_personal_data'),
         );
 
@@ -98,7 +98,7 @@ final class ADC_Consent_Privacy implements ADC_Module_Interface
     public static function register_eraser(array $erasers): array
     {
         $erasers[self::ERASER_KEY] = array(
-            'eraser_friendly_name' => __('Adcelerum Commerce Hub — consimțământ cookie', 'adc-marketing'),
+            'eraser_friendly_name' => __('Adcelerum Commerce Hub: consimțământ cookie', 'adc-marketing'),
             'callback'             => array(self::class, 'erase_personal_data'),
         );
 

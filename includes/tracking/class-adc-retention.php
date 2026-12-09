@@ -186,7 +186,7 @@ final class ADC_Retention implements ADC_Module_Interface
     public static function register_exporter(array $exporters): array
     {
         $exporters[self::PRIVACY_KEY] = array(
-            'exporter_friendly_name' => __('Adcelerum Commerce Hub — date de atribuire', 'adc-marketing'),
+            'exporter_friendly_name' => __('Adcelerum Commerce Hub: date de atribuire', 'adc-marketing'),
             'callback'               => array(self::class, 'export_data'),
         );
 
@@ -202,7 +202,7 @@ final class ADC_Retention implements ADC_Module_Interface
     public static function register_eraser(array $erasers): array
     {
         $erasers[self::PRIVACY_KEY] = array(
-            'eraser_friendly_name' => __('Adcelerum Commerce Hub — date de atribuire', 'adc-marketing'),
+            'eraser_friendly_name' => __('Adcelerum Commerce Hub: date de atribuire', 'adc-marketing'),
             'callback'             => array(self::class, 'erase_data'),
         );
 

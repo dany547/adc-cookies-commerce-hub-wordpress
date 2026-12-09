@@ -117,23 +117,23 @@ function response(status, body) {
   });
 
   // --- Step 3: Google settings -------------------------------------------------
-  await test('step 3: defaults (RO, 0.00, Standard, new) are valid', () => {
-    assert.deepStrictEqual(validateStep(valid(), 3), []);
+  await test('step 4 (settings): defaults (RO, 0.00, Standard, new) are valid', () => {
+    assert.deepStrictEqual(validateStep(valid(), 4), []);
   });
-  await test('step 3: country is normalized to two uppercase letters', () => {
-    assert.deepStrictEqual(validateStep(valid({ country: ' ro ' }), 3), []);
-    assert.strictEqual(validateStep(valid({ country: 'ROU' }), 3).length, 1);
+  await test('step 4 (settings): country is normalized to two uppercase letters', () => {
+    assert.deepStrictEqual(validateStep(valid({ country: ' ro ' }), 4), []);
+    assert.strictEqual(validateStep(valid({ country: 'ROU' }), 4).length, 1);
   });
-  await test('step 3: price needs a dot and at most two decimals', () => {
-    assert.deepStrictEqual(validateStep(valid({ price: '15' }), 3), []);
-    assert.deepStrictEqual(validateStep(valid({ price: '15.5' }), 3), []);
-    assert.strictEqual(validateStep(valid({ price: '15,00' }), 3).length, 1);
-    assert.strictEqual(validateStep(valid({ price: '1.234' }), 3).length, 1);
-    assert.strictEqual(validateStep(valid({ price: '-3' }), 3).length, 1);
+  await test('step 4 (settings): price needs a dot and at most two decimals', () => {
+    assert.deepStrictEqual(validateStep(valid({ price: '15' }), 4), []);
+    assert.deepStrictEqual(validateStep(valid({ price: '15.5' }), 4), []);
+    assert.strictEqual(validateStep(valid({ price: '15,00' }), 4).length, 1);
+    assert.strictEqual(validateStep(valid({ price: '1.234' }), 4).length, 1);
+    assert.strictEqual(validateStep(valid({ price: '-3' }), 4).length, 1);
   });
-  await test('step 3: service and condition are checked', () => {
-    assert.strictEqual(validateStep(valid({ service: '' }), 3).length, 1);
-    assert.strictEqual(validateStep(valid({ condition: 'broken' }), 3).length, 1);
+  await test('step 4 (settings): service and condition are checked', () => {
+    assert.strictEqual(validateStep(valid({ service: '' }), 4).length, 1);
+    assert.strictEqual(validateStep(valid({ condition: 'broken' }), 4).length, 1);
   });
 
   // --- Payload matches ADC_Feed_Rest::validate_create() ----------------------
@@ -226,6 +226,39 @@ function response(status, body) {
     assert.strictEqual(payload.config.exclude_invalid, true);
     assert.strictEqual(buildPayload(valid({ excludeInvalid: false })).config.exclude_invalid, false);
   });
+  await test('wizard has five steps in order; Google categories is step 3 for every channel', () => {
+    assert.deepStrictEqual(feeds.STEPS, ['Destinație', 'Produse', 'Categorii Google', 'Setări destinație', 'Verificare și publicare']);
+  });
+  await test('step 3 (categories) never blocks: unmapped, partial and default-only mappings are all valid', () => {
+    for (const channel of ['google', 'meta', 'tiktok']) {
+      const base = { channel: channel, format: channel === 'google' ? 'xml' : 'csv', brand: 'Brand' };
+      assert.deepStrictEqual(validateStep(valid(Object.assign({}, base, { categoryMap: {}, defaultCategory: '' })), 3), [], channel + ' unmapped');
+      assert.deepStrictEqual(validateStep(valid(Object.assign({}, base, { categoryMap: { 15: '212' } })), 3), [], channel + ' partial');
+      assert.deepStrictEqual(validateStep(valid(Object.assign({}, base, { defaultCategory: '166' })), 3), [], channel + ' default only');
+    }
+    // Settings errors are not reported on the category step, and the reverse.
+    assert.deepStrictEqual(validateStep(valid({ price: 'abc' }), 3), []);
+    assert.deepStrictEqual(validateStep(valid({ defaultCategory: 'a'.repeat(751) }), 4), []);
+  });
+  await test('validateAll covers the settings step and publish jumps to the first failing step', () => {
+    assert.strictEqual(validateAll(valid({ service: '' })).length, 1);
+    assert.strictEqual(feeds.firstFailingStep(valid({ service: '' })), 4);
+    assert.strictEqual(feeds.firstFailingStep(valid({ defaultCategory: 'a'.repeat(751), service: '' })), 3);
+    assert.strictEqual(feeds.firstFailingStep(valid({ name: '' })), 1);
+    assert.strictEqual(feeds.firstFailingStep(valid()), 0);
+  });
+  await test('mappingCounts reports own, inherited and unmapped store categories', () => {
+    const tree = feeds.buildCategoryTree([{ id: 1, parent: 0, name: 'A', count: 1 }, { id: 2, parent: 1, name: 'B', count: 1 }, { id: 3, parent: 0, name: 'C', count: 1 }]);
+    assert.deepStrictEqual(feeds.mappingCounts(tree, { 1: '212' }, ''), { own: 1, inherited: 1, unmapped: 1 });
+    assert.deepStrictEqual(feeds.mappingCounts(tree, {}, '166'), { own: 0, inherited: 0, unmapped: 3 });
+  });
+  await test('payload for the category block is unchanged by the step split', () => {
+    const state = valid({ categoryMap: { 15: '212', 16: '' }, defaultCategory: '166' });
+    const payload = buildPayload(state);
+    assert.deepStrictEqual(payload.config.google.category_map, { 15: '212' });
+    assert.strictEqual(payload.config.google.default_category, '166');
+    assert.deepStrictEqual(Object.keys(payload.config.google).sort(), Object.keys(buildPayload(valid()).config.google).sort(), 'google block keeps the same keys');
+  });
   await test('validateAll reports the first failing step too and duplicate messages render once', () => {
     assert.strictEqual(validateAll(valid({ price: 'abc', scope: 'filtered', categories: '' })).length, 2);
     assert.deepStrictEqual(validateAll(valid()), []);
@@ -313,20 +346,20 @@ function response(status, body) {
   ];
   const meta = (overrides) => valid(Object.assign({ channel: 'meta', format: 'csv', brand: 'ADC Shop' }, overrides || {}));
 
-  await test('step 3 meta: brand and condition are required, price is not asked', () => {
-    assert.deepStrictEqual(validateStep(meta({ price: 'abc', country: 'XX' }), 3, channels), []);
-    assert.strictEqual(validateStep(meta({ brand: '   ' }), 3, channels).length, 1);
-    assert.strictEqual(validateStep(meta({ condition: 'broken' }), 3, channels).length, 1);
+  await test('step 4 meta: brand and condition are required, price is not asked', () => {
+    assert.deepStrictEqual(validateStep(meta({ price: 'abc', country: 'XX' }), 4, channels), []);
+    assert.strictEqual(validateStep(meta({ brand: '   ' }), 4, channels).length, 1);
+    assert.strictEqual(validateStep(meta({ condition: 'broken' }), 4, channels).length, 1);
   });
-  await test('step 3 meta: at most 5 internal labels, each at most 110 characters', () => {
-    assert.deepStrictEqual(validateStep(meta({ labels: 'vara, promo, nou, top, 2026' }), 3, channels), []);
-    assert.strictEqual(validateStep(meta({ labels: 'a,b,c,d,e,f' }), 3, channels).length, 1);
-    assert.strictEqual(validateStep(meta({ labels: 'x'.repeat(111) }), 3, channels).length, 1);
+  await test('step 4 meta: at most 5 internal labels, each at most 110 characters', () => {
+    assert.deepStrictEqual(validateStep(meta({ labels: 'vara, promo, nou, top, 2026' }), 4, channels), []);
+    assert.strictEqual(validateStep(meta({ labels: 'a,b,c,d,e,f' }), 4, channels).length, 1);
+    assert.strictEqual(validateStep(meta({ labels: 'x'.repeat(111) }), 4, channels).length, 1);
   });
-  await test('step 3 tiktok: brand required, no labels allowed to block it', () => {
+  await test('step 4 tiktok: brand required, no labels allowed to block it', () => {
     const tiktok = valid({ channel: 'tiktok', format: 'csv', brand: 'ADC', labels: 'a,b,c,d,e,f,g' });
-    assert.deepStrictEqual(validateStep(tiktok, 3, channels), []);
-    assert.strictEqual(validateStep(Object.assign({}, tiktok, { brand: '' }), 3, channels).length, 1);
+    assert.deepStrictEqual(validateStep(tiktok, 4, channels), []);
+    assert.strictEqual(validateStep(Object.assign({}, tiktok, { brand: '' }), 4, channels).length, 1);
   });
   await test('parseInternalLabels: trimmed, lowercase, unique, no empties', () => {
     assert.deepStrictEqual(feeds.parseInternalLabels(' Vara, ,VARA,#Promo '), ['vara', '#promo']);
@@ -378,7 +411,7 @@ function response(status, body) {
     const n = feeds.normalize(valid({ categoryMap: { 12: '  Pantofi sport ', 15: '   ', 18: '' } }));
     assert.deepStrictEqual(n.categoryMap, { 12: 'Pantofi sport' });
   });
-  await test('step 3: default and mapped categories are limited to 750 characters', () => {
+  await test('step 3 (categories): default and mapped categories are limited to 750 characters', () => {
     assert.deepStrictEqual(validateStep(valid({ defaultCategory: 'a'.repeat(750) }), 3, channels), []);
     assert.strictEqual(validateStep(valid({ defaultCategory: 'a'.repeat(751) }), 3, channels).length, 1);
     assert.strictEqual(validateStep(valid({ categoryMap: { 7: 'b'.repeat(751) } }), 3, channels).length, 1);
@@ -457,7 +490,7 @@ function response(status, body) {
     assert.deepStrictEqual(feeds.normalizeParams(loaded.params)[0].field, 'title');
     assert.strictEqual(buildPayload(loaded, channels).params.length, 1);
     assert.strictEqual(buildPayload(valid(), channels).params, undefined);
-    assert.strictEqual(validateStep(valid({ params: [], fields: fields }), 3, channels).length, 1, 'required field missing is a step-3 error');
+    assert.strictEqual(validateStep(valid({ params: [], fields: fields }), 4, channels).length, 1, 'required field missing is a step-4 error');
   });
   await test('apiRequest: rejected request keeps the error codes of the body', async () => {
     const fetchMock = () => Promise.resolve(response(422, { code: 'adc_feed_invalid_params', message: 'Parametrii feedului nu sunt valizi.', data: { status: 422, errors: ['title_missing'] } }));

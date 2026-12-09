@@ -141,13 +141,13 @@ final class ADC_Admin_Tab_Gtm implements ADC_Admin_Tab_Interface
             . self::status_badge(array(
                 'state' => $web_status['state'],
                 /* translators: %s: status label, e.g. "Activ". */
-                'label' => sprintf(__('Container web — %s', 'adc-marketing'), $web_status['label']),
+                'label' => sprintf(__('Container web: %s', 'adc-marketing'), $web_status['label']),
             ))
             . ' '
             . self::status_badge(array(
                 'state' => $server_status['state'],
                 /* translators: %s: status label, e.g. "Dezactivat". */
-                'label' => sprintf(__('Server GTM — %s', 'adc-marketing'), $server_status['label']),
+                'label' => sprintf(__('Server GTM: %s', 'adc-marketing'), $server_status['label']),
             ))
             . '</p>';
 
@@ -219,7 +219,7 @@ final class ADC_Admin_Tab_Gtm implements ADC_Admin_Tab_Interface
         ADC_Admin_Help::row(
             __('Nume dataLayer', 'adc-marketing'),
             '<input type="text" id="adc_gtm_datalayer" name="gtm[datalayer_name]" class="regular-text" value="' . esc_attr((string) ($gtm['datalayer_name'] ?? 'dataLayer')) . '" />',
-            __('Numele variabilei JS în care pluginul scrie evenimentele; schimbă-l doar dacă containerul dumneavoastră folosește alt nume.', 'adc-marketing'),
+            __('Numele variabilei JS în care pluginul scrie evenimentele; schimbați-l doar dacă containerul dumneavoastră folosește alt nume.', 'adc-marketing'),
             'adc_gtm_datalayer'
         );
 
@@ -254,7 +254,7 @@ final class ADC_Admin_Tab_Gtm implements ADC_Admin_Tab_Interface
         ADC_Admin_Help::row(
             __('Activare', 'adc-marketing'),
             '<label><input type="checkbox" id="adc_sgtm_enabled" name="sgtm[enabled]" value="1" ' . checked((bool) ($sgtm['enabled'] ?? false), true, false) . ' /> ' . esc_html__('Activează Server GTM (transport first-party)', 'adc-marketing') . '</label>',
-            __('Pornește transportul; rămâne inactiv până salvați un URL valid de container server.', 'adc-marketing'),
+            __('Porniți transportul; rămâne inactiv până salvați un URL valid de container server.', 'adc-marketing'),
             'adc_sgtm_enabled',
             'adc-help-sgtm',
             $this->help_sgtm()
@@ -276,7 +276,7 @@ final class ADC_Admin_Tab_Gtm implements ADC_Admin_Tab_Interface
         ADC_Admin_Help::row(
             __('Mod loader / MP', 'adc-marketing'),
             '<select id="adc-sgtm-mode" name="sgtm[mode]">'
-                . '<option value="loader" ' . selected('loader', (string) ($sgtm['mode'] ?? 'loader'), false) . '>' . esc_html__('Transport (recomandat) — gtag/GTM își trimit evenimentele prin containerul server', 'adc-marketing') . '</option>'
+                . '<option value="loader" ' . selected('loader', (string) ($sgtm['mode'] ?? 'loader'), false) . '>' . esc_html__('Transport (recomandat): gtag/GTM își trimit evenimentele prin containerul server', 'adc-marketing') . '</option>'
                 . '<option value="mp_forward" ' . selected('mp_forward', (string) ($sgtm['mode'] ?? 'loader'), false) . '>' . esc_html__('Experimental: forward MP din server către container', 'adc-marketing') . '</option>'
             . '</select>',
             __('„Transport” schimbă doar încărcarea etichetei pe domeniul propriu; „forward MP” (experimental) redirecționează și trimiterile GA4 de pe server.', 'adc-marketing'),
@@ -293,7 +293,7 @@ final class ADC_Admin_Tab_Gtm implements ADC_Admin_Tab_Interface
         );
 
         $secret_desc = $has_secret
-            ? __('••••• (salvat) — lasă câmpul gol pentru a păstra cheia curentă.', 'adc-marketing')
+            ? __('••••• (salvat). Lasă câmpul gol pentru a păstra cheia curentă.', 'adc-marketing')
             : __('Necesară doar în modul experimental, dacă containerul o cere; se stochează criptat.', 'adc-marketing');
         ADC_Admin_Help::row(
             __('Cheie API (opțional)', 'adc-marketing'),
@@ -310,7 +310,7 @@ final class ADC_Admin_Tab_Gtm implements ADC_Admin_Tab_Interface
 
         echo '</div>';
 
-        echo '<p class="description adc-gtm-note">' . esc_html__('În containerul GTM (Server), clientul GA4 este preinstalat — nu sunt necesare modificări de cod în container pentru ca evenimentele gtag să ajungă la el.', 'adc-marketing') . '</p>';
+        echo '<p class="description adc-gtm-note">' . esc_html__('În containerul GTM (Server), clientul GA4 este preinstalat, deci nu sunt necesare modificări de cod în container pentru ca evenimentele gtag să ajungă la el.', 'adc-marketing') . '</p>';
         echo '</section>';
 
         echo '</div>';
@@ -379,7 +379,7 @@ final class ADC_Admin_Tab_Gtm implements ADC_Admin_Tab_Interface
         if ('' !== trim($sgtm_input['server_container_url']) && '' === $url) {
             $notices[] = array(
                 'type'    => 'warning',
-                'message' => __('URL invalid — se acceptă doar adrese https valide.', 'adc-marketing'),
+                'message' => __('URL invalid: se acceptă doar adrese https valide.', 'adc-marketing'),
             );
         }
 
@@ -393,7 +393,7 @@ final class ADC_Admin_Tab_Gtm implements ADC_Admin_Tab_Interface
         if ('mp_forward' === (string) ($stored['mode'] ?? '')) {
             $notices[] = array(
                 'type'    => 'warning',
-                'message' => __('Modul experimental „forward MP” este activ: funcție neverificată oficial de documentația Google — testați în DebugView înainte de producție.', 'adc-marketing'),
+                'message' => __('Modul experimental „forward MP” este activ: funcție neverificată oficial de documentația Google, testați în DebugView înainte de producție.', 'adc-marketing'),
             );
         }
 

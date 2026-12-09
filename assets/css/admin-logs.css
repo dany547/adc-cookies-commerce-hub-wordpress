@@ -1,6 +1,6 @@
 /* Adcelerum Commerce Hub — Logs & Debug tab styles (outbox table, status pills, actions).
- * Spacing/colors follow the shell tokens from admin-shell.css (DESIGN.md §7);
- * literal fallbacks are palette values only. Status pills use the semantic
+ * Spacing/colors follow the shell tokens from admin-shell.css, which this tab
+ * always loads with (no literal fallbacks). Status pills use the semantic
  * tint pairs (§9: the legacy slate, bootstrap-alert and WP greens/reds are
  * retired). */
 
@@ -12,17 +12,22 @@
 .adc-logs-actions {
     display: flex;
     align-items: center;
-    gap: var(--adc-space-1, 8px);
+    gap: var(--adc-space-1);
     flex-wrap: wrap;
+}
+
+/* The local save beside the log settings: no WP submit padding. */
+.adc-admin-shell p.submit.adc-logs-submit {
+    padding: 0;
 }
 
 .adc-logs-result {
     font-size: 13px;
-    color: var(--adc-success, #13522a);
+    color: var(--adc-success);
 }
 
 .adc-logs-result.is-error {
-    color: var(--adc-danger, #8a2424);
+    color: var(--adc-danger);
 }
 
 .adc-logs-table-wrap {
@@ -36,7 +41,7 @@
 }
 
 .adc-logs-table .adc-logs-error-row td {
-    background: var(--adc-danger-tint, #fcf0f0);
+    background: var(--adc-danger-tint);
 }
 
 .adc-logs-table .adc-logs-error-row code {
@@ -47,34 +52,34 @@
 .adc-status {
     display: inline-block;
     padding: 2px 8px;
-    border-radius: var(--adc-radius-pill, 999px);
+    border-radius: var(--adc-radius-control);
     font-size: 12px;
     line-height: 18px;
-    background: var(--adc-surface-subtle, #f6f7f7);
-    color: var(--adc-muted, #50575e);
+    background: var(--adc-surface-subtle);
+    color: var(--adc-muted);
 }
 
 .adc-status--pending {
-    background: var(--adc-warning-tint, #fcf6ee);
-    color: var(--adc-warning, #7a5311);
+    background: var(--adc-warning-tint);
+    color: var(--adc-warning);
 }
 
 .adc-status--sent {
-    background: var(--adc-success-tint, #edf7f0);
-    color: var(--adc-success, #13522a);
+    background: var(--adc-success-tint);
+    color: var(--adc-success);
 }
 
 .adc-status--dead {
-    background: var(--adc-danger-tint, #fcf0f0);
-    color: var(--adc-danger, #8a2424);
+    background: var(--adc-danger-tint);
+    color: var(--adc-danger);
 }
 
 /* "Skipped" states carry no semantic state — neutral surface + muted ink. */
 .adc-status--skipped,
 .adc-status--skipped_no_consent,
 .adc-status--skipped_disabled {
-    background: var(--adc-surface-subtle, #f6f7f7);
-    color: var(--adc-muted, #50575e);
+    background: var(--adc-surface-subtle);
+    color: var(--adc-muted);
 }
 
 .adc-consent-lookup-result {
@@ -105,15 +110,15 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--adc-space-1, 8px);
-    margin: 0 0 var(--adc-space-1, 8px);
+    gap: var(--adc-space-1);
+    margin: 0 0 var(--adc-space-1);
 }
 
 .adc-logs-conflicts-clear {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--adc-space-1, 8px);
+    gap: var(--adc-space-1);
     margin: 0;
-    color: var(--adc-success, #1a7f37);
+    color: var(--adc-success);
 }

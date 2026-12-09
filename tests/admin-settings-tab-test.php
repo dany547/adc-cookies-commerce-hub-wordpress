@@ -43,6 +43,11 @@ final class ADC_Offers_Module
     }
 }
 
+final class ADC_Offers_Bundles
+{
+    public const GROUP = 'offers_bundles';
+}
+
 final class ADC_Gtm
 {
     public static function web_enabled(): bool { return (bool) ($GLOBALS['adc_settings']['gtm']['web_enabled'] ?? true); }
@@ -120,6 +125,10 @@ final class ADC_Admin_Shell
 }
 
 interface ADC_Admin_Tab_Interface {}
+final class ADC_Admin_Help
+{
+    public static function section(string $title, string $intro): void {}
+}
 define('ADC_ADMIN_HELP_LOADED', true);
 
 require dirname(__DIR__) . '/includes/admin/class-adc-admin-tab-settings.php';
@@ -156,6 +165,15 @@ check('Prezentare generală' === $groups[0] && 'Cookies' === $groups[1], 'each r
 $labels = array_column($rows, 'label');
 check(in_array('Meta', $labels, true) && in_array('Conflicte', $labels, true), 'row labels come from the tab classes');
 
+// --- Markup --------------------------------------------------------------
+ob_start();
+$tab->render();
+$markup = (string) ob_get_clean();
+check(count($expected) === substr_count($markup, '<td class="adc-settings-index__action"><a class="button" href="'), 'every row action sits in the end-aligned action column at full button size');
+check(!str_contains($markup, 'button-small'), 'no undersized row buttons');
+check(!str_contains($markup, 'colspan="3">Prezentare generală</th>'), 'a one-row group repeating its row name gets no group heading');
+check(str_contains($markup, 'colspan="3">Cookies</th>') && str_contains($markup, 'colspan="3">Catalog</th>'), 'other groups keep their headings, including a one-row group with a different row name');
+
 // --- State computation ---------------------------------------------------
 $GLOBALS['adc_settings'] = array(
     'consent' => array('enabled' => true),
@@ -178,6 +196,9 @@ check('off' === ADC_Admin_Tab_Settings::state_for('offers'), 'offers state is of
 $GLOBALS['adc_settings']['offers_quantity'] = array('enabled' => true);
 check('on' === ADC_Admin_Tab_Settings::state_for('offers'), 'offers state is on when quantity discounts are enabled');
 $GLOBALS['adc_settings']['offers_quantity']['enabled'] = false;
+$GLOBALS['adc_settings']['offers_bundles'] = array('enabled' => true);
+check('on' === ADC_Admin_Tab_Settings::state_for('offers'), 'offers state is on when the bundle engine is enabled');
+unset($GLOBALS['adc_settings']['offers_bundles']);
 $GLOBALS['adc_settings']['offers_mass'] = array('enabled' => true, 'value' => 20.0);
 $GLOBALS['adc_offer_status'] = 'invalid';
 check('partial' === ADC_Admin_Tab_Settings::state_for('offers'), 'offers state is partial for an invalid campaign window');

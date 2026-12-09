@@ -47,8 +47,9 @@ final class ADC_Admin_Tab_Ga4 implements ADC_Admin_Tab_Interface, ADC_Module_Int
     }
 
     /**
-     * Attach the test-button config + script to the shell handle (enqueued
-     * by ADC_Admin_Shell on this page only).
+     * Attach the test-button config + bind call to the shell handle (enqueued
+     * by ADC_Admin_Shell on this page only). The click handler and result
+     * states live in the shared assets/js/admin-integration-test.js.
      *
      * @param string $hook_suffix Current admin page hook.
      */
@@ -75,7 +76,7 @@ final class ADC_Admin_Tab_Ga4 implements ADC_Admin_Tab_Interface, ADC_Module_Int
                     'testing'  => __('Se testează conexiunea…', 'adc-marketing'),
                     'ok'       => __('Conexiune reușită', 'adc-marketing'),
                     'failed'   => __('Conexiunea a eșuat', 'adc-marketing'),
-                    'error'    => __('Eroare de rețea — încearcă din nou.', 'adc-marketing'),
+                    'error'    => __('Eroare de rețea. Încearcă din nou.', 'adc-marketing'),
                     'fromForm' => __('s-au folosit valorile curente din formular, fără salvare', 'adc-marketing'),
                 ),
             ),
@@ -89,7 +90,7 @@ final class ADC_Admin_Tab_Ga4 implements ADC_Admin_Tab_Interface, ADC_Module_Int
         wp_add_inline_script('adc-admin-shell', 'window.adcGa4Test = ' . $config . ';', 'before');
         wp_add_inline_script(
             'adc-admin-shell',
-            '(function(){var b=document.getElementById("adc-ga4-test"),o=document.getElementById("adc-ga4-test-result");if(!b||!o||!window.adcGa4Test){return}var c=window.adcGa4Test,i=c.i18n;function v(el){return el&&typeof el.value==="string"?el.value:""}b.addEventListener("click",function(){b.disabled=true;o.textContent=i.testing;o.className="adc-test-result";var f=new FormData(),p={},n=0,k,spec,val;f.append("action","adc_test_integration");f.append("platform",c.platform);f.append("nonce",c.nonce);for(k in c.fields){if(!Object.prototype.hasOwnProperty.call(c.fields,k)){continue}spec=c.fields[k];val=v(document.getElementById(spec.id));if(""===val&&spec.secret){continue}p[k]=val;n=n+1}if(n>0){f.append("fields",JSON.stringify(p))}fetch(c.ajaxUrl,{method:"POST",credentials:"same-origin",body:f}).then(function(r){return r.json()}).then(function(j){var d=j&&j.data?j.data:{},ok=!!(j&&j.success&&d.status==="sent");o.textContent=(ok?i.ok:i.failed)+(d.message?" — "+d.message:"")+(d.from_form?" — "+i.fromForm:"");o.className="adc-test-result "+(ok?"adc-test-ok":"adc-test-fail")}).catch(function(){o.textContent=i.error;o.className="adc-test-result adc-test-fail"}).finally(function(){b.disabled=false})});})();'
+            'window.adcIntegrationTest&&window.adcIntegrationTest(window.adcGa4Test,"adc-ga4-test","adc-ga4-test-result");'
         );
     }
 
@@ -159,9 +160,9 @@ final class ADC_Admin_Tab_Ga4 implements ADC_Admin_Tab_Interface, ADC_Module_Int
         );
 
         $browser_mode_options = array(
-            'off'    => __('Dezactivat — fără gtag în browser', 'adc-marketing'),
+            'off'    => __('Dezactivat: fără gtag în browser', 'adc-marketing'),
             'gtm'    => __('Gestionat prin Google Tag Manager (recomandat)', 'adc-marketing'),
-            'direct' => __('Încărcare directă gtag — doar după consimțământul de statistici', 'adc-marketing'),
+            'direct' => __('Încărcare directă gtag, doar după consimțământul de statistici', 'adc-marketing'),
         );
         $browser_control = '<select id="adc-ga4-browser-mode" name="browser_mode">';
         foreach ($browser_mode_options as $value => $caption) {
@@ -183,7 +184,7 @@ final class ADC_Admin_Tab_Ga4 implements ADC_Admin_Tab_Interface, ADC_Module_Int
         );
 
         $secret_desc = $has_secret
-            ? __('••••• (salvat) — lasă câmpul gol pentru a păstra cheia curentă.', 'adc-marketing')
+            ? __('••••• (salvat). Lasă câmpul gol pentru a păstra cheia curentă.', 'adc-marketing')
             : __('Cheia generată în Data Streams → Measurement Protocol → Create; se stochează criptat și nu se mai afișează după salvare.', 'adc-marketing');
         ADC_Admin_Help::row(
             __('Cheie API (Measurement Protocol)', 'adc-marketing'),
@@ -195,7 +196,7 @@ final class ADC_Admin_Tab_Ga4 implements ADC_Admin_Tab_Interface, ADC_Module_Int
         ADC_Admin_Help::row(
             __('Regiune colectare', 'adc-marketing'),
             '<select id="adc-ga4-endpoint-region" name="endpoint_region">'
-                . '<option value="eu" ' . selected('eu', (string) $s['endpoint_region'], false) . '>' . esc_html__('Uniunea Europeană (recomandat — region1.google-analytics.com)', 'adc-marketing') . '</option>'
+                . '<option value="eu" ' . selected('eu', (string) $s['endpoint_region'], false) . '>' . esc_html__('Uniunea Europeană (recomandat, region1.google-analytics.com)', 'adc-marketing') . '</option>'
                 . '<option value="global" ' . selected('global', (string) $s['endpoint_region'], false) . '>' . esc_html__('Global (www.google-analytics.com)', 'adc-marketing') . '</option>'
             . '</select>',
             __('Ce server Google primește datele; regiunea UE ține procesarea cât mai aproape de legislația europeană.', 'adc-marketing'),
@@ -209,10 +210,10 @@ final class ADC_Admin_Tab_Ga4 implements ADC_Admin_Tab_Interface, ADC_Module_Int
         ADC_Admin_Help::row(
             __('Canal pentru evenimentul «purchase»', 'adc-marketing'),
             '<select id="adc-ga4-purchase-channel" name="purchase_channel">'
-                . '<option value="browser" ' . selected('browser', (string) $s['purchase_channel'], false) . '>' . esc_html__('Browser (recomandat — gtag / GTM)', 'adc-marketing') . '</option>'
+                . '<option value="browser" ' . selected('browser', (string) $s['purchase_channel'], false) . '>' . esc_html__('Browser (recomandat, gtag / GTM)', 'adc-marketing') . '</option>'
                 . '<option value="server" ' . selected('server', (string) $s['purchase_channel'], false) . '>' . esc_html__('Server (Measurement Protocol)', 'adc-marketing') . '</option>'
             . '</select>',
-            '' !== $purchase_desc ? $purchase_desc : __('Din ce parte se raportează achiziția: browser sau server (NU ambele — GA4 nu deduplică). „refund” rămâne mereu server-side.', 'adc-marketing'),
+            '' !== $purchase_desc ? $purchase_desc : __('Din ce parte se raportează achiziția: browser sau server (NU ambele, pentru că GA4 nu deduplică). „refund” rămâne mereu server-side.', 'adc-marketing'),
             'adc-ga4-purchase-channel',
             'adc-help-ga4-purchase-channel',
             '<p>' . esc_html__('GA4 nu elimină duplicatele dintre evenimentele trimise din browser (gtag/GTM) și cele trimise prin Measurement Protocol: dacă ambele surse trimit „purchase”, fiecare comandă apare de două ori în rapoarte și venitul este umflat.', 'adc-marketing') . '</p><p>' . esc_html__('De aceea alegeți UN SINGUR canal pentru purchase. Recomandat: Browser, cu eticheta prin GTM. Dacă alegeți Server, opriți trimiterea purchase din tag-ul GTM (condiție de custom event) și verificați dublarea în DebugView.', 'adc-marketing') . '</p>'
@@ -233,10 +234,10 @@ final class ADC_Admin_Tab_Ga4 implements ADC_Admin_Tab_Interface, ADC_Module_Int
         ADC_Admin_Help::row(
             __('Identificator de rezervă (client_id)', 'adc-marketing'),
             '<label><input type="checkbox" name="fallback_client_id" value="1" ' . checked(!empty($s['fallback_client_id']), true, false) . ' /> ' . esc_html__('Folosește identificatorul de consimțământ (cid) când lipsește client_id din browser', 'adc-marketing') . '</label>',
-            __('Evenimentele fără cookie _ga se pot trimite mai departe, dar sub un identificator nou — sesiunile nu se mai leagă de cele din browser.', 'adc-marketing'),
+            __('Evenimentele fără cookie _ga se pot trimite mai departe, dar sub un identificator nou; sesiunile nu se mai leagă de cele din browser.', 'adc-marketing'),
             null,
             'adc-help-ga4-fallback',
-            '<p>' . esc_html__('Un eveniment GA4 are nevoie de client_id pentru a fi atribuit unei sesiuni. Când vizitatorul nu a acceptat cookie-urile, _ga lipsește:', 'adc-marketing') . '</p><ul><li>' . esc_html__('Opțiune dezactivată: evenimentul fără client_id NU se trimite (rapoartele subestimează vizitatorii care refuză).', 'adc-marketing') . '</li><li>' . esc_html__('Opțiune activată: se folosește cid-ul (identificatorul de consimțământ) ca înlocuitor, dar DOAR dacă vizitatorul a acordat statistici; cei care au refuză nu primesc niciun identificator persistent.', 'adc-marketing') . '</li></ul><p>' . esc_html__('Sesiunea GA4 rezultată nu se corelează cu cea din browser — bun pentru numărătoare, slab pentru rapoartele de utilizator.', 'adc-marketing') . '</p><p>' . esc_html__('Pentru comenzile eligibile, client_id provine din cookie-ul _ga capturat la finalizarea comenzii.', 'adc-marketing') . '</p><p><a href="' . esc_url(admin_url('admin.php?page=' . ADC_Admin_Shell::PAGE_SLUG . '&tab=gtm')) . '">' . esc_html__('Transportul prin containerul server se configurează în Google Tag Manager.', 'adc-marketing') . '</a></p>'
+            '<p>' . esc_html__('Un eveniment GA4 are nevoie de client_id pentru a fi atribuit unei sesiuni. Când vizitatorul nu a acceptat cookie-urile, _ga lipsește:', 'adc-marketing') . '</p><ul><li>' . esc_html__('Opțiune dezactivată: evenimentul fără client_id NU se trimite (rapoartele subestimează vizitatorii care refuză).', 'adc-marketing') . '</li><li>' . esc_html__('Opțiune activată: se folosește cid-ul (identificatorul de consimțământ) ca înlocuitor, dar DOAR dacă vizitatorul a acordat statistici; cei care au refuză nu primesc niciun identificator persistent.', 'adc-marketing') . '</li></ul><p>' . esc_html__('Sesiunea GA4 rezultată nu se corelează cu cea din browser: bun pentru numărătoare, slab pentru rapoartele de utilizator.', 'adc-marketing') . '</p><p>' . esc_html__('Pentru comenzile eligibile, client_id provine din cookie-ul _ga capturat la finalizarea comenzii.', 'adc-marketing') . '</p><p><a href="' . esc_url(admin_url('admin.php?page=' . ADC_Admin_Shell::PAGE_SLUG . '&tab=gtm')) . '">' . esc_html__('Transportul prin containerul server se configurează în Google Tag Manager.', 'adc-marketing') . '</a></p>'
         );
 
         ADC_Admin_Help::row(
@@ -245,13 +246,13 @@ final class ADC_Admin_Tab_Ga4 implements ADC_Admin_Tab_Interface, ADC_Module_Int
             __('Numără și vizitatorii care au refuzat cookie-urile, fără niciun identificator; activați doar dacă politica de confidențialitate permite explicit.', 'adc-marketing'),
             null,
             'adc-help-ga4-denied',
-            '<p>' . esc_html__('Implicit, refuzul categoriei „statistici” oprește complet trimiterea către GA4. Cu această opțiune activă, evenimentele se trimit anonim: fără client_id, fără cid, fără date de identificare — rămân doar numele evenimentului, valoarea și contextul.', 'adc-marketing') . '</p><p>' . esc_html__('Pentru vizitatorii care au refuzat, nu se folosește NICIUN identificator persistent. Activați doar dacă politica dumneavoastră de confidențialitate descrie măsurarea anonimă fără cookie-uri; altfel, lăsați opțiunea oprită.', 'adc-marketing') . '</p>'
+            '<p>' . esc_html__('Implicit, refuzul categoriei „statistici” oprește complet trimiterea către GA4. Cu această opțiune activă, evenimentele se trimit anonim: fără client_id, fără cid, fără date de identificare; rămân doar numele evenimentului, valoarea și contextul.', 'adc-marketing') . '</p><p>' . esc_html__('Pentru vizitatorii care au refuzat, nu se folosește NICIUN identificator persistent. Activați doar dacă politica dumneavoastră de confidențialitate descrie măsurarea anonimă fără cookie-uri; altfel, lăsați opțiunea oprită.', 'adc-marketing') . '</p>'
         );
 
         ADC_Admin_Help::row(
             __('Mod depanare', 'adc-marketing'),
             '<label><input type="checkbox" name="debug" value="1" ' . checked(!empty($s['debug']), true, false) . ' /> ' . esc_html__('Trimite prin endpoint-ul de validare; evenimentele NU ajung în rapoarte', 'adc-marketing') . '</label>',
-            __('Test fără poluarea rapoartelor: evenimentele merg în DebugView-ul Google, nu în rapoartele reale — dezactivați în producție.', 'adc-marketing')
+            __('Test fără poluarea rapoartelor: evenimentele merg în DebugView-ul Google, nu în rapoartele reale; dezactivați în producție.', 'adc-marketing')
         );
 
         ADC_Admin_Help::advanced_end();
@@ -293,7 +294,7 @@ final class ADC_Admin_Tab_Ga4 implements ADC_Admin_Tab_Interface, ADC_Module_Int
         if ('' === (string) ($stored['measurement_id'] ?? '') && '' !== trim((string) ($input['measurement_id'] ?? ''))) {
             $notices[] = array(
                 'type'    => 'warning',
-                'message' => __('Measurement ID invalid — se acceptă formatul G-XXXXXXX.', 'adc-marketing'),
+                'message' => __('Measurement ID invalid: se acceptă formatul G-XXXXXXX.', 'adc-marketing'),
             );
         }
 
@@ -314,7 +315,7 @@ final class ADC_Admin_Tab_Ga4 implements ADC_Admin_Tab_Interface, ADC_Module_Int
         if (!empty($stored['send_when_denied'])) {
             $notices[] = array(
                 'type'    => 'warning',
-                'message' => __('Trimiterea fără consimțământ de statistici este activă — asigurați-vă că politica de confidențialitate permite acest lucru.', 'adc-marketing'),
+                'message' => __('Trimiterea fără consimțământ de statistici este activă; asigurați-vă că politica de confidențialitate permite acest lucru.', 'adc-marketing'),
             );
         }
 

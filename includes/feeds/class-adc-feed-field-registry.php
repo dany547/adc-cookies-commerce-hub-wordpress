@@ -342,7 +342,7 @@ final class ADC_Feed_Field_Registry
                 'help' => __('Marchează pachetele care conțin mai multe produse distincte.', 'adc-marketing'),
             )),
             'certification' => self::row('certification', __('Certificare (EPREL)', 'adc-marketing'), false, 'text', array(
-                'help' => __('Format EC:EPREL:<cod>; obligatoriu pentru eticheta energetică UE când reglementarea o cere.', 'adc-marketing'),
+                'help' => __('Format EC:EPREL:cod; obligatoriu pentru eticheta energetică UE când reglementarea o cere.', 'adc-marketing'),
                 'source' => array('meta', '_adc_feed_eprel_code'),
             )),
             'energy_efficiency_class' => self::row('energy_efficiency_class', __('Clasă energetică', 'adc-marketing'), false, 'text', array(
@@ -780,7 +780,7 @@ final class ADC_Feed_Field_Registry
             )),
             'availability' => self::row('availability', __('Disponibilitate', 'adc-marketing'), true, 'enum', array(
                 'enum' => array('in stock', 'available for order', 'preorder', 'out of stock', 'discontinued'),
-                'help' => __('Cinci valori, cu spații — diferit de Google și Meta.', 'adc-marketing'),
+                'help' => __('Cinci valori, cu spații (diferit de Google și Meta).', 'adc-marketing'),
                 'source' => array('native', 'stock_status'),
             )),
             'condition' => self::row('condition', __('Condiție', 'adc-marketing'), true, 'enum', array(

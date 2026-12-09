@@ -842,7 +842,7 @@ $render_ranking = static function ( array $list, string $id, string $title, stri
 						<div class="adc-box__head">
 							<h3 class="adc-box__title" id="traffic-data-h"><?php esc_html_e( 'Cereri pe zile (valori)', 'adc-marketing' ); ?></h3>
 							<?php echo $prov( 'est' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $prov() escapes its own output. ?>
-							<?php $render_export( 'traffic', __( 'Export CSV — trafic', 'adc-marketing' ) ); ?>
+							<?php $render_export( 'traffic', __( 'Export CSV: trafic', 'adc-marketing' ) ); ?>
 						</div>
 						<div class="adc-box__body">
 							<?php $render_chart_table( $traffic_chart, 'adc-an-traffic-chart' ); ?>
@@ -900,7 +900,7 @@ $render_ranking = static function ( array $list, string $id, string $title, stri
 					} else {
 						$render_empty(
 							__( 'Fără comenzi înregistrate în acest interval', 'adc-marketing' ),
-							__( 'Agregatele financiare sunt goale pentru datele selectate. Comenzile existente în alte monede nu sunt incluse — alegeți moneda corectă de mai sus.', 'adc-marketing' )
+							__( 'Agregatele financiare sunt goale pentru datele selectate. Comenzile existente în alte monede nu sunt incluse; alegeți moneda corectă de mai sus.', 'adc-marketing' )
 						);
 					}
 					?>
@@ -912,8 +912,8 @@ $render_ranking = static function ( array $list, string $id, string $title, stri
 					<div class="adc-box__head">
 						<h3 class="adc-box__title" id="orders-data-h"><?php esc_html_e( 'Comenzi și venit pe zile (valori)', 'adc-marketing' ); ?></h3>
 						<?php echo $prov( 'fin' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $prov() escapes its own output. ?>
-						<?php $render_export( 'orders', __( 'Export CSV — comenzi', 'adc-marketing' ) ); ?>
-						<?php $render_export( 'revenue', __( 'Export CSV — venit', 'adc-marketing' ) ); ?>
+						<?php $render_export( 'orders', __( 'Export CSV: comenzi', 'adc-marketing' ) ); ?>
+						<?php $render_export( 'revenue', __( 'Export CSV: venit', 'adc-marketing' ) ); ?>
 					</div>
 					<div class="adc-box__body">
 						<?php $render_chart_table( $series, 'adc-an-commerce-chart' ); ?>
@@ -966,14 +966,14 @@ $render_ranking = static function ( array $list, string $id, string $title, stri
 
 				<?php if ( $traffic_on ) : ?>
 					<div class="adc-an-row">
-						<?php $render_ranking( $channels, 'channels', __( 'Canale de proveniență (orientativ)', 'adc-marketing' ), __( 'Cereri estimate', 'adc-marketing' ), false, 'est', __( 'Export CSV — canale', 'adc-marketing' ) ); ?>
-						<?php $render_ranking( $pages, 'pages', __( 'Top pagini', 'adc-marketing' ), __( 'Cereri estimate', 'adc-marketing' ), false, 'est', __( 'Export CSV — pagini', 'adc-marketing' ) ); ?>
+						<?php $render_ranking( $channels, 'channels', __( 'Canale de proveniență (orientativ)', 'adc-marketing' ), __( 'Cereri estimate', 'adc-marketing' ), false, 'est', __( 'Export CSV: canale', 'adc-marketing' ) ); ?>
+						<?php $render_ranking( $pages, 'pages', __( 'Top pagini', 'adc-marketing' ), __( 'Cereri estimate', 'adc-marketing' ), false, 'est', __( 'Export CSV: pagini', 'adc-marketing' ) ); ?>
 					</div>
 				<?php endif; ?>
 
 				<?php if ( $commerce_on ) : ?>
 					<div class="adc-an-row">
-						<?php $render_ranking( $products, 'products', __( 'Top produse', 'adc-marketing' ), __( 'Bucăți', 'adc-marketing' ), true, 'fin', __( 'Export CSV — produse', 'adc-marketing' ) ); ?>
+						<?php $render_ranking( $products, 'products', __( 'Top produse', 'adc-marketing' ), __( 'Bucăți', 'adc-marketing' ), true, 'fin', __( 'Export CSV: produse', 'adc-marketing' ) ); ?>
 
 						<?php if ( $statuses !== array() ) : ?>
 							<section class="adc-box adc-box--light adc-an-tbl" id="statuses" aria-labelledby="statuses-h">
@@ -1272,7 +1272,7 @@ $render_ranking = static function ( array $list, string $id, string $title, stri
 		$option(
 			__( 'Am actualizat Politica de Confidențialitate și descriu acolo acest contor anonim-agregat, inclusiv dreptul de a obiecta.', 'adc-marketing' ),
 			'<input type="checkbox" id="adc-an-traffic-ack" name="analytics[traffic_ack]" value="1" ' . checked( ! empty( $settings['traffic_ack'] ), true, false ) . ' />',
-			__( 'Fără această confirmare, contorul rămâne oprit chiar dacă primul câmp este bifat — este momentul în care vă asumați activarea măsurării.', 'adc-marketing' ),
+			__( 'Fără această confirmare, contorul rămâne oprit chiar dacă primul câmp este bifat; acesta este momentul în care vă asumați activarea măsurării.', 'adc-marketing' ),
 			'adc-an-traffic-ack',
 			'adc-help-an-traffic-ack',
 			'opt_traffic_ack'
@@ -1309,7 +1309,7 @@ $render_ranking = static function ( array $list, string $id, string $title, stri
 		<div class="adc-help-options">
 			<?php
 			$basis_control = '<select id="adc-an-traffic-basis" name="analytics[traffic_legal_basis]">'
-				. '<option value="" ' . selected( '' === (string) ( $settings['traffic_legal_basis'] ?? '' ), true, false ) . '>' . esc_html__( '— fără temei stabilit —', 'adc-marketing' ) . '</option>'
+				. '<option value="" ' . selected( '' === (string) ( $settings['traffic_legal_basis'] ?? '' ), true, false ) . '>' . esc_html__( '- fără temei stabilit -', 'adc-marketing' ) . '</option>'
 				. '<option value="lia" ' . selected( 'lia' === (string) ( $settings['traffic_legal_basis'] ?? '' ), true, false ) . '>' . esc_html__( 'Interes legitim (evaluare LIA)', 'adc-marketing' ) . '</option>'
 				. '</select>';
 			$option(

@@ -106,9 +106,101 @@ for (const scope of scopes) {
   assert(feeds.productSummary(normalized, en).startsWith(scope.en), scope.scope + ' summary renders in English');
 }
 
+// --- Static CSS invariants (assets/css/admin-feeds.css) -----------------------------
+{
+  const fs = require('fs');
+  const path = require('path');
+  const css = fs.readFileSync(path.join(__dirname, '../assets/css/admin-feeds.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+  // Flat rule list with the @media/@container context of each rule; @keyframes are skipped.
+  const rules = [];
+  const parse = (text, context) => {
+    let i = 0;
+    while (i < text.length) {
+      const open = text.indexOf('{', i);
+      if (open === -1) break;
+      const head = text.slice(i, open).replace(/[}\s]+$/, '').replace(/^[\s}]+/, '').replace(/\s+/g, ' ').trim();
+      let depth = 1; let j = open + 1;
+      while (depth && j < text.length) { if (text[j] === '{') depth++; else if (text[j] === '}') depth--; j++; }
+      const body = text.slice(open + 1, j - 1);
+      if (/^@(media|container|supports)/.test(head)) parse(body, context ? context + ' | ' + head : head);
+      else if (!/^@keyframes/.test(head)) rules.push({ context, selectors: head.split(',').map((x) => x.trim()), body });
+      i = j;
+    }
+  };
+  parse(css, '');
+  const decl = (rule, prop) => { const m = rule.body.match(new RegExp('(?:^|;|\\s)' + prop + '\\s*:\\s*([^;]+)')); return m ? m[1].trim() : null; };
+
+  // 1. Category header and rows share one grid template, declared once.
+  const gridRules = rules.filter((r) => !r.context && decl(r, 'grid-template-columns') && r.selectors.some((x) => x === '.adc-feeds-cat__head' || x === '.adc-feeds-cat__row'));
+  assert.strictEqual(gridRules.length, 1, 'category head and row get their column template from one rule');
+  assert(gridRules[0].selectors.includes('.adc-feeds-cat__head') && gridRules[0].selectors.includes('.adc-feeds-cat__row'), 'head and row share the same grid-template-columns');
+
+  // 2. Every step uses one field grid: fields and fieldsets share it; options use the same minimum.
+  const fieldGrid = rules.filter((r) => !r.context && decl(r, 'grid-template-columns') && r.selectors.includes('.adc-feeds__fields'));
+  assert.strictEqual(fieldGrid.length, 1, 'one root rule sets the field grid');
+  assert(fieldGrid[0].selectors.includes('.adc-feeds__fieldset'), 'fieldsets use the same column model as field grids');
+  assert(decl(fieldGrid[0], 'grid-template-columns').includes('var(--adc-feeds-field-min)'), 'field columns use the shared minimum token');
+  // auto-fill keeps empty tracks, so a lone field (Meta/TikTok condition, one format) is one column wide, not the whole card.
+  assert(decl(fieldGrid[0], 'grid-template-columns').startsWith('repeat(auto-fill,'), 'field grid uses auto-fill');
+  const optionGrid = rules.find((r) => !r.context && r.selectors.includes('.adc-feeds__options') && decl(r, 'grid-template-columns'));
+  assert(decl(optionGrid, 'grid-template-columns') === decl(fieldGrid[0], 'grid-template-columns'), 'option cards use exactly the field column template');
+
+  // 3. A selector written alone is declared once per context (grouped shared rules are allowed).
+  const seen = new Map();
+  for (const rule of rules) {
+    if (rule.selectors.length !== 1) continue;
+    const key = rule.context + ' :: ' + rule.selectors[0];
+    assert(!seen.has(key), 'standalone selector declared twice: ' + key);
+    seen.set(key, true);
+  }
+
+  // 4. Spacing uses the scale: tokens, 0, or literal 4/8/16/24/32px only (var() fallbacks excluded).
+  for (const rule of rules) {
+    for (const m of rule.body.matchAll(/(?:^|;)\s*((?:margin|padding|gap|row-gap|column-gap|inset)[\w-]*)\s*:\s*([^;]+)/g)) {
+      const value = m[2].replace(/var\([^()]*\)/g, '');
+      const off = Array.from(value.matchAll(/(?<![\w.-])(\d+(?:\.\d+)?)px/g)).map((x) => x[1]).filter((n) => !['0', '4', '8', '16', '24', '32'].includes(n));
+      assert.deepStrictEqual(off, [], 'off-scale spacing in ' + rule.selectors.join(', ') + ' { ' + m[1] + ': ' + m[2].trim() + ' }');
+    }
+  }
+
+  // 5. Breakpoints: one-column layout under 900px, the phone tweak under 480px; nothing else.
+  const widths = new Set(Array.from(css.matchAll(/@media[^{]*max-width:\s*(\d+)px/g)).map((m) => m[1]));
+  assert.deepStrictEqual(Array.from(widths).sort(), ['480', '900'], 'media breakpoints are 480px and 900px only');
+  const oneColumn = rules.filter((r) => r.context === '@media (max-width: 900px)' && decl(r, 'grid-template-columns') === 'minmax(0, 1fr)').flatMap((r) => r.selectors);
+  for (const sel of ['.adc-feeds__fields', '.adc-feeds__fieldset', '.adc-feeds__options', '.adc-feeds__summary', '.adc-feeds-cat__row']) {
+    assert(oneColumn.includes(sel), sel + ' collapses to one column under 900px');
+  }
+
+  // 6. Gap-driven containers own the rhythm: their children carry no block margin.
+  const reset = rules.find((r) => !r.context && decl(r, 'margin-block') === '0' && r.selectors.includes('.adc-feeds__stack > *'));
+  assert(reset, 'margin reset for gap containers exists');
+  for (const sel of ['.adc-feeds__item > *', '.adc-feeds__run > *', '.adc-feeds__fields > *', '.adc-feeds__field > *', '.adc-feeds__run-line > *', '.adc-feeds__actions > *']) {
+    assert(reset.selectors.includes(sel), 'margin reset covers ' + sel);
+  }
+
+  // 7. Status is never colour only: every notice tone and status badge tone has a glyph.
+  const contentOf = (needle) => rules.some((r) => r.selectors.some((x) => x.includes(needle) && x.endsWith('::before')) && /content:\s*"[^"]+"/.test(r.body));
+  for (const tone of ['notice', 'notice--success', 'notice--warning', 'notice--error']) assert(contentOf('.adc-feeds__' + tone + '::before'), tone + ' has an icon');
+  for (const tone of ['ok', 'active', 'error', 'warning', 'neutral', 'disabled']) assert(contentOf('.adc-feeds__badge--' + tone + '::before'), 'badge ' + tone + ' has an icon');
+  assert(contentOf('.adc-feeds__run-details--error summary::before') && contentOf('.adc-feeds__run-details--warning summary::before'), 'run error/warning disclosures have icons');
+
+  // 8a. Controls that share a row share one height.
+  const rowControls = rules.find((r) => !r.context && r.selectors.includes('.adc-feeds__inline .button') && r.selectors.includes('.adc-feeds__inline select'));
+  assert(rowControls && decl(rowControls, 'min-height') === 'var(--adc-control-h, 36px)', 'row buttons and selects use the control height');
+
+  // 8. Chips share one height token; no new !important, uppercase or gradients.
+  const chip = rules.find((r) => !r.context && r.selectors.includes('.adc-feeds__badge') && r.selectors.includes('.adc-feeds-cat__badge'));
+  assert(chip && decl(chip, 'height') === 'var(--adc-feeds-chip-h)', 'all badges share the chip height token');
+  assert.strictEqual((css.match(/!important/g) || []).length, 0, 'no !important');
+  assert(!/text-transform:\s*uppercase/.test(css), 'no uppercase');
+  assert.strictEqual((css.match(/gradient\(/g) || []).length, 0, 'no gradients');
+}
+
 (async () => {
   feeds.mount(root);
   await new Promise((resolve) => setImmediate(resolve));
+  const empty = by((node) => node.className === 'adc-feeds__empty');
+  assert(empty && empty.children.length === 2, 'empty list renders its text and note inside one spacing wrapper');
   button('Feed nou').click();
   const name = input('name');
   name.value = 'Smart feed test';
@@ -220,9 +312,11 @@ for (const scope of scopes) {
   const searchBox = byId('adc-gtax-search');
   assert(searchBox, 'popup has its own search field');
   assert.strictEqual(searchBox.getAttribute('aria-label'), 'Caută în categoriile Google', 'search field is labelled');
+  assert.strictEqual(searchBox.getAttribute('aria-activedescendant'), 'adc-gtax-opt-212', 'opening highlights the current (suggested) value, like a native select');
+  assert(taxonomyRoot.all((node) => node.className === 'adc-gtax__status is-muted').some((node) => node.textContent === '2 rezultate'), 'popup shows the result count');
   const arrowEvent = { key: 'ArrowDown', preventDefault() { this.prevented = true; } };
   searchBox.listeners.keydown[0](arrowEvent);
-  assert.strictEqual(searchBox.getAttribute('aria-activedescendant'), 'adc-gtax-opt-212', 'keyboard navigation updates the active option');
+  assert.strictEqual(searchBox.getAttribute('aria-activedescendant'), 'adc-gtax-opt-3917', 'keyboard navigation updates the active option');
   assert.strictEqual(arrowEvent.prevented, true, 'search field consumes the navigation key');
   searchBox.value = 'camasa';
   searchBox.listeners.input[0]({ target: searchBox });
@@ -244,6 +338,47 @@ for (const scope of scopes) {
   assert.strictEqual(rendered.getAttribute('data-value'), '212', 'selection stores the stable taxonomy ID on the control');
   assert.strictEqual(taxonomyRoot.all((node) => node.className === 'adc-feeds-cat__badge').length, 0, 'accepted suggestion is no longer pending');
   assert(taxonomyRoot.all((node) => node.tagName === 'BUTTON' && node.getAttribute('aria-label') === 'Golește').length >= 1, 'clear button appears once a value is set');
+
+  // --- Five-step wizard: categories are step 3, settings 4, review 5 ---------------
+  const stepLabels = taxonomyRoot.all((node) => node.className === 'adc-feeds__step-button').map((node) => node.textContent);
+  assert.deepStrictEqual(stepLabels, ['1. Destinație', '2. Produse', '3. Categorii Google', '4. Setări destinație', '5. Verificare și publicare'], 'stepper lists five steps in order');
+  assert(byId('adc-feeds-wizard-title').textContent.endsWith(' · Categorii Google'), 'step 3 title names the category step');
+  assert.strictEqual(taxonomyRoot.find((node) => node.tagName === 'INPUT' && node.getAttribute('name') === 'country'), null, 'destination settings are not on the category step');
+  assert(!fetchCalls.some((call) => call.url.includes('/fields')), 'the category step does not load the parameter registry');
+  buttonNamed('Continuă').click();
+  await flushAll();
+  assert(byId('adc-feeds-wizard-title').textContent.endsWith(' · Setări destinație'), 'Continue from categories reaches the settings step');
+  assert.strictEqual(taxonomyRoot.all((node) => node.getAttribute('data-category-id')).length, 0, 'category rows are not repeated on the settings step');
+  buttonNamed('Continuă').click();
+  await flushAll();
+  const reviewText = () => taxonomyRoot.all((node) => node.tagName === 'DD').map((node) => node.textContent);
+  assert(byId('adc-feeds-wizard-title').textContent.endsWith(' · Verificare și publicare'), 'review is step 5, errors: ' + taxonomyRoot.all((node) => node.tagName === 'LI' && node.parentNode && node.parentNode.getAttribute('role') === 'alert').map((n) => n.textContent).join('|'));
+  assert(reviewText().includes('1 mapate · 1 moștenite · 0 nemapate'), 'review summarises the mapping, got: ' + reviewText().join('|'));
+  assert(buttonNamed('Publică feedul') || taxonomyRoot.find((node) => node.tagName === 'BUTTON' && node.className === 'button button-primary'), 'review shows the publish action');
+  const stepButton = (n) => taxonomyRoot.all((node) => node.className === 'adc-feeds__step-button')[n - 1];
+  stepButton(3).click();
+  await flushAll();
+  taxonomyRoot.all((node) => node.tagName === 'BUTTON' && node.getAttribute('aria-label') === 'Golește')[0].click();
+  await flushAll();
+  stepButton(5).click();
+  await flushAll();
+  assert(reviewText().includes('0 mapate · 0 moștenite · 2 nemapate'), 'review counts unmapped categories after a clear');
+  assert(taxonomyRoot.all((node) => node.className === 'adc-feeds-cat__review-text').some((node) => node.textContent.startsWith('2 categorii din magazin au rămas nemapate.')), 'review warns about unmapped categories with text, not only colour');
+  buttonNamed('Mapează categoriile').click();
+  await flushAll();
+  assert(byId('adc-feeds-wizard-title').textContent.endsWith(' · Categorii Google'), 'the review action returns to the category step');
+  // Enter on an empty search with nothing highlighted must not map the first taxonomy entry.
+  const cleared = byId('adc-feeds-cat-input-15');
+  cleared.click();
+  const enterEvent = () => ({ key: 'Enter', preventDefault() {} });
+  byId('adc-gtax-search').listeners.keydown[0](enterEvent());
+  assert.strictEqual(byId('adc-feeds-cat-input-15').getAttribute('aria-expanded'), 'true', 'Enter on an empty search keeps the dropdown open');
+  assert.strictEqual(byId('adc-feeds-cat-input-15').getAttribute('data-value'), '', 'Enter on an empty search sets no value');
+  byId('adc-gtax-search').value = 'camasa';
+  byId('adc-gtax-search').listeners.input[0]({ target: byId('adc-gtax-search') });
+  byId('adc-gtax-search').listeners.keydown[0](enterEvent());
+  await flushAll();
+  assert.strictEqual(byId('adc-feeds-cat-input-15').getAttribute('data-value'), '212', 'typing then Enter takes the first result');
 
   // A 403 on the categories route shows the expired-session message, not the generic load failure.
   global.__categoriesStatus = 403;
