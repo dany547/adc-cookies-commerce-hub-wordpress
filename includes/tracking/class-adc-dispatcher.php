@@ -245,6 +245,12 @@ final class ADC_Dispatcher implements ADC_Module_Interface
             return;
         }
 
+        $rule_category = self::rule_category($event);
+        if ('' !== $rule_category && !self::allows($consent, $rule_category)) {
+            ADC_Outbox::mark($job_id, 'skipped_no_consent', 0, 'rule_consent_revoked_at_send_time');
+            return;
+        }
+
         // ---- D4: too-old events are dead without an HTTP attempt. ----
         $max_age = self::MAX_EVENT_AGE[$platform] ?? 7 * DAY_IN_SECONDS;
         if ($event->time > 0 && (time() - $event->time) > $max_age) {
@@ -329,8 +335,8 @@ final class ADC_Dispatcher implements ADC_Module_Interface
 
         $cancelled = 0;
         foreach ($pending as $job) {
-            $category = $required[$job->platform] ?? '';
-            if ('' !== $category && in_array($category, $revoked_categories, true)) {
+            $needed = array_filter(array($required[$job->platform] ?? '', self::rule_category_from_payload($job->payload)));
+            if (array() !== array_intersect($needed, array_map('strval', $revoked_categories))) {
                 ADC_Outbox::mark($job->id, 'skipped_no_consent', 0, 'consent_withdrawn');
                 $cancelled++;
             }
@@ -341,6 +347,27 @@ final class ADC_Dispatcher implements ADC_Module_Interface
         }
 
         return $cancelled;
+    }
+
+    /** Rule-level consent category persisted at enqueue (custom_* events). */
+    private static function rule_category(ADC_Event $event): string
+    {
+        $raw = is_array($event->params) ? (string) ($event->params['consent_category'] ?? '') : '';
+        return in_array($raw, array('necessary', 'statistics', 'marketing'), true) ? $raw : '';
+    }
+
+    /** Rule-level consent category from a persisted outbox payload. */
+    private static function rule_category_from_payload(mixed $payload): string
+    {
+        if (!is_array($payload)) {
+            return '';
+        }
+
+        try {
+            return self::rule_category(ADC_Event::from_array($payload));
+        } catch (Throwable $e) {
+            return '';
+        }
     }
 
     /**

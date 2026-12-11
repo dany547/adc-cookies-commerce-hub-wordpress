@@ -155,6 +155,7 @@ final class ADC_Tracking_Rest implements ADC_Module_Interface
         if ($is_custom) {
             $items  = array();
             $params = ADC_Custom_Events::server_params($rule, is_array($raw_params) ? $raw_params : array());
+            $params['consent_category'] = in_array((string) $rule['consent_category'], array('necessary', 'statistics', 'marketing'), true) ? (string) $rule['consent_category'] : '';
             $value  = isset($rule['value']) && null !== $rule['value'] ? (float) $rule['value'] : null;
             $currency = (string) ($rule['currency'] ?? '');
         } else {
