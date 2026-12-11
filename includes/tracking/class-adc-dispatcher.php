@@ -146,7 +146,12 @@ final class ADC_Dispatcher implements ADC_Module_Interface
         $send_to = ADC_Settings::get('matching', 'send_to', array('meta', 'tiktok', 'ga4'));
         $send_to = is_array($send_to) ? $send_to : array();
 
-        if (null === $event->user || in_array($platform, array_map('strval', $send_to), true)) {
+        $send_to = array_map('strval', $send_to);
+        // D4: sgtm inherits the ga4 send_to decision.
+        $allowed = in_array($platform, $send_to, true)
+            || ('sgtm' === $platform && in_array('ga4', $send_to, true));
+
+        if (null === $event->user || $allowed) {
             return $event;
         }
 

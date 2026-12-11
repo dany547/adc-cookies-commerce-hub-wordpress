@@ -67,6 +67,18 @@ $GLOBALS['wpdb'] = new LifecycleFakeWpdb();
 require __DIR__ . '/../includes/core/class-adc-installer.php';
 require __DIR__ . '/../includes/feeds/class-adc-feed-scheduler.php';
 require __DIR__ . '/../includes/tracking/class-adc-outbox.php';
+require __DIR__ . '/../includes/tracking/class-adc-order-context.php';
+require __DIR__ . '/../includes/tracking/class-adc-retention.php';
+
+// Stub for the attribution sweep: captures wc_get_orders() arguments.
+$GLOBALS['lc_wc_get_orders_args'] = null;
+function wc_get_orders(array $args = array()): array
+{
+    $GLOBALS['lc_wc_get_orders_args'] = $args;
+    return array();
+}
+// Minimal stand-in so the sweep's instanceof check has a class to test against.
+class WC_Order {}
 
 function lifecycle_check(bool $condition, string $message): void
 {
@@ -149,5 +161,31 @@ lifecycle_check(str_starts_with($purge_sql, 'DELETE FROM wp_adc_event_outbox'), 
 lifecycle_check(!str_contains($purge_sql, 'pending'), 'purge SQL never mentions pending rows');
 lifecycle_check(str_contains($purge_sql, "status = 'sent'") && str_contains($purge_sql, "'dead','skipped','skipped_no_consent','skipped_disabled'"), 'purge keeps the documented sent and terminal-status rules');
 lifecycle_check(count($wpdb->prepared[0]) === 2, 'purge binds exactly the two retention cutoffs');
+
+// 8. Attribution sweep queries only orders still carrying _adc_attribution,
+//    oldest first, so every expired order is eventually reached.
+$before = time();
+$sweep = new ReflectionMethod(ADC_Retention::class, 'erase_expired_attribution');
+$sweep->setAccessible(true);
+$erased = $sweep->invoke(null);
+$after = time();
+$sweep_args = $GLOBALS['lc_wc_get_orders_args'];
+lifecycle_check($erased === 0 && is_array($sweep_args), 'sweep calls wc_get_orders and erases nothing when no orders match');
+lifecycle_check(
+    isset($sweep_args['meta_query'][0])
+    && ($sweep_args['meta_query'][0]['key'] ?? null) === ADC_Order_Context::META_KEY
+    && ($sweep_args['meta_query'][0]['compare'] ?? null) === 'EXISTS',
+    'sweep filters by _adc_attribution EXISTS via ADC_Order_Context::META_KEY'
+);
+lifecycle_check(($sweep_args['orderby'] ?? null) === 'date' && ($sweep_args['order'] ?? null) === 'ASC', 'sweep orders by date ASC');
+lifecycle_check(($sweep_args['limit'] ?? null) === 100, 'sweep keeps limit 100');
+lifecycle_check(
+    isset($sweep_args['date_created'])
+    && str_starts_with((string) $sweep_args['date_created'], '<')
+    && ($ts = strtotime(substr((string) $sweep_args['date_created'], 1))) !== false
+    && $ts >= $before - ADC_Order_Context::RETENTION_DAYS * DAY_IN_SECONDS
+    && $ts <= $after - ADC_Order_Context::RETENTION_DAYS * DAY_IN_SECONDS,
+    'sweep keeps date_created < 30-day cutoff'
+);
 
 echo "lifecycle-retention-test: PASS\n";

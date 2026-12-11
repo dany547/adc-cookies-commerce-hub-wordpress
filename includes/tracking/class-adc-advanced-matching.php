@@ -508,6 +508,12 @@ final class ADC_Advanced_Matching implements ADC_Module_Interface
      */
     public static function from_order(WC_Order $order): ADC_User_Data
     {
+        if (!self::enabled()) {
+            // D1: matching off stops every PII field; external_id stays
+            // governed solely by use_external_id (inside external_id()).
+            return new ADC_User_Data(external_id: self::external_id((int) $order->get_customer_id(), (string) $order->get_meta('_adc_consent_cid')));
+        }
+
         $data = self::from_array(
             array(
                 'em'          => (string) $order->get_billing_email(),
@@ -538,6 +544,10 @@ final class ADC_Advanced_Matching implements ADC_Module_Interface
         $user = get_userdata($user_id);
         if (!$user instanceof WP_User) {
             return new ADC_User_Data();
+        }
+
+        if (!self::enabled()) {
+            return new ADC_User_Data(external_id: self::external_id($user_id));
         }
 
         $country = (string) get_user_meta($user_id, 'billing_country', true);
@@ -581,6 +591,10 @@ final class ADC_Advanced_Matching implements ADC_Module_Interface
         }
 
         $data = ADC_User_Data::from_array($stored);
+
+        if (!self::enabled()) {
+            $data = new ADC_User_Data(external_id: self::use_external_id() ? $data->external_id : null);
+        }
 
         return $data->is_empty() ? null : $data;
     }

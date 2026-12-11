@@ -419,7 +419,9 @@ final class ADC_Integration_Tiktok implements ADC_Integration_Interface, ADC_Mod
 
         // D5: TikTok phone = SHA-256 of +E.164. Recompute from the order so
         // we never send the Meta-variant hash; raw value stays in this scope.
-        $phone = $this->tiktok_phone_hash($event);
+        $phone = (null !== $event->user && class_exists('ADC_Advanced_Matching') && ADC_Advanced_Matching::enabled())
+            ? $this->tiktok_phone_hash($event)
+            : '';
         if ('' !== $phone) {
             $out['phone'] = $phone;
         }

@@ -359,7 +359,7 @@ final class ADC_Integration_Ga4 implements ADC_Integration_Interface, ADC_Module
         // D8: user_data only when user_id is sent and ad_user_data is
         // GRANTED. user_id exists only on order events with a logged-in
         // customer; guests omit user_data entirely.
-        if ($marketing && $event->order_id > 0) {
+        if ($marketing && null !== $event->user && class_exists('ADC_Advanced_Matching') && ADC_Advanced_Matching::enabled() && $event->order_id > 0) {
             $order = function_exists('wc_get_order') ? wc_get_order($event->order_id) : false;
             if ($order instanceof WC_Order && (int) $order->get_customer_id() > 0) {
                 $user_data = $this->build_user_data($order);

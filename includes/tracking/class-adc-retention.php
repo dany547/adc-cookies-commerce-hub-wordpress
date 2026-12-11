@@ -137,6 +137,9 @@ final class ADC_Retention implements ADC_Module_Interface
                 'limit'      => 100,
                 'status'     => array('completed', 'processing', 'on-hold', 'cancelled', 'refunded', 'failed'),
                 'date_created' => '<' . $cutoff,
+                'meta_query' => array(array('key' => ADC_Order_Context::META_KEY, 'compare' => 'EXISTS')),
+                'orderby'    => 'date',
+                'order'      => 'ASC',
                 'return'     => 'objects',
             )
         );

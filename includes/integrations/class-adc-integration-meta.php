@@ -424,7 +424,13 @@ final class ADC_Integration_Meta implements ADC_Integration_Interface, ADC_Modul
         $out = array();
 
         if (null !== $event->user) {
+            $matching_enabled = class_exists('ADC_Advanced_Matching') && ADC_Advanced_Matching::enabled();
             foreach ($event->user->to_array() as $key => $value) {
+                // D1: matching off stops PII fields; external_id (governed
+                // by use_external_id at build time) is kept from $event->user.
+                if ('external_id' !== $key && !$matching_enabled) {
+                    continue;
+                }
                 if (is_string($value) && '' !== $value) {
                     $out[$key] = $value; // Already SHA-256 (Meta normalisation).
                 }
