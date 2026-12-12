@@ -7,7 +7,9 @@
  *     A) server side is JS-free (PHP hook on update_order_review);
  *     B) checkout e-mail/phone/name fields on blur/change (debounced 400 ms, regex-valid)
  *        → POST /identify {email, phone, first_name, last_name, country, source:'checkout'};
- *     C) logged-in users: one {source:'account'} call per session;
+ *     C) logged-in users: one {source:'account'} call per session, posted to
+ *        admin-ajax (`adc_identify_account`) instead of REST — the public REST
+ *        route cannot authenticate a cookie without a WP nonce (D3).
  *     D) configured form selectors → identify with source:'form' (+ generate_lead).
  * - everything is gated on window.adcConsent.whenAllowed('marketing'); without the
  *   consent manager nothing is sent (server rejects anyway: 403 consent_required).
@@ -57,6 +59,63 @@
     /* /identify request                                                   */
     /* ------------------------------------------------------------------ */
 
+    /* Anonymous sources (checkout, form): public REST route. No WP nonce by
+     * design — pages are cacheable and the server authenticates with
+     * X-ADC-Token, the rate limit and the consent cookie. */
+    function postRest(payload) {
+        return fetch(CFG.rest + 'identify', {
+            method: 'POST',
+            credentials: 'same-origin',
+            keepalive: true,
+            headers: {
+                'Content-Type': 'application/json',
+                'X-ADC-Token': CFG.token || ''
+            },
+            body: JSON.stringify(payload)
+        }).then(function (response) {
+            if (403 === response.status) {
+                throw new Error('consent_required');
+            }
+            if (!response.ok) {
+                throw new Error('http_' + response.status);
+            }
+            return response.json();
+        });
+    }
+
+    /* Logged-in source (account, D3): admin-ajax, because only a cookied
+     * request authenticates the user (the REST route cannot read the auth
+     * cookie without a WP nonce). No PII is sent: the server derives the
+     * identity from the user record. Same guards + strict same-origin check. */
+    function postAccount() {
+        if (!CFG.ajaxUrl) {
+            return Promise.reject(new Error('no_ajax_url'));
+        }
+
+        var body = new window.FormData();
+        body.append('action', 'adc_identify_account');
+
+        return fetch(CFG.ajaxUrl, {
+            method: 'POST',
+            credentials: 'same-origin',
+            keepalive: true,
+            headers: {
+                'X-ADC-Token': CFG.token || ''
+            },
+            body: body
+        }).then(function (response) {
+            if (!response.ok) {
+                throw new Error('http_' + response.status);
+            }
+            return response.json();
+        }).then(function (json) {
+            if (!json || true !== json.success) {
+                throw new Error((json && json.data && json.data.code) || 'account_failed');
+            }
+            return json.data || {};
+        });
+    }
+
     function identify(fields, source) {
         return new Promise(function (resolve, reject) {
             if (!MATCHING.enabled) {
@@ -76,26 +135,9 @@
                 }
             });
 
-            fetch(CFG.rest + 'identify', {
-                method: 'POST',
-                credentials: 'same-origin',
-                keepalive: true,
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-ADC-Token': CFG.token || ''
-                },
-                body: JSON.stringify(payload)
-            }).then(function (response) {
-                if (403 === response.status) {
-                    reject(new Error('consent_required'));
-                    return null;
-                }
-                if (!response.ok) {
-                    reject(new Error('http_' + response.status));
-                    return null;
-                }
-                return response.json();
-            }).then(function (json) {
+            var request = ('account' === source) ? postAccount() : postRest(payload);
+
+            request.then(function (json) {
                 if (!json || !json.user_data) {
                     return;
                 }

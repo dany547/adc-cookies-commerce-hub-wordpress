@@ -430,6 +430,22 @@ foreach ($GLOBALS['adc_test_hooks'] as $hook => $groups) {
                     $callback(...array_slice($fixtures[$hook] ?? array(), 0, $accepted));
                     continue;
                 }
+                if ('wp_ajax_adc_identify_account' === $hook) {
+                    // D3: the account identify is authenticated by the login cookie plus the weekly HMAC token and a strict
+                    // same-origin check, not by capability/nonce. The harness runs anonymous, so it must fail closed
+                    // before touching the session identity.
+                    $stopped = false;
+                    try {
+                        $callback(...array_slice($fixtures[$hook] ?? array(), 0, $accepted));
+                    } catch (ADC_Test_Stop) {
+                        $stopped = true;
+                    }
+                    if (!$stopped) {
+                        throw new RuntimeException('Account identify did not fail closed for an anonymous request: ' . $hook);
+                    }
+                    ++$count;
+                    continue;
+                }
                 if (in_array($hook, array('admin_post_adc_bundle_add', 'admin_post_nopriv_adc_bundle_add'), true)) {
                     // Public add-to-cart action: no capability/nonce by design (same trust model as WooCommerce's ?add-to-cart=).
                     // Bundles are disabled by default, so the callback fails closed and redirects; stop it there.

@@ -57,6 +57,12 @@ final class ADC_Tracking_Rest implements ADC_Module_Interface
     public static function boot(): void
     {
         add_action('rest_api_init', array(self::class, 'register_routes'));
+
+        // D3: the `account` source cannot use the public REST route — the browser
+        // sends no WP nonce (deliberately, so pages stay cacheable), so
+        // get_current_user_id() is always 0 there. Cookied admin-ajax is the
+        // only transport that authenticates the user; no `nopriv` twin.
+        add_action('wp_ajax_adc_identify_account', array(self::class, 'handle_identify_account_ajax'));
     }
 
     /**
@@ -240,6 +246,9 @@ final class ADC_Tracking_Rest implements ADC_Module_Interface
         $user_id = get_current_user_id();
 
         if ('account' === $source) {
+            // Kept for contract/back-compat only: this route cannot authenticate
+            // the cookie without a WP nonce, so it always fails closed. identify.js
+            // uses the cookied `wp_ajax_adc_identify_account` action instead (D3).
             if ($user_id <= 0) {
                 return self::error('not_logged_in', 400);
             }
@@ -279,6 +288,116 @@ final class ADC_Tracking_Rest implements ADC_Module_Interface
         return $response;
     }
 
+    /**
+     * `wp_ajax_adc_identify_account`: logged-in identity capture (D3).
+     *
+     * Same guards as POST /identify (kill switch, per-IP rate limit, weekly
+     * token, marketing consent, matching enabled) plus a strict same-origin
+     * check: cookies alone must not turn this into a CSRF-usable oracle. The
+     * identity is derived from the user record, never from the request body,
+     * and only hashes reach the session.
+     */
+    public static function handle_identify_account_ajax(): void
+    {
+        $user_id = is_user_logged_in() ? (int) get_current_user_id() : 0;
+        if ($user_id <= 0) {
+            self::ajax_error('not_logged_in', 401);
+        }
+
+        $precheck = self::precheck('identify_account', (string) ($_SERVER['HTTP_X_ADC_TOKEN'] ?? ''));
+        if (null !== $precheck) {
+            self::ajax_error($precheck['code'], $precheck['status']);
+        }
+
+        if ('POST' !== strtoupper((string) ($_SERVER['REQUEST_METHOD'] ?? ''))) {
+            self::ajax_error('method_not_allowed', 405);
+        }
+
+        if (!self::same_origin_ok()) {
+            self::ajax_error('bad_origin', 403);
+        }
+
+        $consent = self::consent();
+        if (null === $consent || !$consent->allows('marketing')) {
+            self::ajax_error('consent_required', 403);
+        }
+
+        if (!ADC_Advanced_Matching::enabled()) {
+            self::ajax_error('matching_disabled', 400);
+        }
+
+        $user_data = ADC_Advanced_Matching::from_user($user_id);
+        $user_data = ADC_Advanced_Matching::with_cid_external_id($user_data, $consent->cid);
+        ADC_Advanced_Matching::remember($user_data);
+
+        self::ajax_success(
+            array(
+                'status'    => 'ok',
+                'user_data' => $user_data->to_array(),
+            )
+        );
+    }
+
+    /**
+     * Strict same-origin check: when an `Origin` or `Referer` header is sent,
+     * its host must equal the `home_url()` host. Nothing sent fails closed.
+     *
+     * @return bool
+     */
+    private static function same_origin_ok(): bool
+    {
+        $home = wp_parse_url(home_url('/'), PHP_URL_HOST);
+        if (!is_string($home) || '' === $home) {
+            return false;
+        }
+
+        foreach (array('HTTP_ORIGIN', 'HTTP_REFERER') as $key) {
+            $value = isset($_SERVER[$key]) ? (string) $_SERVER[$key] : '';
+            if ('' === $value) {
+                continue;
+            }
+
+            $host = wp_parse_url($value, PHP_URL_HOST);
+
+            return is_string($host) && '' !== $host && 0 === strcasecmp($host, $home);
+        }
+
+        return false;
+    }
+
+    /**
+     * Emit an admin-ajax JSON error (no-store) and stop.
+     *
+     * @param string $code   Machine-readable error code.
+     * @param int    $status HTTP status.
+     */
+    private static function ajax_error(string $code, int $status): void
+    {
+        self::ajax_no_store();
+        wp_send_json_error(array('code' => $code), $status);
+    }
+
+    /**
+     * Emit an admin-ajax JSON success (no-store) and stop.
+     *
+     * @param array $data Response payload.
+     */
+    private static function ajax_success(array $data): void
+    {
+        self::ajax_no_store();
+        wp_send_json_success($data);
+    }
+
+    /**
+     * Keep admin-ajax answers out of every cache layer.
+     */
+    private static function ajax_no_store(): void
+    {
+        if (!headers_sent()) {
+            header('Cache-Control: no-store');
+        }
+    }
+
     /* ---------------------------------------------------------------------
      * Shared guards.
      * ------------------------------------------------------------------- */
@@ -292,20 +411,35 @@ final class ADC_Tracking_Rest implements ADC_Module_Interface
      */
     private static function guard(WP_REST_Request $request, string $route)
     {
+        $failure = self::precheck($route, (string) $request->get_header('X-ADC-Token'));
+
+        return null === $failure ? true : self::error($failure['code'], $failure['status']);
+    }
+
+    /**
+     * Transport-neutral guard checks, shared by the REST routes and the
+     * admin-ajax identify route (kill switch, then rate limit, then token).
+     *
+     * @param string $route Rate-limit bucket.
+     * @param string $token X-ADC-Token value.
+     * @return array{code: string, status: int}|null Failure, or null when the request may proceed.
+     */
+    private static function precheck(string $route, string $token): ?array
+    {
         if (defined('ADC_MARKETING_DISABLE_TRACKING') && ADC_MARKETING_DISABLE_TRACKING) {
-            return self::error('tracking_disabled', 503);
+            return array('code' => 'tracking_disabled', 'status' => 503);
         }
 
         $ip = (string) ($_SERVER['REMOTE_ADDR'] ?? '');
         if (!self::rate_limit_ok($ip, $route)) {
-            return self::error('rate_limited', 429);
+            return array('code' => 'rate_limited', 'status' => 429);
         }
 
-        if (!self::token_ok((string) $request->get_header('X-ADC-Token'))) {
-            return self::error('invalid_token', 403);
+        if (!self::token_ok($token)) {
+            return array('code' => 'invalid_token', 'status' => 403);
         }
 
-        return true;
+        return null;
     }
 
     /**

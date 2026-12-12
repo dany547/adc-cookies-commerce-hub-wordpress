@@ -189,7 +189,12 @@ final class ADC_Advanced_Matching implements ADC_Module_Interface
     }
 
     /**
-     * Front-end config keys owned by C5: rest, token, matching (§2.3).
+     * Front-end config keys owned by C5: rest, ajaxUrl, token, matching (§2.3).
+     *
+     * `ajaxUrl` is the transport for the logged-in `account` source (D3): the
+     * public REST route cannot read the auth cookie without a WP nonce, while
+     * the cookied `wp_ajax` action authenticates the user. Same URL for every
+     * visitor, so the payload stays cache-safe.
      *
      * @param array $config Base config.
      * @return array
@@ -198,8 +203,9 @@ final class ADC_Advanced_Matching implements ADC_Module_Interface
     {
         $selectors = array_filter(array_map('trim', explode("\n", (string) ADC_Settings::get('matching', 'form_selectors', ''))));
 
-        $config['rest']  = esc_url_raw(rest_url('adc/v1/'));
-        $config['token'] = self::weekly_token();
+        $config['rest']    = esc_url_raw(rest_url('adc/v1/'));
+        $config['ajaxUrl'] = esc_url_raw(admin_url('admin-ajax.php'));
+        $config['token']   = self::weekly_token();
         $config['matching'] = array(
             'enabled'         => self::enabled(),
             'require'         => 'marketing',
