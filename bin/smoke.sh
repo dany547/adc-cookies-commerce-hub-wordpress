@@ -65,6 +65,16 @@ for t in tests/product-stats-test.php tests/product-stats-collect-test.php tests
     fi
 done
 
+# Newer suites kept on their own line so the list above stays stable.
+for t in tests/identify-account-test.php; do
+    if php "$t"; then
+        echo "OK   $t"
+    else
+        echo "FAIL $t"
+        FAIL=1
+    fi
+done
+
 echo "== i18n build check =="
 if python3 bin/i18n-build.py check; then
     echo "OK   bin/i18n-build.py check"

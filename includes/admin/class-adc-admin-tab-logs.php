@@ -67,6 +67,11 @@ final class ADC_Admin_Tab_Logs implements ADC_Admin_Tab_Interface, ADC_Module_In
             return;
         }
 
+        // Only the Logs tab renders the outbox/catalog tables this stylesheet styles.
+        if ('logs' !== ADC_Admin_Shell::current_tab_slug()) {
+            return;
+        }
+
         $version = defined('ADC_MARKETING_VERSION') ? (string) ADC_MARKETING_VERSION : null;
         $base    = defined('ADC_MARKETING_PLUGIN_URL') ? rtrim(ADC_MARKETING_PLUGIN_URL, '/') . '/assets/' : '';
 

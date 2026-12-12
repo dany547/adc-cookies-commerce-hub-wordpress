@@ -345,7 +345,8 @@ final class ADC_Integration_Meta implements ADC_Integration_Interface, ADC_Modul
         }
 
         $mode = (string) ADC_Settings::get('meta', 'browser_mode', 'off');
-        if (!in_array($mode, array('gtm', 'direct'), true)) {
+        // In 'gtm' mode the container owns the tag and the loader is a no-op.
+        if ('direct' !== $mode) {
             return;
         }
 

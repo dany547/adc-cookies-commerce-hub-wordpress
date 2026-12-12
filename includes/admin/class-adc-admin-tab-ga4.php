@@ -62,6 +62,11 @@ final class ADC_Admin_Tab_Ga4 implements ADC_Admin_Tab_Interface, ADC_Module_Int
             return;
         }
 
+        // Only the GA4 tab renders the test button.
+        if ('ga4' !== ADC_Admin_Shell::current_tab_slug()) {
+            return;
+        }
+
         $config = wp_json_encode(
             array(
                 'ajaxUrl'  => admin_url('admin-ajax.php'),

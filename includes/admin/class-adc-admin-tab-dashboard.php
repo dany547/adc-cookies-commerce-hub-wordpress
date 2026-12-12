@@ -141,6 +141,11 @@ trait ADC_Admin_Analytics_Stats {
 			return;
 		}
 
+		// Only the dashboard tab renders the report this stylesheet/script enhances.
+		if ( 'dashboard' !== ADC_Admin_Shell::current_tab_slug() ) {
+			return;
+		}
+
 		$base = self::asset_url( '' );
 		if ( '' === $base ) {
 			return;

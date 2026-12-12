@@ -59,6 +59,11 @@ final class ADC_Admin_Tab_Tiktok implements ADC_Admin_Tab_Interface, ADC_Module_
             return;
         }
 
+        // Only the TikTok tab renders the test button.
+        if ('tiktok' !== ADC_Admin_Shell::current_tab_slug()) {
+            return;
+        }
+
         $config = wp_json_encode(
             array(
                 'ajaxUrl'  => admin_url('admin-ajax.php'),

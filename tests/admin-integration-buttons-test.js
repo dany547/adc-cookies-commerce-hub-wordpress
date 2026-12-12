@@ -25,11 +25,17 @@ const fixture = `<?php
  function wp_create_nonce($action) { return 'fixture-nonce'; }
  function __($text, $domain) { return $text; }
  function wp_json_encode($value, $flags = 0) { return json_encode($value, $flags); }
+ function apply_filters($tag, $value) { return $value; }
+ function sanitize_key($key) { return preg_replace('/[^a-z0-9_\-]/', '', strtolower((string) $key)); }
+ function wp_unslash($value) { return $value; }
  $scripts = ['before' => [], 'after' => []];
  function wp_add_inline_script($handle, $script, $position = 'after') {
      $GLOBALS['scripts'][$position][] = $script;
  }
- foreach (['Meta', 'Tiktok', 'Ga4', 'Sgtm'] as $name) {
+ // Each integration tab only wires its own test button ($_GET['tab']).
+ $tab_map = ['Meta' => 'meta', 'Tiktok' => 'tiktok', 'Ga4' => 'ga4', 'Sgtm' => 'gtm'];
+ foreach ($tab_map as $name => $tab) {
+     $_GET['tab'] = $tab;
      $class = 'ADC_Admin_Tab_' . $name;
      $class::enqueue_assets('toplevel_page_adc-marketing');
  }

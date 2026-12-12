@@ -6,12 +6,15 @@ interface ADC_Module_Interface { public static function boot(): void; }
 final class ADC_Settings { public static array $values=[]; public static function get(string $group,string $key,mixed $default=null): mixed { return self::$values[$key] ?? $default; } }
 final class FakeAnalyticsDb
 {
-    public string $prefix='wp_'; public string $last='';
-    public function prepare(string $sql,mixed ...$args): string { $this->last=$sql; return $sql; }
+    public string $prefix='wp_'; public string $last=''; public array $prepared=[];
+    public function prepare(string $sql,mixed ...$args): string { $this->last=$sql; $this->prepared[]=[$sql,$args]; return $sql; }
+    public function get_results(string $sql,string $output): array { $this->last=$sql; return []; }
+    public function get_row(string $sql,string $output): ?array { $this->last=$sql; return null; }
     public function query(string $sql): int|false { $this->last=$sql; return 1; }
     public function get_var(string $sql): mixed { $this->last=$sql; return null; }
 }
 $GLOBALS['wpdb']=new FakeAnalyticsDb();
+define('ARRAY_A','ARRAY_A');
 require_once __DIR__ . '/../../includes/analytics/class-adc-analytics-schema.php';
 require_once __DIR__ . '/../../includes/analytics/class-adc-analytics-store.php';
 require_once __DIR__ . '/../../includes/analytics/class-adc-analytics-retention.php';
@@ -43,4 +46,19 @@ check(str_contains($GLOBALS['wpdb']->last,'DELETE FROM %i WHERE stat_date < %s')
 ADC_Settings::$values=['retention_commerce_days'=>400,'retention_ledger_days'=>100];
 check(ADC_Analytics_Settings::retention_days('ledger')>=ADC_Analytics_Settings::retention_days('commerce'),'ledger never shorter than commerce via helper');
 ADC_Settings::$values=[];
+// Product reads are aggregated in SQL; the totals are never limited.
+$db=$GLOBALS['wpdb'];
+ADC_Analytics_Store::product_rows('2024-02-01','2024-02-29','USD',2);
+check(str_contains($db->last,'GROUP BY product_id ORDER BY SUM(units) DESC, product_id ASC') && str_ends_with($db->last,' LIMIT %d'),'product list is grouped, ordered and limited');
+check(end($db->prepared)[1]===[2],'product list limit value');
+ADC_Analytics_Store::product_rows('2024-02-01','2024-02-29','USD',0);
+check(!str_contains($db->last,'LIMIT'),'limit 0 reads every product');
+ADC_Analytics_Store::product_rows('2024-02-01','2024-02-29','USD',5,7);
+check(str_contains($db->last,'AND product_id = %d GROUP BY'),'product filter applies before grouping and limit');
+check(ADC_Analytics_Store::product_units_total('2024-02-01','2024-02-29','USD')===0,'empty units total is zero');
+check(str_contains($db->last,'SELECT SUM(units) FROM') && !str_contains($db->last,'LIMIT') && !str_contains($db->last,'GROUP BY'),'units total spans all products');
+$totals=ADC_Analytics_Store::product_totals('2024-02-01','2024-02-29','USD');
+check($totals['units']===0 && $totals['products']===0,'empty totals are zeroes');
+check(str_contains($db->last,'COUNT(DISTINCT product_id)') && !str_contains($db->last,'LIMIT') && !str_contains($db->last,'GROUP BY'),'totals span all products');
+check(ADC_Analytics_Store::product_rows('2024-02-01','2024-02-29','usd',2)===[] && ADC_Analytics_Store::product_rows('2024-02-01','2024-02-29','USD',101)===[],'product list validates input');
 echo "storage-test: PASS\n";

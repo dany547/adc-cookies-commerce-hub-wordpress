@@ -44,6 +44,10 @@ final class ADC_Analytics_Reports
     /** Hard cap on the day-by-day reconciliation loop (each day is a WC query). */
     public const MAX_RECONCILIATION_DAYS = 31;
 
+    /** Cache of the currencies found on recent orders, and its lifetime in seconds. */
+    private const CURRENCY_CACHE = 'adc_analytics_currencies';
+    private const CURRENCY_TTL = 600;
+
     /** Allowed presets, in days. */
     private const PRESETS = array('7' => 7, '30' => 30, '90' => 90, '365' => 365);
 
@@ -159,9 +163,15 @@ final class ADC_Analytics_Reports
         $traffic_on     = self::traffic_enabled();
         $min_cell       = self::min_cell_count();
 
-        $totals = $currency_valid ? self::commerce_totals($from, $to, $currency) : self::empty_commerce_totals();
+        $normalized = self::normalize_filters($filters);
+        $product_id = (int) $normalized['product_id'];
 
-        $normalized    = self::normalize_filters($filters);
+        // One commerce read serves both the financial totals and the units tile.
+        // The units tile is not gated, so an unfiltered view reads even when
+        // the commerce gate is closed.
+        $commerce = $currency_valid && ($commerce_on || $product_id <= 0) ? self::read_commerce($from, $to, $currency) : null;
+        $totals   = $commerce_on && $commerce !== null ? $commerce['totals'] : self::empty_commerce_totals();
+
         $traffic_views = null;
         $traffic_note  = (string) self::gate_reason('traffic');
         if ($traffic_on) {
@@ -175,12 +185,21 @@ final class ADC_Analytics_Reports
         $orders_paid = (int) $totals['orders_paid'];
         $gross       = (float) $totals['gross_revenue'];
 
+        // Gross units from paid orders; refunds do NOT decrement them (they are
+        // reported separately as `refund_units`). Never a top-N or truncated sum:
+        // without a product filter it is the complete `units` metric, with one it
+        // is that product's sum over the whole window.
         $units = null;
         if ($currency_valid) {
-            // Complete-window sold units (see window_units): never a top-N or
-            // truncated-row sum; a product_id filter narrows to that product's
-            // complete per-day rows.
-            $units = self::window_units($from, $to, $currency, (int) $normalized['product_id']);
+            if ($product_id > 0) {
+                try {
+                    $units = ADC_Analytics_Store::product_units_total($from, $to, $currency, $product_id);
+                } catch (Throwable $error) {
+                    $units = 0;
+                }
+            } else {
+                $units = (int) $commerce['units'];
+            }
         }
 
         $kpis = array(
@@ -222,38 +241,6 @@ final class ADC_Analytics_Reports
         $kpis['comparison'] = self::comparison($range, $currency, $kpis);
 
         return $kpis;
-    }
-
-    /**
-     * Complete-window sold units for the units tile.
-     *
-     * Definition: GROSS units from paid orders (the per-day `units` aggregate
-     * count); refunds do NOT decrement them — refunded units are reported
-     * separately (`refund_units`) so gross/net/refunded stay three distinct
-     * facts. Without a product filter the value comes from the complete
-     * per-currency/day `units` rows (never a top-N sum); with a product_id
-     * filter it comes from that product's complete per-day rows.
-     */
-    private static function window_units(string $from, string $to, string $currency, int $product_id = 0): int
-    {
-        $units = 0;
-        if ($product_id > 0) {
-            foreach (self::safe_rows(static fn(): array => ADC_Analytics_Store::product_rows($from, $to, $currency, 100)) as $row) {
-                if ((int) ($row['product_id'] ?? 0) === $product_id) {
-                    $units += (int) ($row['units'] ?? 0);
-                }
-            }
-
-            return $units;
-        }
-
-        foreach (self::safe_rows(static fn(): array => ADC_Analytics_Store::commerce_rows($from, $to, $currency)) as $row) {
-            if ('units' === (string) ($row['metric'] ?? '')) {
-                $units += (int) ($row['count'] ?? 0);
-            }
-        }
-
-        return $units;
     }
 
     /**
@@ -588,15 +575,11 @@ final class ADC_Analytics_Reports
         }
 
         $normalized  = self::normalize_filters($filters);
-        $read        = self::read_products($from, $to, $currency, (int) $normalized['product_id']);
+        $read        = self::read_products($from, $to, $currency, $limit, (int) $normalized['product_id']);
         $units_total = (int) $read['sums']['units'];
 
-        $aggregate = array_values($read['aggregate']);
-        usort($aggregate, static fn(array $a, array $b): int => ($b['units'] <=> $a['units']) ?: ($a['product_id'] <=> $b['product_id']));
-        $top = array_slice($aggregate, 0, $limit);
-
         $rows = array();
-        foreach ($top as $row) {
+        foreach ($read['rows'] as $row) {
             $rows[] = array(
                 'product_id'   => (int) $row['product_id'],
                 'label'        => self::product_label((int) $row['product_id']),
@@ -636,9 +619,9 @@ final class ADC_Analytics_Reports
             'suppressed_count' => $suppressed['suppressed_count'],
             'complementary'    => $suppressed['complementary'],
             'total_suppressed' => $suppressed['total_suppressed'],
-            'truncated'        => $read['truncated'],
+            'truncated'        => false,
             'row_count'        => count($suppressed['rows']),
-            'distinct_products' => count($aggregate),
+            'distinct_products' => (int) $read['sums']['products'],
         ));
     }
 
@@ -784,7 +767,8 @@ final class ADC_Analytics_Reports
      * Currencies that can be selected safely.
      *
      * The store currency always comes first. Other currencies are detected from
-     * one bounded, most-recent-order query (no aggregation, no customer data).
+     * one bounded, most-recent-order query (no aggregation, no customer data),
+     * cached briefly: a new currency can take CURRENCY_TTL seconds to appear.
      *
      * @return array{available:bool,reason:string,base:string,currencies:string[],partial:bool,source:string}
      */
@@ -813,26 +797,36 @@ final class ADC_Analytics_Reports
             return $result;
         }
 
-        try {
-            $orders = wc_get_orders(array(
-                'limit'   => 50,
-                'orderby' => 'date',
-                'order'   => 'DESC',
-                'return'  => 'objects',
-                'status'  => 'any',
-            ));
-        } catch (Throwable $error) {
-            $result['reason'] = (string) __('Monedele secundare nu au putut fi detectate.', 'adc-marketing');
+        $detected = function_exists('get_transient') ? get_transient(self::CURRENCY_CACHE) : false;
+        if (!is_array($detected)) {
+            try {
+                $orders = wc_get_orders(array(
+                    'limit'   => 50,
+                    'orderby' => 'date',
+                    'order'   => 'DESC',
+                    'return'  => 'objects',
+                    'status'  => 'any',
+                ));
+            } catch (Throwable $error) {
+                $result['reason'] = (string) __('Monedele secundare nu au putut fi detectate.', 'adc-marketing');
 
-            return $result;
+                return $result;
+            }
+
+            $detected = array();
+            foreach ((array) $orders as $order) {
+                if (is_object($order) && method_exists($order, 'get_currency')) {
+                    $detected[] = strtoupper((string) $order->get_currency());
+                }
+            }
+            $detected = array_values(array_unique($detected));
+            if (function_exists('set_transient')) {
+                set_transient(self::CURRENCY_CACHE, $detected, self::CURRENCY_TTL);
+            }
         }
 
-        foreach ((array) $orders as $order) {
-            if (!is_object($order) || !method_exists($order, 'get_currency')) {
-                continue;
-            }
-            $code = strtoupper((string) $order->get_currency());
-            if (self::valid_currency($code) && !in_array($code, $result['currencies'], true)) {
+        foreach ($detected as $code) {
+            if (is_string($code) && self::valid_currency($code) && !in_array($code, $result['currencies'], true)) {
                 $result['currencies'][] = $code;
             }
         }
@@ -1075,7 +1069,7 @@ final class ADC_Analytics_Reports
      * @param string $from     Y-m-d.
      * @param string $to       Y-m-d.
      * @param string $currency Uppercase ISO code.
-     * @return array{totals:array<string,mixed>,totals_by_day:array<string,array<string,mixed>>,truncated:bool}
+     * @return array{totals:array<string,mixed>,totals_by_day:array<string,array<string,mixed>>,truncated:bool,row_count:int,units:int}
      */
     private static function read_commerce(string $from, string $to, string $currency): array
     {
@@ -1083,7 +1077,15 @@ final class ADC_Analytics_Reports
         // orders_paid, order_total, refund_total, status_reached:<status>) and the
         // processor writes most metrics with an empty order_status column.
         $rows      = self::safe_rows(static fn(): array => ADC_Analytics_Store::commerce_rows($from, $to, $currency));
-        $truncated = count($rows) > self::MAX_ROWS;
+        // Both are taken before truncation: they describe the whole window.
+        $row_count = count($rows);
+        $units     = 0;
+        foreach ($rows as $row) {
+            if ('units' === (string) ($row['metric'] ?? '')) {
+                $units += (int) ($row['count'] ?? 0);
+            }
+        }
+        $truncated = $row_count > self::MAX_ROWS;
         if ($truncated) {
             $rows = array_slice($rows, 0, self::MAX_ROWS);
         }
@@ -1147,72 +1149,31 @@ final class ADC_Analytics_Reports
             }
         }
 
-        return array('totals' => $totals, 'totals_by_day' => $by_day, 'truncated' => $truncated);
+        return array('totals' => $totals, 'totals_by_day' => $by_day, 'truncated' => $truncated, 'row_count' => $row_count, 'units' => $units);
     }
 
     /**
-     * Read product rows for a currency and aggregate per product id.
+     * Read the top products and, separately, the sums over every product. Both
+     * are aggregated by the Store, so no raw rows are capped or truncated here.
      *
-     * @param string $from       Y-m-d.
-     * @param string $to         Y-m-d.
-     * @param string $currency   Uppercase ISO code.
+     * @param string $from            Y-m-d.
+     * @param string $to              Y-m-d.
+     * @param string $currency        Uppercase ISO code.
+     * @param int    $limit           1..100.
      * @param int    $only_product_id Optional single-product filter (0 = all).
-     * @return array{aggregate:array<int,array<string,mixed>>,sums:array<string,mixed>,truncated:bool}
+     * @return array{rows:array<int,array<string,mixed>>,sums:array<string,mixed>}
      */
-    private static function read_products(string $from, string $to, string $currency, int $only_product_id = 0): array
+    private static function read_products(string $from, string $to, string $currency, int $limit, int $only_product_id = 0): array
     {
-        $rows      = self::safe_rows(static fn(): array => ADC_Analytics_Store::product_rows($from, $to, $currency, 100));
-        $truncated = count($rows) > self::MAX_ROWS;
-        if ($truncated) {
-            $rows = array_slice($rows, 0, self::MAX_ROWS);
+        $rows = self::safe_rows(static fn(): array => ADC_Analytics_Store::product_rows($from, $to, $currency, $limit, $only_product_id));
+
+        try {
+            $sums = ADC_Analytics_Store::product_totals($from, $to, $currency, $only_product_id);
+        } catch (Throwable $error) {
+            $sums = array('units' => 0, 'items_net' => 0.0, 'items_tax' => 0.0, 'refund_units' => 0, 'refund_net' => 0.0, 'products' => 0);
         }
 
-        $aggregate = array();
-        $sums      = array('units' => 0, 'items_net' => 0.0, 'items_tax' => 0.0, 'refund_units' => 0, 'refund_net' => 0.0);
-        foreach ($rows as $row) {
-            $product_id = (int) ($row['product_id'] ?? 0);
-            if ($product_id < 1 || ($only_product_id > 0 && $product_id !== $only_product_id)) {
-                continue;
-            }
-            $aggregate[$product_id] ??= array(
-                'product_id'   => $product_id,
-                'units'        => 0,
-                'items_net'    => 0.0,
-                'items_tax'    => 0.0,
-                'refund_units' => 0,
-                'refund_net'   => 0.0,
-            );
-            foreach (array('units', 'refund_units') as $key) {
-                $value = (int) ($row[$key] ?? 0);
-                $aggregate[$product_id][$key] += $value;
-                $sums[$key]                   += $value;
-            }
-            foreach (array('items_net', 'items_tax', 'refund_net') as $key) {
-                $value = (float) ($row[$key] ?? 0);
-                $aggregate[$product_id][$key] += $value;
-                $sums[$key]                   += $value;
-            }
-        }
-
-        return array('aggregate' => $aggregate, 'sums' => $sums, 'truncated' => $truncated);
-    }
-
-    /**
-     * Commerce totals for a range, used by the KPI block.
-     *
-     * @param string $from     Y-m-d.
-     * @param string $to       Y-m-d.
-     * @param string $currency Uppercase ISO code.
-     * @return array<string,mixed>
-     */
-    private static function commerce_totals(string $from, string $to, string $currency): array
-    {
-        if (!self::commerce_enabled()) {
-            return self::empty_commerce_totals();
-        }
-        $read = self::read_commerce($from, $to, $currency);
-
-        return $read['totals'];
+        return array('rows' => $rows, 'sums' => $sums);
     }
 
     /**
@@ -1252,14 +1213,13 @@ final class ADC_Analytics_Reports
 
         $prev_from = (string) ($range['prev_from'] ?? '');
         $prev_to   = (string) ($range['prev_to'] ?? '');
-        $rows      = self::safe_rows(static fn(): array => ADC_Analytics_Store::commerce_rows($prev_from, $prev_to, $currency));
-        if ($rows === array()) {
+        $read      = self::read_commerce($prev_from, $prev_to, $currency);
+        if ($read['row_count'] === 0) {
             $empty['reason'] = (string) __('Nu există date pentru perioada anterioară.', 'adc-marketing');
 
             return $empty;
         }
 
-        $read     = self::read_commerce($prev_from, $prev_to, $currency);
         $previous = array(
             'from'           => $prev_from,
             'to'             => $prev_to,

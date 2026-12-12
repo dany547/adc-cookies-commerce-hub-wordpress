@@ -118,7 +118,44 @@ final class ADC_Analytics_Store
         if (!self::validDate($stat_date)) { return array(); }
         return (array) $wpdb->get_results($wpdb->prepare('SELECT * FROM %i WHERE stat_date = %s', self::table(ADC_Analytics_Schema::COMMERCE), $stat_date), ARRAY_A);
     }
-    public static function product_rows(string $from,string $to,string $currency,int $limit=20): array { if(!self::validCurrency($currency)||$limit<1||$limit>100)return []; return self::rows(ADC_Analytics_Schema::PRODUCTS,$from,$to,[['currency',$currency]]); }
+    /** WHERE clause shared by the product list and its totals, so both always cover the same rows. */
+    private static function product_where(string $from,string $to,string $currency,int $product_id): string
+    {
+        global $wpdb;
+        $sql=$wpdb->prepare('WHERE stat_date BETWEEN %s AND %s AND currency = %s AND product_id >= 1',$from,$to,$currency);
+        if($product_id>0)$sql.=$wpdb->prepare(' AND product_id = %d',$product_id);
+        return $sql;
+    }
+    /** One summed row per product, best sellers first. $limit 0 = every product. */
+    public static function product_rows(string $from,string $to,string $currency,int $limit=20,int $product_id=0): array
+    {
+        global $wpdb; if(!self::validDate($from)||!self::validDate($to)||$from>$to||!self::validCurrency($currency)||$limit<0||$limit>100)return [];
+        $sql=$wpdb->prepare('SELECT product_id, SUM(units) AS units, SUM(items_net) AS items_net, SUM(items_tax) AS items_tax, SUM(refund_units) AS refund_units, SUM(refund_net) AS refund_net, SUM(refund_tax) AS refund_tax FROM %i ',self::table(ADC_Analytics_Schema::PRODUCTS));
+        // Order by the aggregate itself: a bare `units` is ambiguous between the column and the alias.
+        $sql.=self::product_where($from,$to,$currency,$product_id).' GROUP BY product_id ORDER BY SUM(units) DESC, product_id ASC';
+        if($limit>0)$sql.=$wpdb->prepare(' LIMIT %d',$limit);
+        return (array)$wpdb->get_results($sql,ARRAY_A);
+    }
+    /**
+     * Sums over ALL products in the window (never a top-N), plus the distinct product count.
+     * @return array{units:int,items_net:float,items_tax:float,refund_units:int,refund_net:float,products:int}
+     */
+    public static function product_totals(string $from,string $to,string $currency,int $product_id=0): array
+    {
+        global $wpdb; $row=[];
+        if(self::validDate($from)&&self::validDate($to)&&$from<=$to&&self::validCurrency($currency)) {
+            $sql=$wpdb->prepare('SELECT SUM(units) AS units, SUM(items_net) AS items_net, SUM(items_tax) AS items_tax, SUM(refund_units) AS refund_units, SUM(refund_net) AS refund_net, COUNT(DISTINCT product_id) AS products FROM %i ',self::table(ADC_Analytics_Schema::PRODUCTS));
+            $row=(array)$wpdb->get_row($sql.self::product_where($from,$to,$currency,$product_id),ARRAY_A);
+        }
+        return ['units'=>(int)($row['units']??0),'items_net'=>(float)($row['items_net']??0),'items_tax'=>(float)($row['items_tax']??0),'refund_units'=>(int)($row['refund_units']??0),'refund_net'=>(float)($row['refund_net']??0),'products'=>(int)($row['products']??0)];
+    }
+    /** Units sold in the window across all products (or one), independent of any list limit. */
+    public static function product_units_total(string $from,string $to,string $currency,int $product_id=0): int
+    {
+        global $wpdb; if(!self::validDate($from)||!self::validDate($to)||$from>$to||!self::validCurrency($currency))return 0;
+        $sql=$wpdb->prepare('SELECT SUM(units) FROM %i ',self::table(ADC_Analytics_Schema::PRODUCTS));
+        return (int)$wpdb->get_var($sql.self::product_where($from,$to,$currency,$product_id));
+    }
     public static function interaction_rows(string $from,string $to): array { return self::rows(ADC_Analytics_Schema::INTERACTIONS,$from,$to); }
     public static function campaign_rows(string $from,string $to,int $limit=20): array { return []; }
     public static function purge(string $table_key,string $before_date): int
@@ -127,6 +164,8 @@ final class ADC_Analytics_Store
         $allowed=[ADC_Analytics_Schema::TRAFFIC,ADC_Analytics_Schema::INTERACTIONS,ADC_Analytics_Schema::COMMERCE,ADC_Analytics_Schema::PRODUCTS,ADC_Analytics_Schema::CAMPAIGNS];
         if($table_key==='ledger') { $commerce=ADC_Analytics_Settings::retention_days('commerce'); $ledger=ADC_Analytics_Settings::retention_days('ledger'); if($ledger<$commerce)return 0; $table_key=ADC_Analytics_Schema::LEDGER; $column='stat_date'; }
         else { if(!in_array($table_key,$allowed,true))return 0; $column='stat_date'; }
-        global $wpdb; return (int)$wpdb->query($wpdb->prepare('DELETE FROM %i WHERE '.$column.' < %s',self::table($table_key),$before_date));
+        global $wpdb; $deleted=(int)$wpdb->query($wpdb->prepare('DELETE FROM %i WHERE '.$column.' < %s',self::table($table_key),$before_date));
+        if(function_exists('delete_transient'))delete_transient('adc_analytics_currencies');
+        return $deleted;
     }
 }

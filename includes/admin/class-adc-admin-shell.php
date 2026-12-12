@@ -93,6 +93,13 @@ final class ADC_Admin_Shell implements ADC_Module_Interface
     private const OTHERS_KEY = 'others';
 
     /**
+     * Tabs that render a "Testează conexiunea" button and therefore need the
+     * shared assets/js/admin-integration-test.js handler. `gtm` hosts the legacy
+     * sGTM test button; `sgtm` is kept for filter-registered installations.
+     */
+    private const INTEGRATION_TABS = array('meta', 'ga4', 'tiktok', 'gtm', 'sgtm');
+
+    /**
      * In-page navigation (DESIGN-v3 §4): canonical top tab => existing tab slugs
      * shown as its subtabs, in display order.
      *
@@ -853,6 +860,11 @@ final class ADC_Admin_Shell implements ADC_Module_Interface
 
         $version = defined('ADC_MARKETING_VERSION') ? (string) ADC_MARKETING_VERSION : null;
 
+        // Tab-scoped assets: the tab-level stylesheets below are loaded only on
+        // the tab that renders them, so every other tab downloads the global
+        // shell only.
+        $current_tab = self::requested_tab(self::tabs());
+
         wp_enqueue_style(
             'adc-admin-shell',
             self::asset_url('css/admin-shell.css'),
@@ -884,32 +896,39 @@ final class ADC_Admin_Shell implements ADC_Module_Interface
             self::asset_version('css/admin-help.css', $version)
         );
 
-        // Unified GTM tab (3-step schema + two settings cards).
-        wp_enqueue_style(
-            'adc-admin-gtm',
-            self::asset_url('css/admin-gtm.css'),
-            array('adc-admin-shell'),
-            self::asset_version('css/admin-gtm.css', $version)
-        );
+        // Unified GTM tab (3-step schema + two settings cards). The Platforms
+        // matrix has its own stylesheet and does not reuse these rules.
+        if ('gtm' === $current_tab) {
+            wp_enqueue_style(
+                'adc-admin-gtm',
+                self::asset_url('css/admin-gtm.css'),
+                array('adc-admin-shell'),
+                self::asset_version('css/admin-gtm.css', $version)
+            );
+        }
 
         // Platforms overview matrix (read-only).
-        wp_enqueue_style(
-            'adc-admin-platforms',
-            self::asset_url('css/admin-platforms.css'),
-            array('adc-admin-shell'),
-            self::asset_version('css/admin-platforms.css', $version)
-        );
+        if ('platforms' === $current_tab) {
+            wp_enqueue_style(
+                'adc-admin-platforms',
+                self::asset_url('css/admin-platforms.css'),
+                array('adc-admin-shell'),
+                self::asset_version('css/admin-platforms.css', $version)
+            );
+        }
 
         // Conflicts report + Setari index (read-only tables and badges).
-        wp_enqueue_style(
-            'adc-admin-conflicts',
-            self::asset_url('css/admin-conflicts.css'),
-            array('adc-admin-shell'),
-            self::asset_version('css/admin-conflicts.css', $version)
-        );
+        if (in_array($current_tab, array('conflicts', 'settings'), true)) {
+            wp_enqueue_style(
+                'adc-admin-conflicts',
+                self::asset_url('css/admin-conflicts.css'),
+                array('adc-admin-shell'),
+                self::asset_version('css/admin-conflicts.css', $version)
+            );
+        }
 
         // Catalog ▸ Feeduri card: loaded only when that tab is open.
-        if ('feeds' === self::requested_tab(self::tabs())) {
+        if ('feeds' === $current_tab) {
             wp_enqueue_style(
                 'adc-admin-feeds',
                 self::asset_url('css/admin-feeds.css'),
@@ -945,23 +964,28 @@ final class ADC_Admin_Shell implements ADC_Module_Interface
             wp_add_inline_script('adc-admin-help', 'window.adcAdminHelp = ' . $help_config . ';', 'before');
         }
 
-        // Shared "Testează conexiunea" handler (Meta / GA4 / TikTok). A dependency
-        // of the shell so it prints before the tabs' `after` bind calls.
-        wp_register_script(
-            'adc-admin-integration-test',
-            self::asset_url('js/admin-integration-test.js'),
-            array(),
-            self::asset_version('js/admin-integration-test.js', $version),
-            array(
-                'in_footer' => true,
-                'strategy'  => 'defer',
-            )
-        );
+        // Shared "Testează conexiunea" handler (Meta / GA4 / TikTok / sGTM): only the
+        // tabs that render a test button need it. Where it is needed it stays a
+        // dependency of the shell, so it prints before the tabs' `after` bind calls.
+        $shell_deps = array();
+        if (in_array($current_tab, self::INTEGRATION_TABS, true)) {
+            wp_register_script(
+                'adc-admin-integration-test',
+                self::asset_url('js/admin-integration-test.js'),
+                array(),
+                self::asset_version('js/admin-integration-test.js', $version),
+                array(
+                    'in_footer' => true,
+                    'strategy'  => 'defer',
+                )
+            );
+            $shell_deps[] = 'adc-admin-integration-test';
+        }
 
         wp_enqueue_script(
             'adc-admin-shell',
             self::asset_url('js/admin-shell.js'),
-            array('adc-admin-integration-test'),
+            $shell_deps,
             self::asset_version('js/admin-shell.js', $version),
             array(
                 'in_footer' => true,
@@ -993,6 +1017,18 @@ final class ADC_Admin_Shell implements ADC_Module_Interface
     public static function registered_tab_slugs(): array
     {
         return array_values(array_keys(self::tabs()));
+    }
+
+    /**
+     * Slug of the tab rendered on this request (falls back to the first tab,
+     * the same value requested_tab() gives the page renderer).
+     *
+     * Tab classes use it to gate their own stylesheets/scripts so an open tab
+     * only loads the assets it renders.
+     */
+    public static function current_tab_slug(): string
+    {
+        return self::requested_tab(self::tabs());
     }
 
     /**

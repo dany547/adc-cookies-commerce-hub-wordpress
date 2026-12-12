@@ -27,6 +27,8 @@ final class ADC_Admin_Tab_Cookies implements ADC_Admin_Tab_Interface, ADC_Module
     public static function enqueue_assets(string $hook_suffix): void
     {
         if ('toplevel_page_' . ADC_Admin_Shell::PAGE_SLUG !== $hook_suffix || !current_user_can('manage_options')) return;
+        // Only the cookie scanner tab renders the scanner UI.
+        if ('cookies' !== ADC_Admin_Shell::current_tab_slug()) return;
         $version = defined('ADC_MARKETING_VERSION') ? (string) ADC_MARKETING_VERSION : null;
         $base = defined('ADC_MARKETING_PLUGIN_URL') ? rtrim(ADC_MARKETING_PLUGIN_URL, '/') . '/assets/' : '';
         if ('' === $base) return;

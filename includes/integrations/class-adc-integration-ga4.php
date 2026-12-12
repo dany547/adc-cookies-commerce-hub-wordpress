@@ -512,7 +512,8 @@ final class ADC_Integration_Ga4 implements ADC_Integration_Interface, ADC_Module
         }
 
         $mode = (string) ADC_Settings::get('ga4', 'browser_mode', 'off');
-        if (!in_array($mode, array('gtm', 'direct'), true)) {
+        // In 'gtm' mode the container owns the tag and the loader is a no-op.
+        if ('direct' !== $mode) {
             return;
         }
 

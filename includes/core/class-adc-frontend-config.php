@@ -20,11 +20,14 @@ if (!defined('ABSPATH')) {
 final class ADC_Frontend_Config
 {
     /**
-     * Handles that already received the inline config.
-     *
-     * @var array<string, bool>
+     * Source-less handle that carries the single inline config.
      */
-    private static array $attached = array();
+    private const HANDLE = 'adc-frontend-config';
+
+    /**
+     * Whether the inline config was already added to the shared handle.
+     */
+    private static bool $printed = false;
 
     /**
      * Build the base configuration and apply the adc_frontend_config filter.
@@ -46,26 +49,53 @@ final class ADC_Frontend_Config
     }
 
     /**
-     * Attach `window.adcConfig = {...};` before a registered script. Idempotent.
+     * Make a script depend on the shared `window.adcConfig` handle. Idempotent.
+     *
+     * The config is printed once, and WordPress prints a dependency before its
+     * dependents (hoisting it to the head when a head script needs it).
      *
      * @param string $script_handle Registered WP script handle.
      */
     public static function attach(string $script_handle): void
     {
-        if (isset(self::$attached[$script_handle])) {
+        if (!self::ensure_config_handle()) {
             return;
         }
 
+        // Not registered yet: the config is already queued, and a later call
+        // can still add the dependency.
         if (!wp_script_is($script_handle, 'registered')) {
-            return; // Not registered yet — allow a later call to attach (idempotency preserved).
+            return;
+        }
+
+        $script = wp_scripts()->registered[$script_handle] ?? null;
+        if (null !== $script && !in_array(self::HANDLE, $script->deps, true)) {
+            $script->deps[] = self::HANDLE;
+        }
+    }
+
+    /**
+     * Register, fill and enqueue the shared config handle.
+     *
+     * @return bool False when the config could not be encoded.
+     */
+    private static function ensure_config_handle(): bool
+    {
+        if (self::$printed) {
+            return true;
         }
 
         $json = wp_json_encode(self::build(), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
         if (!is_string($json) || '' === $json) {
-            return;
+            return false;
         }
 
-        wp_add_inline_script($script_handle, 'window.adcConfig = ' . $json . ';', 'before');
-        self::$attached[$script_handle] = true;
+        $version = defined('ADC_MARKETING_VERSION') ? (string) ADC_MARKETING_VERSION : null;
+        wp_register_script(self::HANDLE, '', array(), $version, true);
+        wp_add_inline_script(self::HANDLE, 'window.adcConfig = ' . $json . ';', 'after');
+        wp_enqueue_script(self::HANDLE);
+        self::$printed = true;
+
+        return true;
     }
 }

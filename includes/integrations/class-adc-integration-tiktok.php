@@ -336,7 +336,8 @@ final class ADC_Integration_Tiktok implements ADC_Integration_Interface, ADC_Mod
         }
 
         $mode = (string) ADC_Settings::get('tiktok', 'browser_mode', 'off');
-        if (!in_array($mode, array('gtm', 'direct'), true)) {
+        // In 'gtm' mode the container owns the tag and the loader is a no-op.
+        if ('direct' !== $mode) {
             return;
         }
 

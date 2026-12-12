@@ -149,17 +149,50 @@ final class ADC_Analytics_Store
     }
 
     /** @return array<int,array<string,mixed>> */
-    public static function product_rows(string $from, string $to, string $currency, int $limit = 20): array
+    public static function product_rows(string $from, string $to, string $currency, int $limit = 20, int $product_id = 0): array
     {
-        $rows = array();
+        $rows = array_values(self::grouped($from, $to, $currency, $product_id));
+        usort($rows, static fn(array $a, array $b): int => ($b['units'] <=> $a['units']) ?: ($a['product_id'] <=> $b['product_id']));
+
+        return $limit > 0 ? array_slice($rows, 0, $limit) : $rows;
+    }
+
+    /** @return array<string,int|float> */
+    public static function product_totals(string $from, string $to, string $currency, int $product_id = 0): array
+    {
+        $rows = self::grouped($from, $to, $currency, $product_id);
+        $sums = array('products' => count($rows));
+        foreach (array('units', 'items_net', 'items_tax', 'refund_units', 'refund_net') as $key) {
+            $sums[$key] = array_sum(array_column($rows, $key));
+        }
+
+        return $sums;
+    }
+
+    public static function product_units_total(string $from, string $to, string $currency, int $product_id = 0): int
+    {
+        return (int) self::product_totals($from, $to, $currency, $product_id)['units'];
+    }
+
+    /** @return array<int,array<string,mixed>> */
+    private static function grouped(string $from, string $to, string $currency, int $product_id): array
+    {
+        $grouped = array();
         foreach (self::$productRows as $row) {
             if ($row['stat_date'] < $from || $row['stat_date'] > $to || $row['currency'] !== $currency) {
                 continue;
             }
-            $rows[] = $row;
+            $id = (int) $row['product_id'];
+            if ($product_id > 0 && $id !== $product_id) {
+                continue;
+            }
+            $grouped[$id] ??= array('product_id' => $id, 'units' => 0, 'items_net' => 0.0, 'items_tax' => 0.0, 'refund_units' => 0, 'refund_net' => 0.0);
+            foreach (array('units', 'items_net', 'items_tax', 'refund_units', 'refund_net') as $key) {
+                $grouped[$id][$key] += $row[$key] ?? 0;
+            }
         }
 
-        return $rows;
+        return $grouped;
     }
 
     /** @return array<int,array<string,mixed>> */
@@ -492,6 +525,29 @@ check($product_small['rows'][0]['units'] === null && $product_small['rows'][0]['
 check($product_small['suppressed_count'] === 2, 'product breakdown uses complementary suppression');
 check($product_small['totals'] !== null, 'product total published with two hidden cells');
 ADC_Analytics_Settings::$minCell = 1;
+
+// A list limit must never shrink the totals, the distinct count or suppression.
+$limited = ADC_Analytics_Reports::top_products($range, 'USD', 1);
+check(count($limited['rows']) === 1 && $limited['rows'][0]['product_id'] === 7, 'limit keeps only the best seller');
+check($limited['totals']['units'] === 6 && $limited['totals']['net'] === 175.0 && $limited['totals']['tax'] === 17.5, 'totals cover products beyond the limit');
+check($limited['distinct_products'] === 2, 'distinct products counted beyond the limit');
+product_row('2026-01-05', 'USD', 11, 9, 90.0, 9.0);
+$three = ADC_Analytics_Reports::top_products($range, 'USD', 2);
+check(count($three['rows']) === 2 && $three['totals']['units'] === 15 && $three['distinct_products'] === 3, 'three products, limit 2: units total is all three');
+$outside = ADC_Analytics_Reports::top_products($range, 'USD', 1, array('product_id' => 9));
+check(count($outside['rows']) === 1 && $outside['rows'][0]['product_id'] === 9, 'product filter is applied before the limit');
+
+// The units tile: filtered by product, and not gated by commerce.
+check(ADC_Analytics_Reports::kpis($range, 'USD', array('product_id' => 7))['units'] === 5, 'units tile narrows to one product');
+commerce_row('2026-01-05', 'USD', 'units', 0.0, 15, '');
+ADC_Analytics_Settings::$commerce = false;
+$closed = ADC_Analytics_Reports::kpis($range, 'USD');
+check($closed['units'] === 15 && $closed['orders_paid'] === 0, 'closed gate keeps the units tile and zeroes the money');
+ADC_Analytics_Settings::$commerce = true;
+$traffic_was = ADC_Analytics_Settings::$traffic;
+ADC_Analytics_Settings::$traffic = true;
+check(ADC_Analytics_Reports::kpis($range, 'USD')['units'] === 15, 'the traffic read does not clobber the commerce read');
+ADC_Analytics_Settings::$traffic = $traffic_was;
 
 // --- 9. Live counts, reconciliation, currencies, warnings --------------------
 

@@ -341,6 +341,12 @@ class ADC_Consent_Admin
             return;
         }
 
+        // admin-settings.css (.adc-export-form) and admin-export.js only serve the
+        // Marketing tab's consent message + CSV export form.
+        if (class_exists('ADC_Admin_Shell') && 'marketing' !== ADC_Admin_Shell::current_tab_slug()) {
+            return;
+        }
+
         wp_enqueue_style(
             'adc-marketing-admin',
             ADC_MARKETING_PLUGIN_URL . 'assets/css/admin-settings.css',

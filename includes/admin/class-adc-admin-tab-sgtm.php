@@ -73,6 +73,12 @@ final class ADC_Admin_Tab_Sgtm implements ADC_Admin_Tab_Interface, ADC_Module_In
             return;
         }
 
+        // Legacy delegate: the button lives on the unified `gtm` tab (slug `sgtm`
+        // only exists when an installation re-registers this class itself).
+        if (!in_array(ADC_Admin_Shell::current_tab_slug(), array('gtm', 'sgtm'), true)) {
+            return;
+        }
+
         $config = wp_json_encode(
             array(
                 'ajaxUrl'  => admin_url('admin-ajax.php'),

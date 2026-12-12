@@ -99,6 +99,11 @@ final class ADC_Admin_Tab_Banner implements ADC_Admin_Tab_Interface, ADC_Module_
             return;
         }
 
+        // Only the Banner tab renders the colour pickers and the live preview.
+        if ('banner' !== ADC_Admin_Shell::current_tab_slug()) {
+            return;
+        }
+
         $version = defined('ADC_MARKETING_VERSION') ? (string) ADC_MARKETING_VERSION : null;
         $base    = self::asset_url('');
         if ('' === $base) {
