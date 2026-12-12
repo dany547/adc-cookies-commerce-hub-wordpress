@@ -12,6 +12,8 @@ final class ADC_Product_Stats implements ADC_Module_Interface
     private const METRICS = ['views', 'add_to_cart', 'begin_checkout', 'purchases'];
     private const TOKEN_PERIOD = 86400;
     private const RATE_LIMIT_PER_BUCKET = 600;
+    private const RATE_LIMIT_GLOBAL_PER_MINUTE = 6000;
+    private const RATE_LIMIT_MAX_PRODUCTS_PER_MINUTE = 200;
     private const CHECKOUT_SESSION_FLAG = 'adc_product_stats_begin_checkout_counted';
     private const PURCHASE_RETRY_HOOK = 'adc_product_stats_retry_purchase';
     private const PURCHASE_MAX_RETRIES = 3;
@@ -79,7 +81,7 @@ final class ADC_Product_Stats implements ADC_Module_Interface
         wp_add_inline_script('adc-product-stats', 'window.adcProductStats = ' . wp_json_encode([
             'endpoint' => rest_url('adc/v1/product-stats/event'),
             'ajaxUrl' => admin_url('admin-ajax.php'),
-            'token' => self::page_token(),
+            'token' => self::page_token($product_id),
             'productId' => $product_id,
         ], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) . ';', 'before');
     }
@@ -124,7 +126,7 @@ final class ADC_Product_Stats implements ADC_Module_Interface
             return $response();
         }
         $token = is_scalar($params['token'] ?? null) ? (string) $params['token'] : '';
-        if (!self::valid_token($token)) { return self::rest_error('adc_product_stats_token', 403); }
+        if (!self::valid_token($token, (int) $raw_product_id)) { return self::rest_error('adc_product_stats_token', 403); }
         $product_id = self::canonical_product_id((int) $raw_product_id);
         if ($product_id < 1) { return $response(); }
         $mapped = 'views';
@@ -340,29 +342,40 @@ final class ADC_Product_Stats implements ADC_Module_Interface
     }
 
     /** The public page token is a short-lived request gate, not proof of a visitor interaction. */
-    private static function page_token(): string
+    private static function page_token(int $product_id): string
     {
         $day = (string) floor(time() / self::TOKEN_PERIOD);
-        return hash_hmac('sha256', $day, (string) wp_salt('nonce'));
+        return hash_hmac('sha256', $day . '|' . $product_id, (string) wp_salt('nonce'));
     }
 
-    private static function valid_token(string $token): bool
+    private static function valid_token(string $token, int $product_id): bool
     {
-        if ($token === '') { return false; }
+        if ($token === '' || $product_id < 1) { return false; }
         $current_day = (int) floor(time() / self::TOKEN_PERIOD);
         $salt = (string) wp_salt('nonce');
-        return hash_equals(hash_hmac('sha256', (string) $current_day, $salt), $token)
-            || hash_equals(hash_hmac('sha256', (string) ($current_day - 1), $salt), $token);
+        return hash_equals(hash_hmac('sha256', $current_day . '|' . $product_id, $salt), $token)
+            || hash_equals(hash_hmac('sha256', ($current_day - 1) . '|' . $product_id, $salt), $token);
     }
 
-    /** Limit each metric/product/minute bucket without storing visitor identifiers. */
+    /**
+     * Limit per-product and global counts for one metric/minute in a single transient
+     * (product_id => count, capped at RATE_LIMIT_MAX_PRODUCTS_PER_MINUTE distinct products),
+     * without storing visitor identifiers or creating one option per product.
+     */
     private static function take_rate_limit(string $metric, int $product_id): bool
     {
         $minute = (string) floor(time() / 60);
-        $key = 'adc_product_stats_rl_' . $metric . '_' . $product_id . '_' . $minute;
-        $count = (int) get_transient($key);
+        $key = 'adc_product_stats_rl_' . $metric . '_' . $minute;
+        $bucket = get_transient($key);
+        if (!is_array($bucket)) { $bucket = []; }
+        $count = (int) ($bucket[$product_id] ?? 0);
         if ($count >= self::RATE_LIMIT_PER_BUCKET) { return false; }
-        set_transient($key, $count + 1, 70);
+        $total = 0;
+        foreach ($bucket as $value) { $total += (int) $value; }
+        if ($total >= self::RATE_LIMIT_GLOBAL_PER_MINUTE) { return false; }
+        if (!isset($bucket[$product_id]) && count($bucket) >= self::RATE_LIMIT_MAX_PRODUCTS_PER_MINUTE) { return false; }
+        $bucket[$product_id] = $count + 1;
+        set_transient($key, $bucket, 70);
         return true;
     }
 

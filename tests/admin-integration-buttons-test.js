@@ -175,7 +175,13 @@ function setup(platform, values, responder) {
     return { handlers, requests, result, button, click };
 }
 
-const reply = (json) => Promise.resolve({ json: async () => json });
+// Fetch Response double: `ok`/`status` mirror the real HTTP status, because the
+// helper must not report a server error body as a network failure.
+const reply = (json, status = 200) => Promise.resolve({
+    ok: status >= 200 && status < 300,
+    status,
+    json: async () => json
+});
 
 function runPlatform(platform, values, fromForm) {
     const env = setup(platform, values, () => reply({ success: true, data: { status: 'sent', from_form: fromForm } }));
@@ -259,7 +265,7 @@ function runPlatform(platform, values, fromForm) {
         console.log(`PASS ${platform}: in-progress state (busy pill, disabled button)`);
 
         // 2) Connection failure from the server: error pill + muted detail line.
-        release({ json: async () => ({ success: false, data: { status: 'failed', message: 'Token invalid' } }) });
+        release(reply({ success: false, data: { status: 'failed', message: 'Token invalid' } }));
         await new Promise(r => setImmediate(r));
         assert.equal(button.disabled, false, `${platform}: button re-enabled after failure`);
         assert.equal(button.getAttribute('aria-busy'), null);
@@ -303,6 +309,36 @@ function runPlatform(platform, values, fromForm) {
         assert.equal(button.focusCalls + result.focusCalls, 0, `${platform}: focus never moved`);
         assert.equal(/[—–]/.test(result.textContent), false, `${platform}: no dashes in the result`);
         console.log(`PASS ${platform}: network error state, no focus move, no dashes`);
+
+        // 5) HTTP error status with a JSON body: the server message is shown,
+        //    NOT the network error ("Eroare de rețea").
+        const httpEnv = setup(platform, platforms[platform].filled,
+            () => reply({ success: false, data: { message: 'Acces refuzat de platformă' } }, 403));
+        await httpEnv.click();
+        pills = find(httpEnv.result, 'adc-status');
+        assert.equal(pills.length, 1);
+        assert.match(pills[0].className, /\badc-status--error\b/);
+        assert.equal(pills[0].textContent, 'Conexiunea a eșuat');
+        assert.equal(find(httpEnv.result, 'adc-test-result__detail')[0].textContent,
+            'Acces refuzat de platformă', `${platform}: HTTP 403 shows the server message`);
+        assert.equal(httpEnv.result.textContent.includes('Eroare de rețea'), false,
+            `${platform}: HTTP 403 is not reported as a network error`);
+        assert.equal(httpEnv.button.disabled, false, `${platform}: button re-enabled after HTTP 403`);
+        console.log(`PASS ${platform}: HTTP 403 reported with the server message, not as a network error`);
+
+        // 6) HTTP error without a server message: the status code is shown, and
+        //    an error status always wins over a success-looking body.
+        const bareEnv = setup(platform, platforms[platform].filled, () => reply({ success: false }, 500));
+        await bareEnv.click();
+        assert.equal(find(bareEnv.result, 'adc-test-result__detail')[0].textContent, 'HTTP 500',
+            `${platform}: missing message falls back to the HTTP status`);
+        const lyingEnv = setup(platform, platforms[platform].filled,
+            () => reply({ success: true, data: { status: 'sent', message: 'Eveniment acceptat' } }, 403));
+        await lyingEnv.click();
+        pills = find(lyingEnv.result, 'adc-status');
+        assert.match(pills[0].className, /\badc-status--error\b/,
+            `${platform}: an HTTP error status beats a success body`);
+        console.log(`PASS ${platform}: HTTP status fallback and error-status precedence`);
     }
 
     // CSS exists for the result states (no longer unstyled text).

@@ -1018,7 +1018,10 @@ final class ADC_Offers_Promotions
             return;
         }
 
-        $json = wp_json_encode(self::$config);
+        $json = wp_json_encode(
+            self::$config,
+            JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT
+        );
         if (!is_string($json)) {
             return;
         }

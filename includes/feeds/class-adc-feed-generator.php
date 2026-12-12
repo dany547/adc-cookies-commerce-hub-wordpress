@@ -341,6 +341,9 @@ final class ADC_Feed_Generator
             $chunk_size = (int) ADC_Settings::get('feeds', 'chunk_size', 200);
             $chunk_size = max(100, min(500, $chunk_size));
             $offset = 0;
+            $last_id = 0;
+            // Smart feeds are ordered by selection rank (at most 2000 IDs), so only they keep offset paging.
+            $keyset = 'smart' !== ($config['scope'] ?? '');
             if (method_exists('ADC_Feed_Catalog', 'reset_parent_cache')) {
                 ADC_Feed_Catalog::reset_parent_cache();
             }
@@ -348,7 +351,9 @@ final class ADC_Feed_Generator
                 if (!self::renew_lock($feed_id, $lock_token)) {
                     throw new RuntimeException('feed_lock_lost');
                 }
-                $items = ADC_Feed_Catalog::items($config, $offset, $chunk_size);
+                $items = $keyset
+                    ? ADC_Feed_Catalog::items($config, 0, $chunk_size, $last_id)
+                    : ADC_Feed_Catalog::items($config, $offset, $chunk_size);
                 $examined = ADC_Feed_Catalog::last_examined();
                 $result['examined'] += $examined;
                 foreach ($items as $item) {
@@ -416,10 +421,16 @@ final class ADC_Feed_Generator
                     throw new RuntimeException('run_progress_update_failed');
                 }
                 $offset += $examined;
-                if (0 === $examined) {
-                    break;
+                $has_more = $examined > 0 && ADC_Feed_Catalog::has_more();
+                if ($has_more && $keyset) {
+                    $next_id = ADC_Feed_Catalog::last_id();
+                    if ($next_id <= $last_id) {
+                        throw new RuntimeException('feed_generation_failed'); // A stalled cursor would loop forever.
+                    }
+                    $last_id = $next_id;
                 }
-            } while (ADC_Feed_Catalog::has_more());
+                self::release_chunk_memory();
+            } while ($has_more);
 
             if ($invalid_excluded > 0) {
                 $result['warnings'][] = array('code' => 'invalid_products_excluded', 'count' => $invalid_excluded);
@@ -497,6 +508,19 @@ final class ADC_Feed_Generator
             self::finish_run($wpdb, $runs_table, $run_id, 'failed', $result, $checksum);
         }
         return $result;
+    }
+
+    /** Drop per-chunk lookups and the in-process object cache so memory does not grow with the catalog. */
+    private static function release_chunk_memory(): void
+    {
+        if (method_exists('ADC_Feed_Catalog', 'reset_parent_cache')) {
+            ADC_Feed_Catalog::reset_parent_cache();
+        }
+        // Drop-ins without runtime flushing would raise _doing_it_wrong().
+        if (function_exists('wp_cache_flush_runtime')
+            && (!function_exists('wp_cache_supports') || wp_cache_supports('flush_runtime'))) {
+            wp_cache_flush_runtime();
+        }
     }
 
     /** Expand selected variable-product IDs to bounded variation IDs; aggregate labels remain parent-scoped. */

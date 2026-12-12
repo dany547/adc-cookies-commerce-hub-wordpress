@@ -16,6 +16,10 @@
  *   <span class="adc-test-result__detail">server message (form note)</span>
  * Nodes are built with textContent only (server text is never parsed as HTML);
  * focus is never moved. Each run replaces the previous state.
+ *
+ * HTTP 4xx/5xx still carry a JSON body ({data:{message}}) from wp_send_json_*,
+ * so they are read and reported with the server message (or the HTTP status
+ * when it has none); only a rejected fetch is a network error.
  */
 (function () {
     'use strict';
@@ -103,15 +107,25 @@
 
             fetch(c.ajaxUrl, { method: 'POST', credentials: 'same-origin', body: f })
                 .then(function (r) {
-                    return r.json();
+                    return r.json().catch(function () {
+                        return null;
+                    }).then(function (j) {
+                        return { ok: r.ok, status: r.status, body: j };
+                    });
                 })
-                .then(function (j) {
+                .then(function (res) {
+                    var j = res.body;
                     var d = j && j.data ? j.data : {};
-                    var ok = !!(j && j.success && d.status === 'sent');
+                    var ok = !!res.ok && !!(j && j.success && d.status === 'sent');
                     var parts = [];
 
                     if (d.message) {
                         parts.push(String(d.message));
+                    } else if (!res.ok) {
+                        // wp_send_json_error body unreadable/missing: keep the code.
+                        parts.push('HTTP ' + res.status);
+                    } else if (!j) {
+                        parts.push(i.error);
                     }
                     if (d.from_form) {
                         parts.push('(' + i.fromForm + ')');

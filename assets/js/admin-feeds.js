@@ -284,6 +284,7 @@
     var STEP_CATEGORIES = 3;
     var STEP_SETTINGS = 4;
     var STEP_REVIEW = 5;
+    var FILTER_DEBOUNCE_MS = 150;
 
     var COUNTRY_RE = /^[A-Z]{2}$/;
     var PRICE_RE = /^(0|[1-9][0-9]{0,5})(\.[0-9]{1,2})?$/;
@@ -1242,9 +1243,26 @@
         return { version: String(json && json.version || ''), items: items, byId: byId };
     }
 
-    /** Return all matching IDs, ranked by exact leaf, leaf prefix, leaf terms, then full path. */
+    var SEARCH_CACHE_MAX = 50;
+    /** Keyed by the index object, not its version: the RO and EN files share one, and a reload starts empty. */
+    var searchCaches = new WeakMap();
+
+    /** Return all matching IDs, ranked by exact leaf, leaf prefix, leaf terms, then full path. Memoized per index. */
     function searchTaxonomy(index, query) {
         var folded = taxonomyFold(query);
+        if (!index) { return []; }
+        var cache = searchCaches.get(index);
+        if (!cache) { cache = new Map(); searchCaches.set(index, cache); }
+        var ids = cache.get(folded);
+        if (!ids) {
+            ids = rankTaxonomy(index, folded);
+            if (cache.size >= SEARCH_CACHE_MAX) { cache.delete(cache.keys().next().value); }
+            cache.set(folded, ids);
+        }
+        return ids;
+    }
+
+    function rankTaxonomy(index, folded) {
         if (!folded) { return (index && index.items || []).map(function (item) { return item.id; }); }
         var items = index && index.items || [];
         if (/^\d+$/.test(folded)) { return items.some(function (item) { return item.id === folded; }) ? [folded] : []; }
@@ -1462,6 +1480,8 @@
         var query = '';
         var active = -1;
         var scrollTop = 0;
+        var paintedScrollTop = 0;
+        var frame = null;
         var rowHeight = 44;
 
         function index() {
@@ -1521,6 +1541,7 @@
                 return;
             }
             listbox.hidden = false;
+            paintedScrollTop = scrollTop;
             matches = searchTaxonomy(current, query);
             var start = Math.max(0, Math.floor(scrollTop / rowHeight) - 10);
             var end = Math.min(matches.length, start + 28);
@@ -1584,6 +1605,7 @@
             if (!triggerNode) { return; }
             var owner = triggerNode;
             triggerNode = null;
+            cancelFrame();
             popup.hidden = true;
             owner.setAttribute('aria-expanded', 'false');
             search.setAttribute('aria-expanded', 'false');
@@ -1621,6 +1643,17 @@
             paint();
         }
 
+        function cancelFrame() {
+            if (frame !== null && window.cancelAnimationFrame) { window.cancelAnimationFrame(frame); }
+            frame = null;
+        }
+
+        /** At most one repaint per frame, and none when the list is already painted at this offset. */
+        function scrollFrame() {
+            frame = null;
+            if (triggerNode && scrollTop !== paintedScrollTop) { paint(); }
+        }
+
         search.addEventListener('input', function () {
             query = search.value;
             active = -1;
@@ -1656,7 +1689,8 @@
         });
         listbox.addEventListener('scroll', function () {
             scrollTop = listbox.scrollTop;
-            paint();
+            if (!window.requestAnimationFrame) { scrollFrame(); return; }
+            if (frame === null) { frame = window.requestAnimationFrame(scrollFrame); }
         });
 
         return {
@@ -1686,7 +1720,12 @@
                 if (triggerNode) { paint(); }
             },
             isOpen: function () { return !!triggerNode; },
-            close: function () { close(false); }
+            close: function () { close(false); },
+            /** Close and take the popup out of the DOM, as a full redraw would. */
+            detach: function () {
+                close(false);
+                if (popup.parentNode) { popup.parentNode.removeChild(popup); }
+            }
         };
     }
 
@@ -1880,6 +1919,9 @@
             categories: [],
             categoriesTruncated: false,
             categoryTree: [],
+            categoryById: new Map(),
+            categoryRender: null,
+            filterTimer: null,
             taxonomyIndex: null,
             taxonomyStatus: 'idle',
             pendingRedraw: false,
@@ -1907,7 +1949,12 @@
             app.notice = text ? { type: type, text: text } : null;
         }
 
+        function cancelFilter() {
+            if (app.filterTimer !== null) { window.clearTimeout(app.filterTimer); app.filterTimer = null; }
+        }
+
         function draw() {
+            cancelFilter();
             root.textContent = '';
             root.appendChild(app.view === 'wizard' ? wizardView() : listView());
             if (app.focusTitle) {
@@ -1995,6 +2042,7 @@
                 app.categories = items;
                 app.categoriesTruncated = !!items.truncated;
                 app.categoryTree = buildCategoryTree(items);
+                app.categoryById = new Map(app.categoryTree.map(function (term) { return [term.id, term]; }));
                 app.categoriesStatus = 'ready';
                 prepareCategoryState();
                 draw();
@@ -2907,6 +2955,14 @@
             draw();
         }
 
+        function clearButton(onSelect) {
+            return el('button', {
+                type: 'button', className: 'adc-gtax__clear', text: '×',
+                'aria-label': t('feed_ui_230'), title: t('feed_ui_230'),
+                on: { click: function () { onSelect(null); } }
+            });
+        }
+
         /** Select-style trigger (never a text input) plus a clear button; the popup is shared. */
         function comboField(labelText, id, labelId, value, selectedId, onSelect, picker) {
             var wrap = el('div', { className: 'adc-gtax' });
@@ -2920,13 +2976,9 @@
             picker.attach(trigger, valueNode, onSelect);
             wrap.appendChild(trigger);
             if (value || selectedId) {
-                wrap.appendChild(el('button', {
-                    type: 'button', className: 'adc-gtax__clear', text: '×',
-                    'aria-label': t('feed_ui_230'), title: t('feed_ui_230'),
-                    on: { click: function () { onSelect(null); } }
-                }));
+                wrap.appendChild(clearButton(onSelect));
             }
-            return { control: wrap, trigger: trigger };
+            return { control: wrap, trigger: trigger, valueNode: valueNode };
         }
 
         /** Single-line status text; the full sentence is the tooltip and stays the readable name. */
@@ -2976,7 +3028,11 @@
                 }, sharedPicker);
             var toolbarSearch = el('input', {
                 type: 'search', className: 'regular-text', value: app.categoryFilter, placeholder: t('feed_ui_221'), 'aria-label': t('feed_ui_221'),
-                on: { input: function (event) { app.categoryFilter = event.target.value; applyCategoryFilter(); } }
+                on: { input: function (event) {
+                    app.categoryFilter = event.target.value;
+                    cancelFilter();
+                    app.filterTimer = window.setTimeout(function () { app.filterTimer = null; applyCategoryFilter(); }, FILTER_DEBOUNCE_MS);
+                } }
             });
             var onlyUnmapped = el('input', { type: 'checkbox', checked: app.unmappedOnly, on: { change: function (event) { app.unmappedOnly = event.target.checked; applyCategoryFilter(); } } });
             var list = el('div', { className: 'adc-feeds-cat__list' }, [
@@ -2985,7 +3041,12 @@
                 ])
             ]);
             var rowRecords = [];
-            app.categoryTree.forEach(function (term) {
+            var recordsById = new Map();
+            var render = {};
+            app.categoryRender = render;
+
+            /** Everything a row shows that a selection can change; `key` tells whether it did. */
+            function rowView(term) {
                 var key = term.id;
                 var status = mapped[key] || { value: '', state: 'none' };
                 var own = w.categoryMap[key] !== undefined ? String(w.categoryMap[key]) : '';
@@ -2993,47 +3054,114 @@
                 var suggestedId = app.suggestions[key] || '';
                 var displayId = own && /^\d{1,10}$/.test(own) ? own : (!own || app.oldCategoryValues[key] ? suggestedId : '');
                 var display = pathOf(displayId) || (displayId && !hasTax(displayId) ? displayId : own);
-                var ancestors = term.ancestors.length ? el('span', { className: 'adc-feeds-cat__ancestors', text: term.ancestors.join(' › ') + ' ›' }) : null;
-                var labelId = 'adc-feeds-cat-label-' + key;
-                var combo = comboField('', 'adc-feeds-cat-input-' + key, labelId, display, displayId, function (item) {
-                    if (item) { w.categoryMap[key] = item.id; delete app.suggestions[key]; delete app.oldCategoryValues[key]; delete app.rejectedSuggestions[key]; }
-                    else { delete w.categoryMap[key]; delete app.suggestions[key]; delete app.oldCategoryValues[key]; app.rejectedSuggestions[key] = true; }
-                    draw();
-                }, sharedPicker);
-                var labelParts = [];
-                if (ancestors) { labelParts.push(ancestors); }
-                labelParts.push(el('span', { text: term.name }));
-                labelParts.push(el('span', { className: 'adc-feeds-cat__count', text: fillText(t('feed_ui_240'), [String(term.count)]) }));
+                return { status: status, own: own, suggestedId: suggestedId, displayId: displayId, display: display,
+                    key: JSON.stringify([status.state, status.from || '', own, suggestedId]) };
+            }
+
+            function rowClassName(term, view) {
                 var rowClass = 'adc-feeds-cat__row adc-feeds-cat__row--depth-' + Math.min(4, term.depth + 1);
-                if (status.state === 'inherited') { rowClass += ' adc-feeds-cat__row--inherited'; }
-                if (suggestedId) { rowClass += ' adc-feeds-cat__row--suggested'; }
-                if (status.state === 'none' || status.state === 'default') { rowClass += ' adc-feeds-cat__row--unmapped'; }
+                if (view.status.state === 'inherited') { rowClass += ' adc-feeds-cat__row--inherited'; }
+                if (view.suggestedId) { rowClass += ' adc-feeds-cat__row--suggested'; }
+                if (view.status.state === 'none' || view.status.state === 'default') { rowClass += ' adc-feeds-cat__row--unmapped'; }
+                return rowClass;
+            }
+
+            function rowStateNodes(key, view) {
+                var status = view.status;
+                var suggestedId = view.suggestedId;
                 var stateNodes = [];
                 if (suggestedId) {
                     stateNodes.push(el('span', { className: 'adc-feeds-cat__badge', text: t('feed_ui_224') }));
-                    stateNodes.push(el('button', { type: 'button', className: 'button', text: t('feed_ui_225'), on: { click: function () { w.categoryMap[key] = suggestedId; delete app.suggestions[key]; delete app.oldCategoryValues[key]; draw(); } } }));
+                    stateNodes.push(el('button', { type: 'button', className: 'button', text: t('feed_ui_225'), on: { click: function () { w.categoryMap[key] = suggestedId; delete app.suggestions[key]; delete app.oldCategoryValues[key]; updateRows(key); } } }));
                     if (app.oldCategoryValues[key]) { stateNodes.push(stateText(fillText(t('feed_ui_234'), [app.oldCategoryValues[key]]))); }
                 } else if (status.state === 'inherited') {
-                    var from = app.categoryTree.find(function (row) { return row.id === status.from; });
+                    var from = app.categoryById.get(status.from);
                     stateNodes.push(stateText(fillText(t('feed_ui_227'), [from ? from.name : ''])));
                 } else if (status.state === 'none' || status.state === 'default') {
                     stateNodes.push(stateText(w.defaultCategory ? t('feed_ui_228') : t('feed_ui_229')));
                 } else if (status.state === 'legacy') {
-                    stateNodes.push(stateText(fillText(t('feed_ui_234'), [own])));
+                    stateNodes.push(stateText(fillText(t('feed_ui_234'), [view.own])));
                 }
-                var row = el('div', { className: rowClass, 'data-category-id': key }, [
+                return stateNodes;
+            }
+
+            function selectRow(key, item) {
+                if (item) { w.categoryMap[key] = item.id; delete app.suggestions[key]; delete app.oldCategoryValues[key]; delete app.rejectedSuggestions[key]; }
+                else { delete w.categoryMap[key]; delete app.suggestions[key]; delete app.oldCategoryValues[key]; app.rejectedSuggestions[key] = true; }
+                updateRows(key);
+            }
+
+            /** Update one row, the rows that inherit from it and the totals, without rebuilding the step. */
+            function updateRows(changedKey) {
+                sharedPicker.detach();
+                // A redraw (possibly the one deferred until close) replaced these rows: draw the new state.
+                if (app.categoryRender !== render) { draw(); return; }
+                mapped = effectiveMapping(app.categoryTree, w.categoryMap, w.defaultCategory);
+                rowRecords.forEach(function (record) {
+                    var key = record.term.id;
+                    var view = rowView(record.term);
+                    var touched = key === changedKey;
+                    if (!touched && view.key === record.viewKey) { return; }
+                    record.viewKey = view.key;
+                    record.status = view.status;
+                    record.node.className = rowClassName(record.term, view);
+                    record.stateCell.textContent = '';
+                    rowStateNodes(key, view).forEach(function (node) { record.stateCell.appendChild(node); });
+                    if (touched) { updateControl(record, view); }
+                });
+                summaryNode.textContent = summaryText();
+                cancelFilter();
+                applyCategoryFilter();
+            }
+
+            /** Same trigger node; only its value and the clear button follow the new selection. */
+            function updateControl(record, view) {
+                var combo = record.combo;
+                var key = record.term.id;
+                combo.trigger._adcValue = view.displayId;
+                combo.trigger._adcDisplayValue = view.display;
+                combo.trigger.setAttribute('data-value', view.displayId);
+                combo.valueNode.textContent = view.display || t('feed_ui_223');
+                combo.valueNode.className = 'adc-gtax__value' + (view.display ? '' : ' is-placeholder');
+                Array.prototype.slice.call(combo.control.children).forEach(function (child) {
+                    if (child !== combo.trigger) { combo.control.removeChild(child); }
+                });
+                if (view.display || view.displayId) {
+                    combo.control.appendChild(clearButton(function (item) { selectRow(key, item); }));
+                }
+            }
+
+            function summaryText() {
+                var totals = mappingCounts(app.categoryTree, w.categoryMap, w.defaultCategory);
+                return fillText(t('feed_ui_218'), [String(totals.own), String(totals.inherited), String(totals.unmapped)]);
+            }
+
+            app.categoryTree.forEach(function (term) {
+                var key = term.id;
+                var view = rowView(term);
+                var ancestors = term.ancestors.length ? el('span', { className: 'adc-feeds-cat__ancestors', text: term.ancestors.join(' › ') + ' ›' }) : null;
+                var labelId = 'adc-feeds-cat-label-' + key;
+                var combo = comboField('', 'adc-feeds-cat-input-' + key, labelId, view.display, view.displayId, function (item) { selectRow(key, item); }, sharedPicker);
+                var labelParts = [];
+                if (ancestors) { labelParts.push(ancestors); }
+                labelParts.push(el('span', { text: term.name }));
+                labelParts.push(el('span', { className: 'adc-feeds-cat__count', text: fillText(t('feed_ui_240'), [String(term.count)]) }));
+                var stateCell = el('div', { className: 'adc-feeds-cat__state' }, rowStateNodes(key, view));
+                var row = el('div', { className: rowClassName(term, view), 'data-category-id': key }, [
                     el('div', { className: 'adc-feeds-cat__label', id: labelId, title: term.ancestors.concat([term.name]).join(' › ') }, labelParts),
                     el('div', { className: 'adc-feeds-cat__control' }, [combo.control]),
-                    el('div', { className: 'adc-feeds-cat__state' }, stateNodes)
+                    stateCell
                 ]);
-                rowRecords.push({ node: row, term: term, status: status, label: taxonomyFold(term.ancestors.join(' ') + ' ' + term.name) });
+                var record = { node: row, term: term, combo: combo, stateCell: stateCell, status: view.status, viewKey: view.key, label: taxonomyFold(term.ancestors.join(' ') + ' ' + term.name) };
+                rowRecords.push(record);
+                recordsById.set(key, record);
                 list.appendChild(row);
             });
             var acceptAll = null;
+            /** Show matching rows with their ancestors; one pass also counts the visible suggestions. */
             function applyCategoryFilter() {
                 var query = taxonomyFold(app.categoryFilter);
                 var visibleIds = new Set();
-                var recordsById = new Map(rowRecords.map(function (record) { return [record.term.id, record]; }));
                 rowRecords.forEach(function (record) {
                     var queryMatch = !query || record.label.indexOf(query) !== -1;
                     var unmapped = record.status.state === 'none' || record.status.state === 'default';
@@ -3044,27 +3172,32 @@
                         current = recordsById.get(current.term.parentId);
                     }
                 });
+                var visibleSuggestions = 0;
                 rowRecords.forEach(function (record) {
                     record.node.hidden = !visibleIds.has(record.term.id);
+                    if (!record.node.hidden && app.suggestions[record.term.id]) { visibleSuggestions++; }
                 });
-                if (acceptAll) {
-                    var visibleSuggestions = Object.keys(app.suggestions).filter(function (key) { return rowRecords.some(function (r) { return r.term.id === key && !r.node.hidden; }); }).length;
-                    acceptAll.textContent = fillText(t('feed_ui_226'), [String(visibleSuggestions)]);
-                    acceptAll.disabled = visibleSuggestions === 0;
-                }
+                if (acceptAll) { showSuggestionCount(visibleSuggestions); }
+                return visibleSuggestions;
             }
-            applyCategoryFilter();
-            var suggestionCount = Object.keys(app.suggestions).filter(function (key) { return rowRecords.some(function (r) { return r.term.id === key && !r.node.hidden; }); }).length;
-            acceptAll = el('button', { type: 'button', className: 'button', text: fillText(t('feed_ui_226'), [String(suggestionCount)]), disabled: suggestionCount === 0, on: { click: function () {
+            function showSuggestionCount(count) {
+                acceptAll.textContent = fillText(t('feed_ui_226'), [String(count)]);
+                acceptAll.disabled = count === 0;
+            }
+            var suggestionCount = applyCategoryFilter();
+            // Accept-all stays a full draw(): it rewrites up to every row at once.
+            acceptAll = el('button', { type: 'button', className: 'button', on: { click: function () {
                 rowRecords.forEach(function (record) { var key = record.term.id; if (!record.node.hidden && app.suggestions[key]) { w.categoryMap[key] = app.suggestions[key]; delete app.suggestions[key]; delete app.oldCategoryValues[key]; } });
                 draw();
             } } });
+            showSuggestionCount(suggestionCount);
+            var summaryNode = el('p', { className: 'adc-feeds-cat__summary', text: fillText(t('feed_ui_218'), [String(counts.own), String(counts.inherited), String(counts.unmapped)]) });
             var toolbar = el('div', { className: 'adc-feeds-cat__toolbar' }, [toolbarSearch, el('label', { className: 'adc-feeds-cat__toggle' }, [onlyUnmapped, t('feed_ui_222')]), acceptAll]);
             // The step title already names the section ("Categorii Google"): no second heading here.
             return el('section', { className: 'adc-feeds-cat', 'aria-labelledby': 'adc-feeds-wizard-title' }, [
                 el('div', { className: 'adc-feeds-cat__intro' }, [
                     el('p', { className: 'adc-feeds__note', text: t('feed_ui_217') }),
-                    el('p', { className: 'adc-feeds-cat__summary', text: fillText(t('feed_ui_218'), [String(counts.own), String(counts.inherited), String(counts.unmapped)]) }),
+                    summaryNode,
                     app.categoriesTruncated ? el('p', { className: 'adc-feeds__notice adc-feeds__notice--warning', text: t('feed_ui_241') }) : null]),
                 el('div', { className: 'adc-feeds__field adc-feeds-cat__default' }, [
                     el('span', { id: defaultLabelId, className: 'adc-feeds-cat__default-label', text: t('feed_ui_219') }),

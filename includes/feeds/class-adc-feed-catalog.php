@@ -9,20 +9,43 @@ if (!defined('ABSPATH')) {
 /** Reads public WooCommerce products through the product CRUD/query APIs. */
 final class ADC_Feed_Catalog
 {
+    /** Private query var carrying the keyset cursor into WP_Query. */
+    private const AFTER_ID_VAR = 'adc_feed_after_id';
+
     private static int $last_examined = 0;
+    private static int $last_id = 0;
     private static bool $last_has_more = false;
     private static array $parent_cache = array();
-    /** @var array<int,int[]> Nearest ancestor first, keyed by term ID; cleared per run. */
+    /** @var array<int,int[]> Nearest ancestor first, keyed by term ID; cleared by reset_parent_cache(). */
     private static array $ancestor_cache = array();
+    /** Variable-parent prices keyed by "product ID:min|max"; lives for one items() page. */
+    private static array $price_cache = array();
+    /** Whether the keyset posts_where filter has been registered. */
+    private static bool $booted = false;
+
+    /** Register the keyset posts_where filter once; later calls are no-ops. */
+    public static function boot(): void
+    {
+        if (self::$booted) {
+            return;
+        }
+        self::$booted = true;
+        add_filter('posts_where', array(self::class, 'where_after_id'), 10, 2);
+    }
 
     /**
      * Return one normalized, eligible page of product/feed-variation rows.
      *
+     * A positive $after_id switches to keyset pagination (ID > $after_id, ID ascending) and ignores $offset.
+     * Not for the smart scope, whose order follows the selection rather than the ID.
+     *
      * @return array<int,array<string,mixed>>
      */
-    public static function items(array $config, int $offset, int $limit): array
+    public static function items(array $config, int $offset, int $limit, int $after_id = 0): array
     {
         self::$last_examined = 0;
+        self::$last_id = 0;
+        self::$price_cache = array();
         self::$last_has_more = false;
         if (!function_exists('wc_get_products')) {
             return array();
@@ -38,7 +61,12 @@ final class ADC_Feed_Catalog
         if (null === $query) {
             return array();
         }
-        $result = wc_get_products($query);
+        if ($after_id > 0) {
+            $offset = 0; // With the cursor in WHERE, the reported total is the remaining row count.
+            unset($query['offset']);
+            $query[self::AFTER_ID_VAR] = $after_id;
+        }
+        $result = self::query_products($query);
 
         if (is_object($result) && isset($result->products) && is_array($result->products)) {
             $products = $result->products;
@@ -51,6 +79,11 @@ final class ADC_Feed_Catalog
             self::$last_has_more = count($products) >= $limit;
         }
         self::$last_examined = count($products);
+        foreach ($products as $product) {
+            if (is_object($product) && method_exists($product, 'get_id')) {
+                self::$last_id = max(self::$last_id, (int) $product->get_id());
+            }
+        }
 
         $items = array();
         foreach ($products as $product) {
@@ -64,6 +97,28 @@ final class ADC_Feed_Catalog
         }
 
         return $items;
+    }
+
+    /** Run the product query; the keyset condition comes from the boot-registered posts_where filter. */
+    private static function query_products(array $query): mixed
+    {
+        return wc_get_products($query);
+    }
+
+    /** posts_where callback; other queries running during the call lack the query var and stay untouched. */
+    public static function where_after_id(string $where, object $wp_query): string
+    {
+        global $wpdb;
+
+        $after_id = method_exists($wp_query, 'get') ? (int) $wp_query->get(self::AFTER_ID_VAR) : 0;
+        if ($after_id <= 0) {
+            return $where;
+        }
+        // Consume the cursor so it cannot leak into later queries on this WP_Query instance.
+        if (method_exists($wp_query, 'set')) {
+            $wp_query->set(self::AFTER_ID_VAR, 0);
+        }
+        return $where . $wpdb->prepare(" AND {$wpdb->posts}.ID > %d", $after_id);
     }
 
     /**
@@ -131,17 +186,24 @@ final class ADC_Feed_Catalog
         return is_array($result) ? count($result) : 0;
     }
 
-    /** Clear parent-product and ancestor-term lookups at the start of a feed generation or preview. */
+    /** Clear parent-product, price and ancestor-term lookups: before a run or preview and after each chunk. */
     public static function reset_parent_cache(): void
     {
         self::$parent_cache = array();
         self::$ancestor_cache = array();
+        self::$price_cache = array();
     }
 
     /** Raw source row count read by the last items() call. */
     public static function last_examined(): int
     {
         return self::$last_examined;
+    }
+
+    /** Highest source product ID read by the last items() call; the next keyset cursor. */
+    public static function last_id(): int
+    {
+        return self::$last_id;
     }
 
     /** Whether the last WooCommerce page indicates another source page. */
@@ -209,6 +271,16 @@ final class ADC_Feed_Catalog
             return null;
         }
         $which = 'max' === ($config['parent_price'] ?? 'min') ? 'max' : 'min';
+        $key = (method_exists($product, 'get_id') ? (int) $product->get_id() : 0) . ':' . $which;
+        if (!array_key_exists($key, self::$price_cache)) {
+            self::$price_cache[$key] = self::read_parent_prices($product, $which);
+        }
+        return self::$price_cache[$key];
+    }
+
+    /** @return array{price: float, regular: float, sale: ?float}|null */
+    private static function read_parent_prices(object $product, string $which): ?array
+    {
         $price = $product->get_variation_price($which, true);
         if ('' === (string) $price || !is_numeric($price) || !is_finite((float) $price)) {
             return null;
@@ -232,7 +304,11 @@ final class ADC_Feed_Catalog
                 $child = wc_get_product((int) $child_id);
                 if (is_object($child) && method_exists($child, 'get_stock_status')
                     && (!method_exists($child, 'get_status') || 'publish' === $child->get_status())) {
-                    $statuses[] = (string) $child->get_stock_status();
+                    $status = (string) $child->get_stock_status();
+                    if ('instock' === $status) {
+                        return 'in_stock'; // One is enough; skip loading the remaining variations.
+                    }
+                    $statuses[] = $status;
                 }
             }
         }
@@ -245,7 +321,7 @@ final class ADC_Feed_Catalog
         return in_array('onbackorder', $statuses, true) ? 'backorder' : 'out_of_stock';
     }
 
-    /** Return a WooCommerce parent once per generation/preview run. */
+    /** Return a WooCommerce parent once per generated chunk or preview. */
     private static function parent_product(int $parent_id): mixed
     {
         if ($parent_id <= 0 || !function_exists('wc_get_product')) {
@@ -520,8 +596,14 @@ final class ADC_Feed_Catalog
             }
         }
 
+        $ids = array_values(array_unique($ids));
+        if ($ids !== array() && function_exists('_prime_post_caches')) {
+            // Post meta included: the URL lookup reads the attachment's file meta.
+            _prime_post_caches($ids, false, true);
+        }
+
         $urls = array();
-        foreach (array_unique($ids) as $image_id) {
+        foreach ($ids as $image_id) {
             $url = function_exists('wp_get_attachment_image_url')
                 ? wp_get_attachment_image_url($image_id, 'full')
                 : (function_exists('wp_get_attachment_url') ? wp_get_attachment_url($image_id) : false);
@@ -593,7 +675,7 @@ final class ADC_Feed_Catalog
     }
 
     /**
-     * Ancestor term IDs, nearest first. Looked up once per term per run (memoized until reset_parent_cache()).
+     * Ancestor term IDs, nearest first. Looked up once per term until reset_parent_cache().
      *
      * @return int[]
      */

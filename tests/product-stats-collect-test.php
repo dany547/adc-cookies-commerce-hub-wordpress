@@ -88,8 +88,9 @@ class WC_Order
 $GLOBALS['wpdb'] = new TestProductStatsDb();
 $GLOBALS['test_transients'] = [];
 $GLOBALS['test_transient_reads'] = 0;
+$GLOBALS['test_transient_writes'] = [];
 $GLOBALS['scheduled_purchase_retries'] = [];
-$GLOBALS['test_posts'] = [31 => ['post_type' => 'product', 'post_status' => 'publish'], 32 => ['post_type' => 'product', 'post_status' => 'publish'], 33 => ['post_type' => 'product', 'post_status' => 'publish'], 99 => ['post_type' => 'product', 'post_status' => 'draft']];
+$GLOBALS['test_posts'] = [31 => ['post_type' => 'product', 'post_status' => 'publish'], 32 => ['post_type' => 'product', 'post_status' => 'publish'], 33 => ['post_type' => 'product', 'post_status' => 'publish'], 34 => ['post_type' => 'product', 'post_status' => 'publish'], 35 => ['post_type' => 'product', 'post_status' => 'publish'], 99 => ['post_type' => 'product', 'post_status' => 'draft']];
 $GLOBALS['test_orders'] = [];
 $GLOBALS['test_cart'] = [];
 $GLOBALS['test_wc'] = new TestWooCommerce();
@@ -101,7 +102,7 @@ function wp_date(string $format, ?int $timestamp = null): string { return gmdate
 function current_time(string $type): int|string { return $type === 'timestamp' ? time() : gmdate('Y-m-d'); }
 function wp_salt(string $scheme = 'auth'): string { return 'offline'; }
 function get_transient(string $key): mixed { $GLOBALS['test_transient_reads']++; return $GLOBALS['test_transients'][$key] ?? false; }
-function set_transient(string $key, mixed $value, int $expiration = 0): bool { $GLOBALS['test_transients'][$key] = $value; return true; }
+function set_transient(string $key, mixed $value, int $expiration = 0): bool { $GLOBALS['test_transients'][$key] = $value; $GLOBALS['test_transient_writes'][] = $key; return true; }
 function get_post(int $id): object|null { return isset($GLOBALS['test_posts'][$id]) ? (object) $GLOBALS['test_posts'][$id] : null; }
 function wc_get_product(int $id): WC_Product|false { $GLOBALS['wc_get_product_calls'] = ($GLOBALS['wc_get_product_calls'] ?? 0) + 1; return get_post($id) ? new WC_Product($id === 33 ? 31 : 0) : false; }
 function wc_get_order(int $id): WC_Order|false { return $GLOBALS['test_orders'][$id] ?? false; }
@@ -122,8 +123,9 @@ $checkout_order->meta['_adc_stats_consent'] = 'existing';
 ADC_Product_Stats::capture_checkout_consent($checkout_order);
 ADC_Product_Stats::capture_store_api_consent($checkout_order);
 check_collect($checkout_order->get_meta('_adc_stats_consent') === '' && $checkout_order->save_count === 1, 'enabled=off deletes any prior checkout consent snapshot');
-$token = hash_hmac('sha256', (string) floor(time() / 86400), 'offline');
-$valid = static fn(string $metric, int $id): WP_REST_Request => new WP_REST_Request(['token' => $token, 'metric' => $metric, 'product_id' => $id]);
+$token_for = static fn(int $id, int $day_offset = 0): string => hash_hmac('sha256', (floor(time() / 86400) + $day_offset) . '|' . $id, 'offline');
+$token = $token_for(31);
+$valid = static fn(string $metric, int $id): WP_REST_Request => new WP_REST_Request(['token' => $token_for($id), 'metric' => $metric, 'product_id' => $id]);
 $before_queries = count($GLOBALS['wpdb']->queries);
 $before_reads = $GLOBALS['test_transient_reads'];
 ADC_Product_Stats::handle_event($valid('view', 31));
@@ -145,20 +147,20 @@ $invalid_token_again = ADC_Product_Stats::handle_event(new WP_REST_Request(['tok
 check_collect(($GLOBALS['wc_get_product_calls'] ?? 0) === $calls_before && $invalid_token_again instanceof WP_Error, 'invalid token is rejected before the product lookup (wc_get_product not called)');
 check_collect($invalid_token instanceof WP_Error && ($invalid_token->data['status'] ?? 0) === 403 && $GLOBALS['test_transient_reads'] === $before_reads, 'invalid token is rejected without consuming the limiter');
 
-// Token accepts the prior daily period; throttling buckets are metric + canonical product + minute.
-$previous_token = hash_hmac('sha256', (string) (floor(time() / 86400) - 1), 'offline');
+// Token accepts the prior daily period (still bound to the submitted product); throttling is one global metric+minute bucket.
+$previous_token = $token_for(33, -1);
 $previous_day_request = new WP_REST_Request(['token' => $previous_token, 'metric' => 'view', 'product_id' => 33]);
 $response = ADC_Product_Stats::handle_event($previous_day_request);
 $minute = (string) floor(time() / 60);
-check_collect($response instanceof WP_REST_Response && isset($GLOBALS['test_transients']["adc_product_stats_rl_views_31_{$minute}"]), 'daily token allows previous day and canonicalizes a variation to its parent');
-$ajax_token = hash_hmac('sha256', (string) floor(time() / 86400), 'offline');
+check_collect($response instanceof WP_REST_Response && ($GLOBALS['test_transients']["adc_product_stats_rl_views_{$minute}"][31] ?? 0) === 1, 'daily token allows previous day and canonicalizes a variation to its parent');
+$ajax_token = $token_for(32);
 $ajax_response = ADC_Product_Stats::process_event(['action' => 'adc_product_stats', 'metric' => 'view', 'product_id' => '32', 'token' => $ajax_token], http_build_query(['metric' => 'view', 'product_id' => '32', 'token' => $ajax_token]));
-check_collect($ajax_response instanceof WP_REST_Response && isset($GLOBALS['test_transients']["adc_product_stats_rl_views_32_{$minute}"]), 'AJAX transport shares enabled/consent, daily HMAC, canonical validation, and rate limiting');
+check_collect($ajax_response instanceof WP_REST_Response && ($GLOBALS['test_transients']["adc_product_stats_rl_views_{$minute}"][32] ?? 0) === 1, 'AJAX transport shares enabled/consent, daily HMAC, canonical validation, and rate limiting');
 ADC_Product_Stats::boot();
 check_collect(isset($GLOBALS['test_actions']['wp_ajax_nopriv_adc_product_stats']), 'anonymous AJAX fallback is registered');
 $reads_after_view = $GLOBALS['test_transient_reads'];
 ADC_Product_Stats::handle_event($valid('view', 32));
-check_collect($GLOBALS['test_transient_reads'] === $reads_after_view + 1 && isset($GLOBALS['test_transients']["adc_product_stats_rl_views_32_{$minute}"]), 'rate limit uses an independent product bucket');
+check_collect($GLOBALS['test_transient_reads'] === $reads_after_view + 1 && ($GLOBALS['test_transients']["adc_product_stats_rl_views_{$minute}"][32] ?? 0) === 2, 'rate limit counts each product inside the single global bucket');
 ADC_Product_Stats::handle_event($valid('view', 99));
 check_collect($GLOBALS['test_transient_reads'] === $reads_after_view + 1, 'unpublished product rejected before rate limiting');
 ADC_Product_Stats::handle_event($valid('begin_checkout', 31));
@@ -298,4 +300,50 @@ check_collect(
 // Same design fix: the "possible future use" sentence moved into the help modal body; the old
 // first-person phrasing must be gone from both files.
 check_collect(str_contains($analytics_help, 'pot fi folosite în dezvoltări viitoare ale Smart Feed') && !str_contains($analytics_template, 'folosim aceste agregate pentru Smart Feed') && !str_contains($analytics_help, 'folosim aceste agregate pentru Smart Feed'), 'UI describes Smart Feed and rankings as possible future uses');
+// Hardening: per-product tokens, one global rate-limit transient per (metric, minute).
+$minute = (string) floor(time() / 60);
+$rate_key = "adc_product_stats_rl_views_{$minute}";
+// (a) Token for product A is not accepted for product B (403, no product lookup effect beyond token, no increment).
+$before_q = count($GLOBALS['wpdb']->queries);
+$foreign = ADC_Product_Stats::handle_event(new WP_REST_Request(['token' => $token_for(31), 'metric' => 'view', 'product_id' => 32]));
+check_collect($foreign instanceof WP_Error && ($foreign->data['status'] ?? 0) === 403 && count($GLOBALS['wpdb']->queries) === $before_q, '(a) token for product 31 rejected for product 32');
+// (b) Valid current-day tokens for A and B are both accepted.
+$GLOBALS['test_transients'] = []; $GLOBALS['test_transient_writes'] = [];
+$before_q = count($GLOBALS['wpdb']->queries);
+$r31 = ADC_Product_Stats::handle_event($valid('view', 31));
+$r32 = ADC_Product_Stats::handle_event($valid('view', 32));
+check_collect($r31 instanceof WP_REST_Response && $r32 instanceof WP_REST_Response && count($GLOBALS['wpdb']->queries) === $before_q + 2, '(b) current-day per-product tokens accepted for A and B');
+// (c) Three events for three distinct products in the same minute: all counted, one distinct rate-limit transient key.
+$GLOBALS['test_transients'] = []; $GLOBALS['test_transient_writes'] = [];
+$before_q = count($GLOBALS['wpdb']->queries);
+ADC_Product_Stats::handle_event($valid('view', 31));
+ADC_Product_Stats::handle_event($valid('view', 32));
+ADC_Product_Stats::handle_event($valid('view', 34));
+$distinct_rl_keys = array_values(array_unique(array_filter($GLOBALS['test_transient_writes'], static fn(string $k): bool => str_contains($k, 'adc_product_stats_rl_'))));
+check_collect(count($GLOBALS['wpdb']->queries) === $before_q + 3 && $distinct_rl_keys === [$rate_key] && array_keys($GLOBALS['test_transients']) === [$rate_key] && ($GLOBALS['test_transients'][$rate_key] ?? []) === [31 => 1, 32 => 1, 34 => 1], '(c) 3 products counted via a single rate-limit transient per minute');
+// (c2) Genuinely distinct products beyond the existing fixtures also share the bucket (35).
+ADC_Product_Stats::handle_event($valid('view', 35));
+check_collect(($GLOBALS['test_transients'][$rate_key][35] ?? 0) === 1, '(c2) fourth product joins the same bucket');
+// (d) Global cap reached (6000 events this minute, each product below its 600 cap, <200 distinct) -> 204, no increment.
+$full = [];
+for ($pid = 1000; $pid < 1020; $pid++) { $full[$pid] = 300; }
+$GLOBALS['test_transients'][$rate_key] = $full;
+$before_q = count($GLOBALS['wpdb']->queries);
+$limited = ADC_Product_Stats::handle_event($valid('view', 31));
+check_collect($limited instanceof WP_REST_Response && $limited->status === 204 && count($GLOBALS['wpdb']->queries) === $before_q && $GLOBALS['test_transients'][$rate_key] === $full, '(d) global cap exceeded -> 204 without increment');
+// (d2) Distinct-product cap (200/min) reached, total below global cap -> 204, no increment; existing product still allowed.
+$capped = [];
+for ($pid = 1000; $pid < 1199; $pid++) { $capped[$pid] = 1; }
+$capped[31] = 1;
+$GLOBALS['test_transients'][$rate_key] = $capped;
+$before_q = count($GLOBALS['wpdb']->queries);
+$new_product = ADC_Product_Stats::handle_event($valid('view', 34));
+check_collect($new_product instanceof WP_REST_Response && $new_product->status === 204 && count($GLOBALS['wpdb']->queries) === $before_q, '(d2) 200-product cap exceeded -> 204 without increment');
+$existing_product = ADC_Product_Stats::handle_event($valid('view', 31));
+check_collect($existing_product instanceof WP_REST_Response && count($GLOBALS['wpdb']->queries) === $before_q + 1 && ($GLOBALS['test_transients'][$rate_key][31] ?? 0) === 2, '(d2) already-bucketed product still counted under the distinct-product cap');
+// (d3) Per-product cap (600) preserved inside the global bucket.
+$GLOBALS['test_transients'][$rate_key] = [31 => 600];
+$before_q = count($GLOBALS['wpdb']->queries);
+$per_product = ADC_Product_Stats::handle_event($valid('view', 31));
+check_collect($per_product instanceof WP_REST_Response && $per_product->status === 204 && count($GLOBALS['wpdb']->queries) === $before_q, '(d3) per-product cap preserved -> 204 without increment');
 echo "product-stats-collect-test: PASS\n";

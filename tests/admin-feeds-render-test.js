@@ -401,6 +401,177 @@ for (const scope of scopes) {
   assert(failText.includes('Sesiunea a expirat'), 'a 403 on categories shows the session-expired message, got: ' + failText);
   delete global.__categoriesStatus;
 
+  // --- Large store: render and selection cost, point updates, picker repaints -----
+  {
+    const BIG = process.env.ADC_FEEDS_PERF === '1';
+    const childCount = BIG ? 200 : 40;
+    const suggestionCount = BIG ? 1780 : 200;
+    const perfRoot = new Node('div');
+    for (const [key, value] of Object.entries(taxonomyRoot.attributes)) perfRoot.setAttribute(key, value);
+    perfRoot.setAttribute('data-categories-url', '/wp-json/adc/v1/feeds/categories?perf=1');
+    perfRoot.setAttribute('data-taxonomy-url', '/data/taxonomy-perf.json');
+    // 20 parents (sorted last); children inherit from them; suggestionCount rows carry a suggestion.
+    const items = [];
+    for (let p = 1; p <= 20; p++) items.push({ id: p, parent: 0, name: 'Zona ' + String(p).padStart(2, '0'), count: 1 });
+    for (let c = 0; c < childCount; c++) items.push({ id: 100 + c, parent: 1 + (c % 20), name: 'Copil ' + c, count: 1 });
+    for (let r = 0; r < suggestionCount; r++) items.push({ id: 1000 + r, parent: 0, name: 'Rochii', count: 1 });
+    global.window.fetch = async (url) => ({
+      ok: true,
+      status: 200,
+      json: async () => (url.includes('taxonomy-') ? { version: '1', items: [['2271', '0', 'Rochii'], ['212', '0', 'Cămăși']] }
+        : url.includes('/feeds/categories') ? { items } : { items: [] })
+    });
+    const find = (predicate) => perfRoot.find(predicate);
+    const nodeById = (id) => find((node) => node.getAttribute('id') === id);
+    const press = (label) => find((node) => node.tagName === 'BUTTON' && node.textContent === label).click();
+    const rowOf = (id) => find((node) => node.getAttribute('data-category-id') === String(id));
+    const step = (n) => perfRoot.all((node) => node.className === 'adc-feeds__step-button')[n - 1].click();
+    const select = (id) => {
+      nodeById('adc-feeds-cat-input-' + id).click();
+      const option = nodeById('adc-gtax-opt-212');
+      const start = Date.now();
+      option.click();
+      return Date.now() - start;
+    };
+    const median = (values) => values.slice().sort((a, b) => a - b)[Math.floor(values.length / 2)];
+    // Compare what is on screen: live checked/value state, not the attributes they were created with.
+    const snapshot = (node) => {
+      const { checked, value, ...attributes } = node.attributes;
+      return [node.tagName, attributes, !!node.checked, node.value, !!node.hidden, !!node.disabled, node._text, node.children.map(snapshot)];
+    };
+    const section = () => JSON.stringify(snapshot(find((node) => node.className === 'adc-feeds-cat')));
+
+    feeds.mount(perfRoot);
+    await flushAll();
+    press('Feed nou');
+    const perfName = find((node) => node.tagName === 'INPUT' && node.getAttribute('name') === 'name');
+    perfName.value = 'Perf';
+    perfName.listeners.input[0]({ target: perfName });
+    press('Continuă');
+    await flushAll();
+    press('Continuă');
+    await flushAll();
+    await flushAll();
+    for (let p = 2; p <= 20; p++) select(p);
+    const renders = [];
+    for (let i = 0; i < 5; i++) {
+      const start = Date.now();
+      step(3);
+      renders.push(Date.now() - start);
+    }
+    const container = perfRoot.children[0];
+    const touched = rowOf(1);
+    const trigger = nodeById('adc-feeds-cat-input-1');
+    const child = rowOf(100);
+    const untouched = rowOf(1000);
+    assert(child.className.includes('--unmapped'), 'child of an unmapped parent starts unmapped');
+    const selection = select(1);
+    const search = find((node) => node.tagName === 'INPUT' && node.getAttribute('type') === 'search');
+    const keystrokes = [];
+    const realTimeout = global.window.setTimeout;
+    let timers = [];
+    global.window.setTimeout = (fn, ms) => { timers.push({ fn, ms }); return timers.length; };
+    for (let i = 0; i < 5; i++) {
+      search.value = 'zona';
+      const start = Date.now();
+      search.listeners.input[0]({ target: search });
+      for (const timer of timers.splice(0)) timer.fn();
+      keystrokes.push(Date.now() - start);
+    }
+    console.log('perf ' + items.length + ' categories / ' + childCount + ' inherited: step render ' + median(renders) + 'ms, one selection ' + selection + 'ms, one filter pass ' + median(keystrokes) + 'ms');
+
+    // (d) a selection patches the rows in place.
+    assert.strictEqual(perfRoot.children[0], container, 'selection does not rebuild the root');
+    assert.strictEqual(rowOf(1), touched, 'the touched row node is reused');
+    assert.strictEqual(nodeById('adc-feeds-cat-input-1'), trigger, 'its trigger is reused');
+    assert.strictEqual(rowOf(100), child, 'the inheriting row node is reused');
+    assert.strictEqual(rowOf(1000), untouched, 'an unrelated row node is reused');
+    assert(child.className.includes('--inherited') && child.textContent.includes('Zona 01'), 'the child now inherits from its parent');
+    assert(selection < median(renders), 'a selection costs less than a full step render');
+
+    // The filter waits for a pause in typing. Clear the measured "zona" filter first.
+    search.value = '';
+    search.listeners.input[0]({ target: search });
+    for (const timer of timers.splice(0)) timer.fn();
+    assert.strictEqual(untouched.hidden, false, 'an empty filter shows every row');
+    search.value = 'copil 7';
+    search.listeners.input[0]({ target: search });
+    assert.strictEqual(untouched.hidden, false, 'rows are not filtered on the keystroke itself');
+    assert.strictEqual(timers[0].ms, 150, 'filter is debounced by 150 ms');
+    for (const timer of timers.splice(0)) timer.fn();
+    assert.strictEqual(untouched.hidden, true, 'rows are filtered after the pause');
+    global.window.setTimeout = realTimeout;
+
+    // Patched markup equals a full redraw after select, clear and accept, with a filter active.
+    const sameAsFullDraw = (label) => {
+      const patched = section();
+      step(3);
+      assert.strictEqual(section(), patched, label + ': patched rows match a full redraw');
+    };
+    step(3);
+    select(3);
+    sameAsFullDraw('select');
+    const unmappedOnly = find((node) => node.tagName === 'INPUT' && node.getAttribute('type') === 'checkbox');
+    unmappedOnly.checked = true;
+    unmappedOnly.listeners.change[0]({ target: unmappedOnly });
+    rowOf(1).all((node) => node.getAttribute('aria-label') === 'Golește')[0].click();
+    sameAsFullDraw('clear');
+    rowOf(1000).all((node) => node.tagName === 'BUTTON' && node.textContent === 'Acceptă')[0].click();
+    assert.strictEqual(rowOf(1000).hidden, true, 'an accepted row leaves the unmapped-only view');
+    sameAsFullDraw('accept');
+    console.log('perf scale: ' + items.length + ' categories (set ADC_FEEDS_PERF=1 for the full run)');
+  }
+
+  // Repeating a query does not search again; another index does not share results.
+  {
+    const rows = { version: '1', items: [['1', '0', 'Rochii'], ['2', '0', 'Pantofi']] };
+    const index = feeds.buildTaxonomyIndex(rows);
+    let scans = 0;
+    const forEach = index.items.forEach;
+    index.items.forEach = function (callback) { scans++; return forEach.call(this, callback); };
+    const first = feeds.searchTaxonomy(index, 'rochii');
+    assert.strictEqual(feeds.searchTaxonomy(index, 'ROCHII'), first, 'same folded query returns the cached result');
+    assert.strictEqual(scans, 1, 'the second search does not scan the index');
+    assert.notStrictEqual(feeds.searchTaxonomy(feeds.buildTaxonomyIndex(rows), 'rochii'), first, 'a reloaded index starts with an empty cache');
+    for (let i = 0; i < 50; i++) feeds.searchTaxonomy(index, 'q' + i);
+    feeds.searchTaxonomy(index, 'rochii');
+    assert.strictEqual(scans, 52, 'the cache holds 50 queries and evicts the oldest first');
+  }
+
+  // Scroll repaints are coalesced per frame and skipped at an unchanged offset.
+  {
+    const frames = [];
+    global.window.requestAnimationFrame = (fn) => frames.push(fn);
+    const runFrames = () => { for (const fn of frames.splice(0)) fn(); };
+    const host = new Node('div');
+    host.ownerDocument = documentStub;
+    const index = feeds.buildTaxonomyIndex({ version: '1', items: Array.from({ length: 200 }, (_, i) => [String(i + 1), '0', 'Categorie ' + i]) });
+    let paints = 0;
+    const picker = feeds.createTaxonomySelect(host, { getIndex: () => { paints++; return index; } });
+    const trigger = new Node('button');
+    host.appendChild(trigger);
+    picker.attach(trigger, null);
+    trigger.click();
+    const listbox = host.find((node) => node.getAttribute('role') === 'listbox');
+    const scroll = () => { for (const callback of listbox.listeners.scroll) callback({ target: listbox }); };
+    paints = 0;
+    listbox.scrollTop = 440;
+    scroll();
+    scroll();
+    assert.strictEqual(paints, 0, 'scrolling does not paint synchronously');
+    runFrames();
+    assert.strictEqual(paints, 1, 'two scroll events at one offset paint once');
+    scroll();
+    runFrames();
+    assert.strictEqual(paints, 1, 'a later event at the same offset does not paint');
+    listbox.scrollTop = 880;
+    scroll();
+    picker.close();
+    runFrames();
+    assert.strictEqual(paints, 1, 'a frame pending at close does not paint');
+    delete global.window.requestAnimationFrame;
+  }
+
   // Deterministic generation progress: value/max and a percentage line when the run knows its total.
   const progressOf = (run) => feeds.runNode(run, {}).all((node) => node.tagName === 'PROGRESS')[0];
   const running = feeds.runNode({ status: 'running', started_at: '2026-11-12 10:00:00', examined: 50, exported: 48, total: 200, errors: [], warnings: [] }, {});

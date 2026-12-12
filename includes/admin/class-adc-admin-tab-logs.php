@@ -461,6 +461,11 @@ final class ADC_Admin_Tab_Logs implements ADC_Admin_Tab_Interface, ADC_Module_In
         $overrides = self::sanitize_test_fields($platform);
         $group     = self::test_group($platform);
 
+        // `fields_differ()` before the override: the tabs send every non-secret
+        // field on each run, so a non-empty $overrides alone would always flag
+        // "form values used" — even right after saving an unchanged form.
+        $from_form = self::fields_differ($overrides, ADC_Settings::all($group));
+
         // Unsaved form values shadow the stored ones in memory for this test
         // only: nothing is written to the database and nothing is echoed back.
         if (array() !== $overrides) {
@@ -476,9 +481,36 @@ final class ADC_Admin_Tab_Logs implements ADC_Admin_Tab_Interface, ADC_Module_In
         wp_send_json_success(array(
             'status'    => $result->status,
             'http_code' => $result->http_code,
-            'from_form' => array() !== $overrides,
+            'from_form' => $from_form,
             'message'   => 'skipped' === $result->status ? self::skip_message($result->message) : $result->message,
         ));
+    }
+
+    /**
+     * Whether at least one submitted test value differs from the saved one.
+     *
+     * Values are compared as strings, so a JSON `1` for a stored `"1"` is not
+     * a change; a key missing from the stored group counts as a change.
+     *
+     * @param array<string, mixed> $overrides Sanitised unsaved form values.
+     * @param array<string, mixed> $stored    Saved group values (before override).
+     * @return bool True when the test would run with at least one unsaved value.
+     */
+    private static function fields_differ(array $overrides, array $stored): bool
+    {
+        foreach ($overrides as $key => $value) {
+            if (!array_key_exists($key, $stored)) {
+                return true;
+            }
+
+            $saved = $stored[$key];
+
+            if (!is_scalar($saved) || !is_scalar($value) || (string) $saved !== (string) $value) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**

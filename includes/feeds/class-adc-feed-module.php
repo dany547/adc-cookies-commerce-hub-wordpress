@@ -91,6 +91,9 @@ final class ADC_Feed_Module implements ADC_Module_Interface
 
         add_action('adc_register_settings', array(self::class, 'register_settings'));
         add_action('plugins_loaded', array(ADC_Feed_Schema::class, 'maybe_upgrade'), 25);
+        if (class_exists('ADC_Feed_Catalog')) {
+            ADC_Feed_Catalog::boot();
+        }
         ADC_Feed_Scheduler::boot();
         if (class_exists('ADC_Feed_Rest')) {
             ADC_Feed_Rest::boot();

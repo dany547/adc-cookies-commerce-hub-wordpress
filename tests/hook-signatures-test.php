@@ -31,6 +31,11 @@ class WP_User {
     public array $roles = array('customer');
 }
 class WP_Post { public int $ID = 42; }
+class WP_Query {
+    public array $query_vars = array('adc_feed_after_id' => 42);
+    public function get(string $key): mixed { return $this->query_vars[$key] ?? ''; }
+    public function set(string $key, mixed $value): void { $this->query_vars[$key] = $value; }
+}
 class WP {}
 class WP_Error {
     public function __construct(public string $code = '', public string $message = '', public mixed $data = null) {}
@@ -96,6 +101,7 @@ class WooCommerce {
 }
 final class ADC_Test_DB {
     public string $prefix = 'wp_';
+    public string $posts = 'wp_posts';
     public string $usermeta = 'wp_usermeta';
     public int $insert_id = 1;
     public function prepare(string $sql, mixed ...$args): string { return $sql; }
@@ -333,6 +339,7 @@ $fixtures = array(
     'rest_api_init' => array(null), 'wp' => array(new WP()), 'template_redirect' => array(),
     'show_admin_bar' => array(true),
     'query_vars' => array(array()),
+    'posts_where' => array('1=1', new WP_Query()),
     'wp_login' => array('user', $user), 'user_register' => array(23, array('user_login' => 'user')),
     'delete_user' => array(23, null, $user),
     'show_user_profile' => array($user), 'edit_user_profile' => array($user),

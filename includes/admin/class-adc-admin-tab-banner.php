@@ -138,12 +138,18 @@ final class ADC_Admin_Tab_Banner implements ADC_Admin_Tab_Interface, ADC_Module_
             )
         );
 
-        $presets = wp_json_encode(self::banner_presets(self::stored_accent()));
+        $presets = wp_json_encode(
+            self::banner_presets(self::stored_accent()),
+            JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT
+        );
         if (is_string($presets) && '' !== $presets) {
             wp_add_inline_script('adc-admin-banner', 'window.adcBannerPresets = ' . $presets . ';', 'before');
         }
 
-        $rules = wp_json_encode(self::audit_rules());
+        $rules = wp_json_encode(
+            self::audit_rules(),
+            JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT
+        );
         if (is_string($rules) && '' !== $rules) {
             wp_add_inline_script('adc-admin-banner', 'window.adcBannerCompliance = ' . $rules . ';', 'before');
         }

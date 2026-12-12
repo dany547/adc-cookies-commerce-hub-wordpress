@@ -137,7 +137,7 @@ final class GeneratorTestProduct
 {
     public function __construct(private int $id = 7, private string $sku = 'tea-7') {}
     public function get_id(): int { return $this->id; }
-    public function get_parent_id(): int { return 0; }
+    public function get_parent_id(): int { return (int) ($GLOBALS['generator_parent_id'] ?? 0); }
     public function get_status(): string { return 'publish'; }
     public function get_catalog_visibility(): string { return 'visible'; }
     public function is_type(mixed $type): bool { return false; }
@@ -173,10 +173,22 @@ function wc_get_products(array $query): object
     $ids = is_array($query['include'] ?? null)
         ? array_values(array_unique(array_filter(array_map('intval', $query['include']), static fn(int $id): bool => $id > 0)))
         : range(1, max(1, (int) ($GLOBALS['generator_product_count'] ?? 1)));
+    // Apply the catalog's posts_where the way WP_Query would, and keep the resulting SQL.
+    $where = '1=1';
+    if (isset($GLOBALS['generator_filters']['posts_where'])) {
+        $where = $GLOBALS['generator_filters']['posts_where']($where, new class($query) {
+            public function __construct(private array $vars) {}
+            public function get(string $key): mixed { return $this->vars[$key] ?? ''; }
+        });
+    }
+    $start = (int) ($query['offset'] ?? 0);
+    $GLOBALS['generator_sql'][] = "SELECT ID FROM wp_posts WHERE $where ORDER BY wp_posts.ID ASC LIMIT $start, {$query['limit']}";
+    if (empty($GLOBALS['generator_ignore_cursor']) && preg_match('/wp_posts\.ID > (\d+)/', $where, $match)) {
+        $ids = array_values(array_filter($ids, static fn(int $id): bool => $id > (int) $match[1]));
+    }
     $total = count($ids);
     $products = array();
-    $start = (int) ($query['offset'] ?? 0);
-    $end = min($total, $start + (int) ($query['limit'] ?? 100));
+    $end = min($total, $start + min((int) ($query['limit'] ?? 100), (int) ($GLOBALS['generator_page_cap'] ?? 500)));
     for ($index = $start; $index < $end; ++$index) {
         $id = $ids[$index];
         $mode = $GLOBALS['generator_product_mode'] ?? '';
@@ -188,11 +200,19 @@ function wc_get_products(array $query): object
     }
     return (object) array('products' => $products, 'total' => $total);
 }
-function wc_get_product(int $id): mixed { return null; }
+function wc_get_product(int $id): mixed { ++$GLOBALS['generator_product_loads']; return null; }
+function add_filter(string $hook, callable $callback, int $priority = 10, int $args = 1): bool { $GLOBALS['generator_filters'][$hook] = $callback; return true; }
+function remove_filter(string $hook, callable $callback, int $priority = 10): bool { unset($GLOBALS['generator_filters'][$hook]); return true; }
+function wp_cache_flush_runtime(): bool { ++$GLOBALS['generator_flushes']; return true; }
+$GLOBALS['generator_filters'] = array();
+$GLOBALS['generator_sql'] = array();
+$GLOBALS['generator_flushes'] = 0;
+$GLOBALS['generator_product_loads'] = 0;
 final class GeneratorTestDb
 {
     public string $prefix = 'wp_';
     public string $options = 'wp_options';
+    public string $posts = 'wp_posts';
     public int $insert_id = 0;
     public int $option_updates = 0;
     public bool $fail_snapshot_insert = false;
@@ -362,6 +382,8 @@ require_once __DIR__ . '/../includes/feeds/class-adc-feed-validator-tiktok.php';
 require_once __DIR__ . '/../includes/feeds/class-adc-feed-smart.php';
 require_once __DIR__ . '/../includes/feeds/class-adc-feed-generator.php';
 
+ADC_Feed_Catalog::boot();
+
 $id = ADC_Feed_Store::create(array(
     'name' => 'Test feed',
     'type' => 'standard',
@@ -388,6 +410,15 @@ generator_check(count($GLOBALS['wpdb']->progress_updates) >= 3
     )
     && array_slice(array_column($GLOBALS['wpdb']->progress_updates, 'status'), -3) === array('running', 'running', 'running'),
     'run counters persist actual per-chunk progress while the run is still running');
+generator_check($GLOBALS['generator_flushes'] === 3, 'the runtime object cache is flushed after each chunk');
+$first_path = $GLOBALS['wpdb']->tables['wp_adc_feed_snapshots'][0]['file_path'];
+preg_match_all('#<g:id>(\d+)</g:id>#', (string) file_get_contents($first_path), $exported_ids);
+generator_check(array_map('intval', $exported_ids[1]) === range(1, 250), 'keyset paging exports every product exactly once, in ID order');
+$page_sql = array_values(preg_grep('/LIMIT 0, 100$/', $GLOBALS['generator_sql'])); // count() reads with LIMIT 0, 1.
+generator_check(count($page_sql) === 3 && !str_contains(implode("\n", $GLOBALS['generator_sql']), 'OFFSET')
+    && str_contains($page_sql[1], 'wp_posts.ID > 100 ORDER BY wp_posts.ID ASC LIMIT 0, 100')
+    && str_contains($page_sql[2], 'wp_posts.ID > 200 ORDER BY wp_posts.ID ASC LIMIT 0, 100'),
+    'run() pages by ID cursor, never by a growing offset');
 $progress_snapshot_path = $GLOBALS['wpdb']->tables['wp_adc_feed_snapshots'][0]['file_path'];
 $GLOBALS['generator_product_count'] = 1;
 $GLOBALS['wpdb']->fail_progress_update = true;
@@ -587,6 +618,27 @@ generator_check($smart_run['ok'] && $smart_run['exported'] === 1 && !empty($smar
     && !$smart_disabled['ok'] && generator_has_diag($smart_disabled['errors'], 'smart_stats_disabled')
     && ($smart_after_disabled['file_path'] ?? '') === $smart_snapshot['file_path'] && is_file($smart_snapshot['file_path']),
     'Smart generation selects ranked products and disabled statistics fail without replacing the last snapshot');
+
+// 5 products served 2 per page (run() clamps its own chunk size to 100+), all children of one parent.
+$GLOBALS['generator_product_count'] = 5;
+$GLOBALS['generator_page_cap'] = 2;
+$GLOBALS['generator_parent_id'] = 900;
+$GLOBALS['generator_product_loads'] = 0;
+$GLOBALS['generator_flushes'] = 0;
+$GLOBALS['wpdb']->tables['wp_adc_feed_snapshots'] = array(); // The DB stub ignores ORDER BY, so retention would drop the new row.
+$small_run = ADC_Feed_Generator::run($id);
+$small_snapshot = array_values(array_filter($GLOBALS['wpdb']->tables['wp_adc_feed_snapshots'], static fn(array $row): bool => (int) $row['feed_id'] === $id && 1 === $row['is_current']))[0];
+preg_match_all('#<g:id>(\d+)</g:id>#', (string) file_get_contents($small_snapshot['file_path']), $small_ids);
+generator_check($small_run['ok'] && array_map('intval', $small_ids[1]) === array(1, 2, 3, 4, 5), 'short chunks export the same five products in order, without duplicates');
+generator_check($GLOBALS['generator_product_loads'] === 3 && $GLOBALS['generator_flushes'] === 3,
+    'the parent cache is emptied after every chunk, so a shared parent is loaded once per chunk');
+$GLOBALS['generator_parent_id'] = 0;
+$GLOBALS['generator_ignore_cursor'] = true;
+$GLOBALS['generator_sql'] = array();
+$stalled = ADC_Feed_Generator::run($id);
+generator_check(!$stalled['ok'] && count(preg_grep('/LIMIT 0, 100$/', $GLOBALS['generator_sql'])) === 2, 'an ignored cursor fails the run after the first repeated page instead of looping');
+$GLOBALS['generator_ignore_cursor'] = false;
+unset($GLOBALS['generator_page_cap']);
 
 $private_storage = ADC_Feed_Store::storage_directory();
 foreach (array_merge(glob($private_storage . '/*') ?: array(), glob($private_storage . '/.*') ?: array()) as $test_file) {

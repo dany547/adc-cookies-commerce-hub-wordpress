@@ -66,7 +66,7 @@ for t in tests/product-stats-test.php tests/product-stats-collect-test.php tests
 done
 
 # Newer suites kept on their own line so the list above stays stable.
-for t in tests/identify-account-test.php; do
+for t in tests/identify-account-test.php tests/test-connection-fields-test.php; do
     if php "$t"; then
         echo "OK   $t"
     else

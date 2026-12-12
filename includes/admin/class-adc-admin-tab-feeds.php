@@ -425,7 +425,10 @@ final class ADC_Admin_Tab_Feeds implements ADC_Admin_Tab_Interface
      */
     private function render_active(): void
     {
-        $strings = wp_json_encode(self::frontend_strings());
+        $strings = wp_json_encode(
+            self::frontend_strings(),
+            JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT
+        );
         if (is_string($strings) && '' !== $strings && function_exists('wp_add_inline_script')) {
             wp_add_inline_script('adc-admin-feeds', 'window.ADC_FEEDS_STRINGS = ' . $strings . ';', 'before');
         }

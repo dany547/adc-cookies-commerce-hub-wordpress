@@ -10,6 +10,28 @@ function taxonomy_exists(string $taxonomy): bool { return true; }
 function get_term(int $id, string $taxonomy): object|false { return $GLOBALS['catalog_terms'][$taxonomy . ':' . $id] ?? false; }
 function get_term_by(string $field, string $value, string $taxonomy): object|false { return $GLOBALS['catalog_term_slugs'][$taxonomy . ':' . $value] ?? false; }
 function get_woocommerce_currency(): string { return 'RON'; }
+function _prime_post_caches(array $ids, bool $update_term_cache = true, bool $update_meta_cache = true): void
+{
+    $GLOBALS['catalog_primed'][] = array($ids, $update_term_cache, $update_meta_cache);
+}
+function wp_get_attachment_image_url(int $id, string $size = 'full'): string
+{
+    $GLOBALS['catalog_image_log'][] = array($id, count($GLOBALS['catalog_primed']));
+    return 'https://shop.example/uploads/' . $id . '.jpg';
+}
+function add_filter(string $hook, callable $callback, int $priority = 10, int $args = 1): bool { $GLOBALS['catalog_filters'][$hook] = $callback; $GLOBALS['catalog_filter_registrations'][$hook] = ($GLOBALS['catalog_filter_registrations'][$hook] ?? 0) + 1; return true; }
+function remove_filter(string $hook, callable $callback, int $priority = 10): bool { unset($GLOBALS['catalog_filters'][$hook]); return true; }
+$GLOBALS['catalog_primed'] = array();
+$GLOBALS['catalog_image_log'] = array();
+$GLOBALS['catalog_filters'] = array();
+$GLOBALS['catalog_filter_registrations'] = array();
+$GLOBALS['catalog_last_query_var_cleared'] = null;
+$GLOBALS['catalog_sql'] = array();
+$GLOBALS['catalog_keyset_ids'] = null;
+$GLOBALS['wpdb'] = new class {
+    public string $posts = 'wp_posts';
+    public function prepare(string $query, int $value): string { return str_replace('%d', (string) $value, $query); }
+};
 function wc_get_product(int $id): mixed
 {
     ++$GLOBALS['catalog_parent_calls'];
@@ -24,6 +46,7 @@ final class ADC_Settings
 }
 class CatalogTestProduct
 {
+    public static int $price_calls = 0;
     public static bool $on_sale = false;
     public function get_id(): int { return 43; }
     public function get_parent_id(): int { return 0; }
@@ -68,10 +91,21 @@ final class CatalogVariableTestProduct extends CatalogTestProduct
     public function get_price(): string { return '10.00'; }
     public function get_sku(): string { return 'PARENT-SKU'; }
     public function get_children(): array { return array(901, 902, 903); }
-    public function get_variation_price(string $which = 'min', bool $display = false): string { return $which === 'max' ? '40.00' : '10.00'; }
+    public function get_variation_price(string $which = 'min', bool $display = false): string { ++self::$price_calls; return $which === 'max' ? '40.00' : '10.00'; }
     public function get_variation_regular_price(string $which = 'min', bool $display = false): string { return $which === 'max' ? '40.00' : '15.00'; }
     public function get_variation_sale_price(string $which = 'min', bool $display = false): string { return $which === 'max' ? '' : '10.00'; }
     public function get_variation_attributes(): array { return array('pa_color' => array('rosu', 'albastru')); }
+}
+final class CatalogImageProduct extends CatalogTestProduct
+{
+    public function get_image_id(): int { return 70; }
+    public function get_gallery_image_ids(): array { return array(71, 0, 70, 72); }
+}
+final class CatalogNumberedProduct extends CatalogTestProduct
+{
+    public function __construct(private int $product_id) {}
+    public function get_id(): int { return $this->product_id; }
+    public function get_sku(): string { return 'N-' . $this->product_id; }
 }
 final class CatalogStockVariation extends CatalogTestProduct
 {
@@ -106,6 +140,25 @@ function wc_get_products(array $query): object
 {
     $GLOBALS['catalog_query'] = $query;
     ++$GLOBALS['catalog_calls'];
+    if (is_array($GLOBALS['catalog_keyset_ids'])) {
+        // Stand-in for WP_Query: apply posts_where and record the SQL it would run.
+        $where = '1=1';
+        if (isset($GLOBALS['catalog_filters']['posts_where'])) {
+            $fake_query = new class($query) {
+                public function __construct(private array $vars) {}
+                public function get(string $key): mixed { return $this->vars[$key] ?? ''; }
+                public function set(string $key, mixed $value): void { $this->vars[$key] = $value; }
+            };
+            $where = $GLOBALS['catalog_filters']['posts_where']($where, $fake_query);
+            $GLOBALS['catalog_last_query_var_cleared'] = empty($fake_query->get('adc_feed_after_id'));
+        }
+        $offset = (int) ($query['offset'] ?? 0);
+        $GLOBALS['catalog_sql'][] = "SELECT ID FROM wp_posts WHERE $where ORDER BY wp_posts.ID ASC LIMIT $offset, {$query['limit']}";
+        $after = preg_match('/wp_posts\.ID > (\d+)/', $where, $match) ? (int) $match[1] : 0;
+        $remaining = array_values(array_filter($GLOBALS['catalog_keyset_ids'], static fn(int $id): bool => $id > $after));
+        $page = array_slice($remaining, $offset, (int) $query['limit']);
+        return (object) array('products' => array_map(static fn(int $id): object => new CatalogNumberedProduct($id), $page), 'total' => count($remaining));
+    }
     $products = is_array($GLOBALS['catalog_products']) ? $GLOBALS['catalog_products'] : array(new CatalogTestProduct());
     return (object) array('products' => $products, 'total' => count($products));
 }
@@ -289,5 +342,56 @@ catalog_check(ADC_Feed_Catalog::count(array('scope' => 'smart', 'smart_product_i
 ADC_Feed_Catalog::count(array('scope' => 'smart', 'smart_product_ids' => array(5, '5', 0, 9)));
 catalog_check($GLOBALS['catalog_query']['include'] === array(5, 9), 'count() of a smart selection counts the valid unique IDs');
 $GLOBALS['catalog_products'] = null;
+
+// --- parent availability stops at the first in-stock variation --------------------------------------
+$GLOBALS['catalog_meta'] = array();
+$GLOBALS['catalog_parents'] = array(901 => new CatalogStockVariation('outofstock'), 902 => new CatalogStockVariation('instock'), 903 => new CatalogStockVariation('outofstock'));
+$GLOBALS['catalog_products'] = array(new CatalogVariableTestProduct());
+ADC_Feed_Catalog::reset_parent_cache();
+$GLOBALS['catalog_parent_calls'] = 0;
+CatalogTestProduct::$price_calls = 0;
+$short_circuit = ADC_Feed_Catalog::items(array('scope' => 'all', 'variants' => 'parent'), 0, 100);
+catalog_check($short_circuit[0]['availability'] === 'in_stock' && $GLOBALS['catalog_parent_calls'] === 2,
+    'variations are loaded once each, only up to the first in-stock one');
+// eligible() and normalize() both need the parent prices.
+catalog_check(CatalogTestProduct::$price_calls === 1, 'parent prices are read once per product per page');
+ADC_Feed_Catalog::items(array('scope' => 'all', 'variants' => 'parent'), 0, 100);
+catalog_check(CatalogTestProduct::$price_calls === 2, 'a new page reads parent prices again');
+$GLOBALS['catalog_parents'] = array();
+
+// --- attachment caches are primed once, before the URL lookups ---------------------------------------
+$GLOBALS['catalog_products'] = array(new CatalogImageProduct());
+$GLOBALS['catalog_primed'] = array();
+$GLOBALS['catalog_image_log'] = array();
+$with_images = ADC_Feed_Catalog::items(array('scope' => 'all'), 0, 100)[0];
+catalog_check($GLOBALS['catalog_primed'] === array(array(array(70, 71, 72), false, true)), 'unique non-zero attachment IDs are primed in one call, with their meta');
+catalog_check($GLOBALS['catalog_image_log'] === array(array(70, 1), array(71, 1), array(72, 1)), 'URL lookups follow the priming and never ask for ID 0');
+catalog_check($with_images['image_link'] === 'https://shop.example/uploads/70.jpg' && count($with_images['additional_image_links']) === 2, 'image fields are unchanged');
+
+// --- keyset pagination: 5 products, pages of 2 -------------------------------------------------------
+$GLOBALS['catalog_products'] = null;
+$GLOBALS['catalog_keyset_ids'] = array(3, 4, 8, 15, 16);
+ADC_Feed_Catalog::boot();
+ADC_Feed_Catalog::boot();
+ADC_Feed_Catalog::reset_parent_cache();
+$seen = array();
+$more = array();
+$after_id = 0;
+do {
+    foreach (ADC_Feed_Catalog::items(array('scope' => 'all'), 0, 2, $after_id) as $item) {
+        $seen[] = $item['product_id'];
+    }
+    $after_id = ADC_Feed_Catalog::last_id();
+    $more[] = ADC_Feed_Catalog::has_more();
+} while (ADC_Feed_Catalog::has_more() && count($more) < 10);
+catalog_check($seen === array(3, 4, 8, 15, 16) && $more === array(true, true, false), 'keyset pages cover every product once, in ID order');
+catalog_check($GLOBALS['catalog_sql'] === array(
+    'SELECT ID FROM wp_posts WHERE 1=1 ORDER BY wp_posts.ID ASC LIMIT 0, 2',
+    'SELECT ID FROM wp_posts WHERE 1=1 AND wp_posts.ID > 4 ORDER BY wp_posts.ID ASC LIMIT 0, 2',
+    'SELECT ID FROM wp_posts WHERE 1=1 AND wp_posts.ID > 15 ORDER BY wp_posts.ID ASC LIMIT 0, 2',
+), 'later pages filter by ID instead of using an offset');
+catalog_check(!array_key_exists('offset', $GLOBALS['catalog_query']) && ($GLOBALS['catalog_filter_registrations']['posts_where'] ?? 0) === 1 && isset($GLOBALS['catalog_filters']['posts_where']), 'the cursor query carries no offset and the filter is registered once at boot');
+catalog_check($GLOBALS['catalog_last_query_var_cleared'] === true, 'the keyset callback consumes the query var after use');
+$GLOBALS['catalog_keyset_ids'] = null;
 
 echo "feed-catalog-test: PASS\n";
