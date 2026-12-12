@@ -22,8 +22,17 @@ final class ADC_Outbox
 {
     /**
      * Known status values (skipped_disabled is added by §9.1 D20).
+     *
+     * `processing` is the in-flight claim state: exactly one worker owns the
+     * row between claim() and mark() (no double send).
      */
-    public const STATUSES = array('pending', 'sent', 'dead', 'skipped', 'skipped_no_consent', 'skipped_disabled');
+    public const STATUSES = array('pending', 'processing', 'sent', 'dead', 'skipped', 'skipped_no_consent', 'skipped_disabled');
+
+    /**
+     * Rows left in `processing` for longer than this were abandoned by a dead
+     * worker and are returned to `pending` by reclaim_stale(). 15 minutes.
+     */
+    public const RECLAIM_AFTER = 900;
 
     /**
      * Insert one job row. UNIQUE (event_id, platform) makes this duplicate-safe.
@@ -71,6 +80,88 @@ final class ADC_Outbox
     }
 
     /**
+     * Atomically claim one pending row for the calling worker.
+     *
+     * The UPDATE is the lock: MySQL applies it under a row lock, so of N
+     * concurrent workers only the one that flips pending -> processing gets
+     * affected = 1 and may talk to the platform. scheduled_at is restamped
+     * with the claim time so reclaim_stale() measures the claim age (a live
+     * claim can never be stolen) and a stuck row has a dated anchor.
+     *
+     * @param int $id Row id.
+     * @return bool True only when this call moved the row pending -> processing.
+     */
+    public static function claim(int $id): bool
+    {
+        global $wpdb;
+
+        if ($id <= 0) {
+            return false;
+        }
+
+        $table = self::table();
+        $now   = gmdate('Y-m-d H:i:s');
+
+        $affected = $wpdb->query(
+            $wpdb->prepare(
+                "UPDATE {$table} SET status = %s, scheduled_at = %s WHERE id = %d AND status = %s", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+                'processing',
+                $now,
+                $id,
+                'pending'
+            )
+        );
+
+        return 1 === (int) $affected;
+    }
+
+    /**
+     * Safety net for abandoned claims: `processing` rows whose claim is older
+     * than $older_than go back to `pending` so the retry path can pick them up.
+     *
+     * @param int $older_than Seconds a claim may stay in flight.
+     * @return int[] Reclaimed row ids.
+     */
+    public static function reclaim_stale(int $older_than = self::RECLAIM_AFTER): array
+    {
+        global $wpdb;
+
+        $table  = self::table();
+        $cutoff = gmdate('Y-m-d H:i:s', time() - max(60, $older_than));
+
+        $ids = $wpdb->get_col(
+            $wpdb->prepare(
+                "SELECT id FROM {$table} WHERE status = %s AND scheduled_at < %s", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+                'processing',
+                $cutoff
+            )
+        );
+
+        if (!is_array($ids) || array() === $ids) {
+            return array();
+        }
+
+        $wpdb->query(
+            $wpdb->prepare(
+                "UPDATE {$table} SET status = %s WHERE status = %s AND scheduled_at < %s", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+                'pending',
+                'processing',
+                $cutoff
+            )
+        );
+
+        $reclaimed = array();
+        foreach ($ids as $id) {
+            $row = self::get((int) $id);
+            if (null !== $row && 'pending' === $row->status) {
+                $reclaimed[] = (int) $id;
+            }
+        }
+
+        return $reclaimed;
+    }
+
+    /**
      * Fetch one job row.
      *
      * @param int $id Row id.
@@ -95,7 +186,9 @@ final class ADC_Outbox
 
     /**
      * Transition a job: status, http code, scrubbed error, optional payload clear.
-     * Status 'sent' also stamps sent_at.
+     * Status 'sent' also stamps sent_at. Any status in STATUSES is accepted as
+     * a target, so the claimed row can leave `processing` for every outcome
+     * (sent/retry via schedule_retry/dead/skipped*).
      *
      * @param int    $id            Row id.
      * @param string $status        New status (see STATUSES).
@@ -176,6 +269,10 @@ final class ADC_Outbox
     /**
      * Reset a job for a manual retry (Logs tab): status pending, attempts 0.
      *
+     * Only terminal states can be re-queued: `pending` is already queued and
+     * `processing` is owned by a live worker, so resetting either one would
+     * reintroduce the double-send race.
+     *
      * @param int $id Row id.
      * @return bool Whether a pending row now exists.
      */
@@ -186,7 +283,7 @@ final class ADC_Outbox
         $table = self::table();
         $wpdb->query(
             $wpdb->prepare(
-                "UPDATE {$table} SET status = %s, attempts = 0, last_error = '', http_code = 0, scheduled_at = %s WHERE status != 'sent' AND id = %d",
+                "UPDATE {$table} SET status = %s, attempts = 0, last_error = '', http_code = 0, scheduled_at = %s WHERE status IN ('dead','skipped','skipped_no_consent','skipped_disabled') AND id = %d",
                 'pending',
                 gmdate('Y-m-d H:i:s'),
                 $id

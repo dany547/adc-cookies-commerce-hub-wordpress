@@ -227,7 +227,7 @@ final class ADC_Admin_Tab_Logs implements ADC_Admin_Tab_Interface, ADC_Module_In
                             <td><?php echo $job->http_code > 0 ? esc_html((string) $job->http_code) : '-'; ?></td>
                             <td><?php echo esc_html($job->scheduled_at); ?></td>
                             <td>
-                                <?php if ('sent' !== $job->status) : ?>
+                                <?php if (!in_array($job->status, array('pending', 'processing', 'sent'), true)) : ?>
                                     <button type="button" class="button button-small adc-outbox-retry" data-id="<?php echo esc_attr((string) $job->id); ?>">
                                         <?php esc_html_e('Reîncearcă', 'adc-marketing'); ?>
                                     </button>
@@ -385,6 +385,17 @@ final class ADC_Admin_Tab_Logs implements ADC_Admin_Tab_Interface, ADC_Module_In
 
         if (null === $job || 'sent' === $job->status) {
             wp_send_json_error(array('message' => __('Intrarea nu poate fi reîncercată.', 'adc-marketing')), 400);
+        }
+
+        // Retry is only meaningful for terminal rows: a pending row is already
+        // queued and a processing row is owned by a live worker right now.
+        // Re-queuing either one would allow a second send of the same row.
+        if ('processing' === $job->status) {
+            wp_send_json_error(array('message' => __('Intrarea este în curs de trimitere și nu poate fi reprogramată.', 'adc-marketing')), 409);
+        }
+
+        if ('pending' === $job->status) {
+            wp_send_json_error(array('message' => __('Intrarea este deja programată pentru trimitere.', 'adc-marketing')), 409);
         }
 
         if (!ADC_Outbox::reset_for_retry($id)) {
@@ -895,6 +906,7 @@ final class ADC_Admin_Tab_Logs implements ADC_Admin_Tab_Interface, ADC_Module_In
     {
         $labels = array(
             'pending'             => __('În așteptare', 'adc-marketing'),
+            'processing'          => __('În trimitere', 'adc-marketing'),
             'sent'                => __('Trimis', 'adc-marketing'),
             'dead'                => __('Eșuat definitiv', 'adc-marketing'),
             'skipped'             => __('Omis', 'adc-marketing'),

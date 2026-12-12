@@ -6,7 +6,8 @@
  * - enqueue(): per-platform consent gate at CREATION time (event snapshot),
  *   `adc_event_should_send` filter, duplicate-safe outbox insert, one
  *   Action Scheduler job per row (purchase delayed by events.server_delay_seconds).
- * - process_job(): consent RE-CHECK at SEND time via ADC_Consent::effective()
+ * - process_job(): atomic `pending -> processing` claim before any HTTP
+ *   (one worker per row), consent RE-CHECK at SEND time via ADC_Consent::effective()
  *   (D13: withdrawal always wins), event-age guard (D4), is_enabled re-check
  *   (D20), retry ladder via `adc_outbox_retry_schedule` (429/5xx), no HTTP on
  *   frontend requests.
@@ -220,6 +221,12 @@ final class ADC_Dispatcher implements ADC_Module_Interface
             ADC_Outbox::mark($job_id, 'dead', 0, 'payload_invalid');
 
             return;
+        }
+
+        // Only the worker that wins the atomic claim may talk to the platform:
+        // the UPDATE ... WHERE status='pending' is the lock (exactly one send).
+        if (!ADC_Outbox::claim($job_id)) {
+            return; // Another worker already owns this row (or it moved on).
         }
 
         $platform    = $job->platform;

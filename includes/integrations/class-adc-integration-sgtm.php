@@ -198,7 +198,7 @@ final class ADC_Integration_Sgtm implements ADC_Integration_Interface, ADC_Modul
     /**
      * Canonical events handled server-side. `loader` mode handles nothing
      * (transport only); `mp_forward` mirrors the GA4 MP catalogue with the
-     * same D6 purchase-channel rule.
+     * same D6 purchase-channel rule and D2=A browser-first rule.
      *
      * @param string $event_name Canonical event name.
      * @return bool
@@ -211,6 +211,10 @@ final class ADC_Integration_Sgtm implements ADC_Integration_Interface, ADC_Modul
 
         if (str_starts_with($event_name, 'custom_')) {
             return ADC_Custom_Events::routes_to($event_name, 'sgtm');
+        }
+
+        if (ADC_Integration_Ga4::browser_owns($event_name)) {
+            return false;
         }
 
         $ga4 = new ADC_Integration_Ga4();
@@ -250,6 +254,10 @@ final class ADC_Integration_Sgtm implements ADC_Integration_Interface, ADC_Modul
 
         if ('purchase' === $event->name && 'server' !== ADC_Integration_Ga4::purchase_channel()) {
             return ADC_Send_Result::skipped('purchase_browser_channel');
+        }
+
+        if (ADC_Integration_Ga4::browser_owns($event->name)) {
+            return ADC_Send_Result::skipped('browser_channel_owns_event');
         }
 
         $body = (new ADC_Integration_Ga4())->build_mp_payload($event, $consent);

@@ -286,7 +286,7 @@ echo "PASS 3: GA4 purchase/browser => skipped/purchase_browser_channel, zero HTT
 reset_state(matching_settings(array(
     'ga4' => array(
         'enabled_server' => true,
-        'browser_mode' => 'direct',
+        'browser_mode' => 'off',
         'measurement_id' => 'G-TEST123456',
         'api_secret' => $ga4_secret,
         'purchase_channel' => 'server',
@@ -398,7 +398,7 @@ echo "PASS 6: TikTok payload (event_source/event_source_id/event; phone = sha256
 $sgtm_settings = matching_settings(array(
     'ga4' => array(
         'enabled_server' => true,
-        'browser_mode' => 'direct',
+        'browser_mode' => 'off',
         'measurement_id' => 'G-TEST123456',
         'api_secret' => $ga4_secret,
         'purchase_channel' => 'server',
@@ -483,4 +483,54 @@ foreach ($configs as $id => $config) {
 }
 echo "PASS 8: ga4/tiktok/sgtm browser_config() carry no api_secret/access_token\n";
 
-echo "PASS: integration payload tests (8/8)\n";
+// ===========================================================================
+// 9. D2=A: browser-first events belong to the browser channel when
+//    ga4.browser_mode is gtm|direct (GA4 and sGTM alike).
+// ===========================================================================
+$d2_settings = static function (string $browser_mode) use ($ga4_secret, $sgtm_secret): array {
+    return matching_settings(array(
+        'ga4' => array(
+            'enabled_server' => true,
+            'browser_mode' => $browser_mode,
+            'measurement_id' => 'G-TEST123456',
+            'api_secret' => $ga4_secret,
+            'purchase_channel' => 'server',
+        ),
+        'sgtm' => array(
+            'enabled' => true,
+            'server_container_url' => 'https://8.8.8.8',
+            'mode' => 'mp_forward',
+            'api_secret' => $sgtm_secret,
+            'measurement_id' => 'G-TEST123456',
+        ),
+    ));
+};
+$d2_event = make_event(array(
+    'name' => 'view_item',
+    'attribution' => array('ga_client_id' => '123456789.1234567890'),
+));
+
+foreach (array('direct', 'gtm') as $mode) {
+    reset_state($d2_settings($mode));
+    foreach (array('ga4' => new ADC_Integration_Ga4(), 'sgtm' => new ADC_Integration_Sgtm()) as $id => $integration) {
+        check(false === $integration->supports('view_item'), "9. {$id}/{$mode} must not support view_item");
+        $result9 = $integration->send($d2_event, consent(true, true));
+        check('skipped' === $result9->status, "9. {$id}/{$mode} view_item must be skipped, got " . $result9->status);
+        check('browser_channel_owns_event' === $result9->message, "9. {$id}/{$mode} unexpected skip message " . $result9->message);
+        check(true === $integration->supports('purchase'), "9. {$id}/{$mode} server purchase must stay supported");
+        check(true === $integration->supports('refund'), "9. {$id}/{$mode} refund must stay supported");
+    }
+    check(0 === count($GLOBALS['http_calls']), "9. {$mode}: browser-owned events must make zero HTTP calls");
+}
+
+reset_state($d2_settings('off'));
+foreach (array('ga4' => new ADC_Integration_Ga4(), 'sgtm' => new ADC_Integration_Sgtm()) as $id => $integration) {
+    $GLOBALS['http_calls'] = array();
+    check(true === $integration->supports('view_item'), "9. {$id}/off must support view_item");
+    $result9 = $integration->send($d2_event, consent(true, true));
+    check('sent' === $result9->status, "9. {$id}/off view_item should be sent, got " . $result9->status . '/' . $result9->message);
+    last_call();
+}
+echo "PASS 9: browser-first events owned by the browser channel (ga4 + sGTM); off unchanged\n";
+
+echo "PASS: integration payload tests (9/9)\n";

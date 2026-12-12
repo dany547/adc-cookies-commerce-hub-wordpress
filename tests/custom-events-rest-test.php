@@ -86,6 +86,7 @@ final class ADC_Event
 
 require dirname(__DIR__) . '/includes/tracking/class-adc-custom-event-rule.php';
 require dirname(__DIR__) . '/includes/tracking/class-adc-custom-events.php';
+require dirname(__DIR__) . '/includes/tracking/class-adc-attribution.php';
 require dirname(__DIR__) . '/includes/tracking/class-adc-tracking-rest.php';
 
 function check(bool $ok, string $message): void { if (!$ok) throw new RuntimeException($message); }

@@ -61,6 +61,23 @@ final class ADC_Integration_Ga4 implements ADC_Integration_Interface, ADC_Module
     );
 
     /**
+     * Events the browser tag already reports when browser_mode is gtm|direct
+     * (D2=A: one channel per non-order event, GA4 cannot dedup MP<->gtag).
+     * The server stays silent for these unless browser_mode is off.
+     *
+     * @var string[]
+     */
+    private const BROWSER_FIRST_EVENTS = array(
+        'view_item',
+        'add_to_cart',
+        'view_cart',
+        'begin_checkout',
+        'search',
+        'sign_up',
+        'login',
+    );
+
+    /**
      * GA4 item keys kept from the canonical item objects (PLATFORMS §3.4;
      * ≤ 10 custom params per item is satisfied because only standard keys
      * are forwarded).
@@ -258,7 +275,8 @@ final class ADC_Integration_Ga4 implements ADC_Integration_Interface, ADC_Module
 
     /**
      * Canonical events this integration handles. page_view only when C4's
-     * server_page_view is on; purchase only when D6 routes it server-side.
+     * server_page_view is on; purchase only when D6 routes it server-side;
+     * browser-first events only when the browser channel is off (D2=A).
      *
      * @param string $event_name Canonical event name.
      * @return bool
@@ -273,8 +291,25 @@ final class ADC_Integration_Ga4 implements ADC_Integration_Interface, ADC_Module
             return 'server' === self::purchase_channel();
         }
 
+        if (self::browser_owns($event_name)) {
+            return false;
+        }
+
         return in_array($event_name, self::EVENTS, true)
             || (str_starts_with($event_name, 'custom_') && ADC_Custom_Events::routes_to($event_name, 'ga4'));
+    }
+
+    /**
+     * Whether the browser tag owns this event, so no server channel (GA4 MP
+     * or sGTM mp_forward) may send it (D2=A).
+     *
+     * @param string $event_name Canonical event name.
+     * @return bool
+     */
+    public static function browser_owns(string $event_name): bool
+    {
+        return in_array($event_name, self::BROWSER_FIRST_EVENTS, true)
+            && in_array((string) ADC_Settings::get('ga4', 'browser_mode', 'off'), array('gtm', 'direct'), true);
     }
 
     /**
@@ -305,6 +340,11 @@ final class ADC_Integration_Ga4 implements ADC_Integration_Interface, ADC_Module
         // (the setting may have changed after the job was queued).
         if ('purchase' === $event->name && 'server' !== self::purchase_channel()) {
             return ADC_Send_Result::skipped('purchase_browser_channel');
+        }
+
+        // D2=A: same late-change guard for browser-first events.
+        if (self::browser_owns($event->name)) {
+            return ADC_Send_Result::skipped('browser_channel_owns_event');
         }
 
         $body = $this->build_mp_payload($event, $consent);

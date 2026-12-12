@@ -56,6 +56,8 @@ final class ADC_Outbox
     public static array $marks = array();
 
     public static function get(int $id): ?ADC_Outbox_Job { return self::$jobs[$id] ?? null; }
+    /** Atomic claim stub: one worker wins by default (claim behaviour is covered by outbox-claim-test.php). */
+    public static function claim(int $id): bool { return true; }
     public static function mark(int $id, string $status, int $http_code = 0, string $error = '', bool $clear_payload = false): void
     {
         self::$marks[] = array($id, $status, $http_code, $error);

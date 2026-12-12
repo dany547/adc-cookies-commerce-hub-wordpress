@@ -566,30 +566,15 @@ final class ADC_Tracking_Rest implements ADC_Module_Interface
     }
 
     /**
-     * Browser attribution from the request: client_ip + user_agent ONLY when
-     * marketing consent exists (§9.3 C5); never stored client-side values.
+     * Browser attribution from the request (cookie/query values the current
+     * consent state permits); the shared contract lives in ADC_Attribution.
      *
      * @param ADC_Consent_State $consent Current state.
      * @return array<string, string>
      */
     private static function browser_attribution(ADC_Consent_State $consent): array
     {
-        if (!$consent->allows('marketing')) {
-            return array();
-        }
-
-        $attr = array();
-        $ip   = (string) ($_SERVER['REMOTE_ADDR'] ?? '');
-        $ua   = (string) ($_SERVER['HTTP_USER_AGENT'] ?? '');
-
-        if ('' !== $ip) {
-            $attr['client_ip'] = substr($ip, 0, 45);
-        }
-        if ('' !== $ua) {
-            $attr['user_agent'] = self::clamp($ua, 500);
-        }
-
-        return $attr;
+        return ADC_Attribution::from_request($consent);
     }
 
     /**

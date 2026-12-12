@@ -36,6 +36,12 @@ final class ADC_Retention implements ADC_Module_Interface
     public const PRIVACY_KEY = 'adc-marketing-attribution';
 
     /**
+     * A `processing` outbox row whose claim is older than 15 minutes was
+     * abandoned by a dead worker and is returned to `pending`.
+     */
+    public const RECLAIM_AFTER_SECONDS = 900;
+
+    /**
      * Boot the module: cron scheduling, per-order erasure hook, privacy tools.
      */
     public static function boot(): void
@@ -61,19 +67,53 @@ final class ADC_Retention implements ADC_Module_Interface
     }
 
     /**
-     * Daily cleanup: outbox purge + expired attribution removal (sweep
-     * covers orders whose scheduled erasure never ran, e.g. failed cron).
+     * Daily cleanup: outbox purge + reclaimed stuck claims + expired
+     * attribution removal (sweep covers orders whose scheduled erasure never
+     * ran, e.g. failed cron).
      */
     public static function run_cleanup(): void
     {
         $sent_days = max(1, (int) ADC_Settings::get('events', 'outbox_sent_days', 14));
         $dead_days = max(1, (int) ADC_Settings::get('events', 'outbox_dead_days', 30));
 
-        $purged = ADC_Outbox::purge($sent_days, $dead_days);
+        $purged    = ADC_Outbox::purge($sent_days, $dead_days);
+        $recovered = self::reclaim_stale_claims();
 
         $erased = self::erase_expired_attribution();
 
-        ADC_Logger::log('info', 'Retention cleanup finished.', array('outbox_purged' => $purged, 'attribution_erased' => $erased));
+        ADC_Logger::log('info', 'Retention cleanup finished.', array('outbox_purged' => $purged, 'outbox_recovered' => $recovered, 'attribution_erased' => $erased));
+    }
+
+    /**
+     * Recovery sweep for stuck claims: rows left in `processing` (worker died
+     * mid-send, fatal, timeout) go back to `pending` and get a fresh dispatch
+     * job, otherwise nothing would ever pick them up again.
+     *
+     * @param int $older_than Seconds a claim may stay in flight before recovery.
+     * @return int Recovered rows.
+     */
+    public static function reclaim_stale_claims(int $older_than = self::RECLAIM_AFTER_SECONDS): int
+    {
+        $ids = ADC_Outbox::reclaim_stale($older_than);
+
+        foreach ($ids as $id) {
+            if (class_exists('ActionScheduler')) {
+                as_schedule_single_action(time(), ADC_Dispatcher::JOB_HOOK, array('job_id' => $id), ADC_Dispatcher::GROUP);
+                continue;
+            }
+
+            wp_schedule_single_event(time(), ADC_Dispatcher::JOB_HOOK, array('job_id' => $id));
+        }
+
+        if (array() !== $ids) {
+            ADC_Logger::log(
+                'warning',
+                'Recovered outbox rows stuck in processing; back to pending.',
+                array('count' => count($ids), 'job_ids' => $ids, 'older_than' => $older_than)
+            );
+        }
+
+        return count($ids);
     }
 
     /**

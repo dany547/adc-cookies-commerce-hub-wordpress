@@ -537,7 +537,7 @@ final class ADC_Event_Hooks implements ADC_Module_Interface
             array(),
             0,
             $user,
-            array(),
+            null !== $state ? ADC_Attribution::from_request($state) : array(),
             null !== $state ? $state->cid : '',
             null !== $state ? $state->to_array() : array(),
             array()
@@ -586,7 +586,7 @@ final class ADC_Event_Hooks implements ADC_Module_Interface
             array(),
             0,
             $user_data,
-            array(),
+            null !== $state ? ADC_Attribution::from_request($state) : array(),
             null !== $state ? $state->cid : '',
             null !== $state ? $state->to_array() : array(),
             array()
@@ -643,7 +643,7 @@ final class ADC_Event_Hooks implements ADC_Module_Interface
             array(),
             0,
             null,
-            array(),
+            null !== $state ? ADC_Attribution::from_request($state) : array(),
             null !== $state ? $state->cid : '',
             null !== $state ? $state->to_array() : array(),
             array('search_term' => function_exists('wp_strip_all_tags') ? wp_strip_all_tags($term) : $term)
@@ -743,7 +743,7 @@ final class ADC_Event_Hooks implements ADC_Module_Interface
             array($items),
             0,
             $user,
-            array(),
+            null !== $state ? ADC_Attribution::from_request($state) : array(),
             null !== $state ? $state->cid : '',
             null !== $state ? $state->to_array() : array(),
             array()
