@@ -20,7 +20,9 @@ function esc_url_raw(string $url): string { return $url; }
 function absint(mixed $value): int { return abs((int) $value); }
 function taxonomy_exists(string $taxonomy): bool { return false; }
 function get_the_terms(int $id, string $taxonomy): array|false { return false; }
-function mb_substr(string $value, int $start, ?int $length = null, ?string $encoding = null): string { return substr($value, $start, $length); }
+if (!function_exists('mb_substr')) {
+    function mb_substr(string $value, int $start, ?int $length = null, ?string $encoding = null): string { return substr($value, $start, $length); }
+}
 function wc_get_product(int $id): WC_Product|false { return new WC_Product($id); }
 function wc_get_price_excluding_tax(WC_Product $product): float { return 2.5; }
 function wc_get_price_including_tax(WC_Product $product): float { return 3.0; }
