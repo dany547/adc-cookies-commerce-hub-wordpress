@@ -269,7 +269,6 @@ function reset_state(): void
 function force_pclzip_fallback(bool $pclzip): void
 {
     $prop = new ReflectionProperty(ADC_Github_Updater::class, 'prefer_ziparchive');
-    $prop->setAccessible(true);
     $prop->setValue(null, $pclzip);
 }
 

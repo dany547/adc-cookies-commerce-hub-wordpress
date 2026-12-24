@@ -125,7 +125,6 @@ function set_matching(array $overrides): void
 function payload_for(string $platform, ADC_Event $event): ADC_Event
 {
     $method = new ReflectionMethod('ADC_Dispatcher', 'payload_for_platform');
-    $method->setAccessible(true);
     $result = $method->invoke(null, $event, $platform);
     check($result instanceof ADC_Event, "payload_for_platform({$platform}) returns ADC_Event");
     return $result;

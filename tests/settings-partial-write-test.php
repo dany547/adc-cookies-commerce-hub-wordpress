@@ -222,7 +222,6 @@ foreach (scenarios() as $group => $case) {
     $GLOBALS['adc_options'] = array();
     $reflection             = new ReflectionClass(ADC_Settings::class);
     $groups_property        = $reflection->getProperty('groups');
-    $groups_property->setAccessible(true);
     $registered             = $groups_property->getValue();
     unset($registered[$group]);
     $groups_property->setValue(null, $registered);

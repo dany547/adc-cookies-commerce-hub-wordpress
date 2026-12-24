@@ -167,7 +167,6 @@ check(strpos($js_off, 'g.ad_storage=g.ad_user_data=g.ad_personalization=st.marke
 // signals under navigator.globalPrivacyControl, not only apply it to new
 // decisions.
 $fb = new ReflectionMethod('ADC_Datalayer', 'fallback_consent_script');
-$fb->setAccessible(true);
 $render_fb = static function (array $settings) use ($fb): string {
     gpc_settings($settings);
     $one = $fb->invoke(null);

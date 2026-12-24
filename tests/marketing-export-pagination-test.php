@@ -119,7 +119,6 @@ if (($argv[1] ?? '') === 'child') {
     $reflection = new ReflectionClass('ADC_Marketing_Export');
     $instance = $reflection->newInstanceWithoutConstructor();
     $method = $reflection->getMethod('export_users');
-    $method->setAccessible(true);
     $method->invoke($instance, 'yes', $start_date, $end_date, 'utilizatori-consimtamant');
     exit(0);
 }

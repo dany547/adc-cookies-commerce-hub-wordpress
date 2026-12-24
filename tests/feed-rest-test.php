@@ -596,7 +596,6 @@ check(is_array($lr) && $lr['errors'] === array(
 check(is_array($lr) && $lr['warnings'] === array(array('code' => 'unknown_diagnostic', 'count' => 60)), 'get: duplicate unknown warnings are combined before applying the cap');
 check(is_array($lr) && $lr['warnings'] === ADC_Feed_Rest::format_run(array('warnings' => array_map(static fn (int $i): string => 'warn_' . $i, range(1, 60))))['warnings'], 'format_run: unknown diagnostic aggregation is deterministic');
 $known_codes_method = new ReflectionMethod(ADC_Feed_Rest::class, 'known_diagnostic_codes');
-$known_codes_method->setAccessible(true);
 $many_warnings = array_merge(array_slice($known_codes_method->invoke(null), 0, 60), array(
     array('code' => 'invalid_products_excluded', 'count' => 7),
 ));
@@ -869,7 +868,6 @@ check(!str_contains(json_encode($formatted), '/var/www'), 'no filesystem path le
 // The mocks stay loaded for the whole run, so check the service helper directly
 // with a class name that does not exist.
 $service = new ReflectionMethod(ADC_Feed_Rest::class, 'service');
-$service->setAccessible(true);
 $unavailable = $service->invoke(null, 'ADC_Feed_Does_Not_Exist');
 check(is_wp_error($unavailable) && $unavailable->get_error_data()['status'] === 503, 'missing engine class yields 503, not a fatal');
 

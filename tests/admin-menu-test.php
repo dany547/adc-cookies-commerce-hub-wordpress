@@ -112,7 +112,6 @@ check($groups['consent']['tabs'] === array('banner', 'cookies', 'marketing'), 'C
 // "Altele" fallback: any registered but unclaimed slug is collected, with one
 // or many tabs (the sub-nav itself only renders for >1, per render_nav()).
 $tabs_prop = (new ReflectionClass(ADC_Admin_Shell::class))->getProperty('tabs');
-$tabs_prop->setAccessible(true);
 $original_tabs = $tabs_prop->getValue();
 $fake_tab = static fn (string $slug): ADC_Admin_Tab_Interface => new class($slug) implements ADC_Admin_Tab_Interface {
     public function __construct(private string $name) {}

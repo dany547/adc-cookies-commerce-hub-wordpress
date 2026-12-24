@@ -165,7 +165,6 @@ $bad_taxonomy[] = array('field' => 'product_type', 'source' => array('type' => '
 params_check(in_array('param_source_invalid', array_column(ADC_Feed_Params::validate('google', $bad_taxonomy), 'code'), true), 'taxonomy source must name an existing taxonomy');
 
 $hydrate = new ReflectionMethod(ADC_Feed_Store::class, 'hydrate');
-$hydrate->setAccessible(true);
 $legacy_feed = $hydrate->invoke(null, array('id' => 15, 'channel' => 'meta', 'config_json' => '{"scope":"all","meta":{"condition":"used"}}'));
 params_check(array_column($legacy_feed['config']['params'] ?? array(), 'field') === ADC_Feed_Field_Registry::required_keys('meta'), 'legacy feed config receives implicit required parameter defaults on read');
 foreach (array('used', 'refurbished') as $condition) {
@@ -178,7 +177,6 @@ foreach (array('used', 'refurbished') as $condition) {
 $config_version = (new ReflectionClass(ADC_Feed_Store::class))->getConstant('CONFIG_VERSION');
 params_check($config_version === 3, 'feed config schema version is bumped for Smart Feed settings');
 $sanitize_config = new ReflectionMethod(ADC_Feed_Store::class, 'sanitize_config');
-$sanitize_config->setAccessible(true);
 $sanitized = $sanitize_config->invoke(null, array('params' => array(array('field' => 'title', 'transforms' => array(array('op' => 'replace', 'arg' => array('from' => 'a', 'to' => 'b')))))));
 params_check(($sanitized['params'][0]['transforms'][0]['arg']['from'] ?? '') === 'a', 'nested transform arguments survive recursive config sanitization');
 

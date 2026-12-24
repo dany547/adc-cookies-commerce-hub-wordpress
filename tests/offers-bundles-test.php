@@ -429,7 +429,6 @@ function capture(callable $callback): string
 function reset_notice_flag(): void
 {
     $property = new ReflectionProperty(Pricing::class, 'notice_printed');
-    $property->setAccessible(true);
     $property->setValue(null, false);
 }
 

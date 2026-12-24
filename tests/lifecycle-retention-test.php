@@ -172,7 +172,6 @@ lifecycle_check($wpdb->prepared[0][1] === $wpdb->prepared[0][2] && $wpdb->prepar
 //    oldest first, so every expired order is eventually reached.
 $before = time();
 $sweep = new ReflectionMethod(ADC_Retention::class, 'erase_expired_attribution');
-$sweep->setAccessible(true);
 $erased = $sweep->invoke(null);
 $after = time();
 $sweep_args = $GLOBALS['lc_wc_get_orders_args'];

@@ -573,7 +573,6 @@ generator_check($tiktok_result['ok'] && $tiktok_result['exported'] === 1 && is_s
 
 $aggregated = array('errors' => array(), 'warnings' => array(), 'examined' => 99, 'exported' => 99);
 $add_diagnostic = new ReflectionMethod(ADC_Feed_Generator::class, 'add_diagnostic');
-$add_diagnostic->setAccessible(true);
 for ($i = 0; $i < 60; ++$i) {
     $args = array(&$aggregated, 'warnings', 'repeated_warning');
     $add_diagnostic->invokeArgs(null, $args);
@@ -586,7 +585,6 @@ for ($i = 0; $i < 120; ++$i) {
 }
 $aggregate_run = $GLOBALS['wpdb']->insert('wp_adc_feed_runs', array('feed_id' => $id, 'started_at' => current_time('mysql', true), 'finished_at' => null, 'status' => 'running'));
 $finish_run = new ReflectionMethod(ADC_Feed_Generator::class, 'finish_run');
-$finish_run->setAccessible(true);
 $finish_run->invoke(null, $GLOBALS['wpdb'], 'wp_adc_feed_runs', $GLOBALS['wpdb']->insert_id, 'complete', $aggregated, '');
 $stored_aggregate = ADC_Feed_Store::last_run($id);
 generator_check(count($aggregated['warnings']) <= 100
@@ -595,7 +593,6 @@ generator_check(count($aggregated['warnings']) <= 100
     && generator_has_diag($stored_aggregate['warnings'] ?? array(), 'late_warning'), 'generator aggregates duplicates before capping, preserves late codes, and bounds distinct diagnostic memory through Store');
 
 $expand_ids = new ReflectionMethod(ADC_Feed_Generator::class, 'smart_product_ids');
-$expand_ids->setAccessible(true);
 generator_check($expand_ids->invoke(null, array(array('product_id' => 90), array('product_id' => 90), array('product_id' => 0), array('product_id' => 7)), true) === array(90, 7),
     'variants=parent keeps selected parent IDs and never expands them into variations');
 $GLOBALS['generator_product_count'] = 1;
@@ -648,7 +645,6 @@ foreach (array_merge(glob($private_storage . '/*') ?: array(), glob($private_sto
 @rmdir($generator_upload_root);
 @rmdir($generator_wp_root);
 $text_length = new ReflectionMethod(ADC_Feed_Generator::class, 'text_length');
-$text_length->setAccessible(true);
 generator_check($text_length->invoke(null, 'café') === 4, 'ID length uses Unicode characters rather than UTF-8 bytes');
 generator_check(in_array('feed_output_invalid', ADC_Feed_Generator::diagnostic_codes(), true), 'generator exposes its diagnostic identifiers for REST whitelisting');
 generator_check(in_array('run_progress_update_failed', ADC_Feed_Generator::diagnostic_codes(), true), 'progress persistence failure is exposed for REST diagnostic whitelisting');

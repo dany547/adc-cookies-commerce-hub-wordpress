@@ -60,7 +60,6 @@ function check(bool $condition, string $message): void { if (!$condition) { thro
 function invoke_private(string $class, string $method, array $args): mixed
 {
     $reflection = new ReflectionMethod($class, $method);
-    $reflection->setAccessible(true);
     return $reflection->invokeArgs(null, $args);
 }
 

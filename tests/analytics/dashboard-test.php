@@ -288,7 +288,6 @@ function check( bool $condition, string $message ): void {
  */
 function call_tab( object $tab, string $method, mixed ...$args ): mixed {
 	$reflection = new ReflectionMethod( $tab, $method );
-	$reflection->setAccessible( true );
 	return $reflection->invoke( $tab, ...$args );
 }
 

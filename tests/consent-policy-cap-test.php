@@ -39,7 +39,6 @@ function check(bool $condition, string $message): void
 }
 
 $method = new ReflectionMethod('ADC_Consent_Rest', 'post_args');
-$method->setAccessible(true);
 $args = $method->invoke(null);
 
 check(isset($args['policy']['validate_callback']) && is_callable($args['policy']['validate_callback']), 'policy validate_callback exists');
