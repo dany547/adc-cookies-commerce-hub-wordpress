@@ -16,6 +16,26 @@ commit/tag de release — workflow-ul `version-bump.yml` nu rescrie dată; o fac
 responsabilul de release înainte de tag. Intrările viitoare `în lucru` rămân
 neatinse până la publicare.
 
+## [2.7.8] - 2026-12-23
+
+### Reparat
+- Tracking: endpoint-ul public `/event` respinge `event_id` care conțin `.` (ex. `purchase.<id>`), rezervate evenimentelor de server; un eveniment de browser nu mai poate ocupa cheia unică și bloca conversia reală.
+- Outbox: programarea joburilor Action Scheduler / WP-Cron este verificată, eșecurile sunt logate cu id-ul rândului, iar rândurile `pending` rămase fără acțiune sunt reprogramate de o măturare la 15 minute (`adc_outbox_sweep`), cu lot limitat și fără dublarea acțiunilor deja în așteptare.
+- Outbox: `pending` cu `scheduled_at` mai vechi decât fereastra de retenție sunt șterse la purge; rândurile reîncercate manual rămân (au `scheduled_at` nou).
+- Consimțământ marketing: bifa nebifată la checkout nu mai retrage un acord existent — scrie `no` doar pentru utilizatorii fără nicio preferință anterioară; retragerea rămâne explicită din cont/admin. Checkout-ul și pagina „Marketing” din cont scriu prin același serviciu (`ADC_Channel_Consent::save`), iar datele se actualizează doar când valoarea se schimbă (yes→no înregistrează data retragerii).
+- Export marketing: utilizatorii sunt citiți în loturi de 500 (fără `number=-1`), cu eliberarea cache-ului per utilizator — CSV-ul nu mai poate fi trunchiat de timeout/memorie pe magazine mari.
+- Updater: actualizarea este refuzată dacă `wc_requires` din release cere o versiune WooCommerce mai nouă decât cea instalată.
+- Consent REST: `policy` este plafonat la versiunea curentă de politică.
+- WooCommerce activat doar la nivel de rețea (multisite) este detectat corect.
+- Admin: eliminat hook-ul inexistent `in_footer`.
+
+### Teste
+- Gate-ul `bin/smoke.sh` include testele care lipseau (`admin-shell-assets`, `dispatcher-consent`, `frontend-config`, `matching-gate`) și teste noi pentru recuperarea outbox-ului, sincronizarea consimțământului checkout/cont, paginarea exportului, plafonul `policy` și detecția WooCommerce în rețea.
+
+### Note
+- Utilizatorii care aveau deja `_adc_marketing_consent = no` cu canalele e-mail/SMS pe `yes` (scrise de versiunile anterioare la checkout cu bifa nebifată) rămân în lista „fără consimțământ” până la o actualizare explicită din cont; nu se face conversie automată.
+- Amânate în backlog: baza de TVA la reducerile de bundle și sigilarea `env_auth`/`env_preview` din setările GTM.
+
 ## [2.7.7] - 2026-11-13
 
 ### Modificat

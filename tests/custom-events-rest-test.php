@@ -56,6 +56,7 @@ final class ADC_Settings
 final class ADC_Event_Id
 {
     public static function is_valid(string $id): bool { return 1 === preg_match('/^[A-Za-z0-9_.\-]{8,64}$/', $id); }
+    public static function is_client_valid(string $id): bool { return 1 === preg_match('/^[A-Za-z0-9_-]{8,64}\z/', $id); }
 }
 
 /** Minimal consent state: exposes allows(), cid and to_array(). */

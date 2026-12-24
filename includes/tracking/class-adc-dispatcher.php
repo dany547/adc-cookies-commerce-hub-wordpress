@@ -179,19 +179,67 @@ final class ADC_Dispatcher implements ADC_Module_Interface
     /**
      * Schedule one Action Scheduler job (WP-Cron fallback per §2.5).
      *
+     * Returns whether a job is (now) scheduled. Action Scheduler is
+     * unverified ([NV]): a 0/false return or a thrown Throwable is
+     * treated as failure. In the WP-Cron fallback `$wp_error` is
+     * requested so a `duplicate` (identical event within 10 minutes)
+     * is benign, while any other WP_Error is a failure. Failures are
+     * logged with the job id only (no payload/IP); the orphaned
+     * `pending` row is recovered by the retention sweep. Result in
+     * enqueue() stays `queued` (contract unchanged).
+     *
      * @param int $job_id     Outbox row id.
      * @param int $timestamp  Unix seconds.
+     * @return bool True when scheduled (or already scheduled identically).
      */
-    private static function schedule_job(int $job_id, int $timestamp): void
+    public static function schedule_job(int $job_id, int $timestamp): bool
     {
-        if (class_exists('ActionScheduler')) {
-            as_schedule_single_action($timestamp, self::JOB_HOOK, array('job_id' => $job_id), self::GROUP);
+        if (class_exists('ActionScheduler') && function_exists('as_schedule_single_action')) {
+            try {
+                $action_id = as_schedule_single_action($timestamp, self::JOB_HOOK, array('job_id' => $job_id), self::GROUP);
+            } catch (Throwable $e) {
+                ADC_Logger::log('error', 'Failed to schedule dispatch job (Action Scheduler).', array('job_id' => $job_id));
 
-            return;
+                return false;
+            }
+
+            if (!$action_id) {
+                ADC_Logger::log('error', 'Failed to schedule dispatch job (Action Scheduler).', array('job_id' => $job_id));
+
+                return false;
+            }
+
+            return true;
         }
 
         ADC_Logger::log('warning', 'Action Scheduler missing; falling back to WP-Cron.');
-        wp_schedule_single_event($timestamp, self::JOB_HOOK, array('job_id' => $job_id));
+        if (!function_exists('wp_schedule_single_event')) {
+            ADC_Logger::log('error', 'Failed to schedule dispatch job (WP-Cron unavailable).', array('job_id' => $job_id));
+
+            return false;
+        }
+
+        $result = wp_schedule_single_event($timestamp, self::JOB_HOOK, array('job_id' => $job_id), true);
+
+        if ($result instanceof WP_Error) {
+            if ('duplicate' === $result->get_error_code()) {
+                ADC_Logger::log('info', 'Dispatch job already scheduled (WP-Cron duplicate).', array('job_id' => $job_id));
+
+                return true;
+            }
+
+            ADC_Logger::log('error', 'Failed to schedule dispatch job (WP-Cron).', array('job_id' => $job_id));
+
+            return false;
+        }
+
+        if (!$result) {
+            ADC_Logger::log('error', 'Failed to schedule dispatch job (WP-Cron).', array('job_id' => $job_id));
+
+            return false;
+        }
+
+        return true;
     }
 
     /**

@@ -3,7 +3,7 @@
  * Plugin Name: Adcelerum Commerce Hub
  * Plugin URI: https://github.com/dany547/adc-cookies-commerce-hub-wordpress
  * Description: Gestionează cookies, consimțământul vizitatorilor și preferințele de marketing. Centralizează integrările de tracking și rapoartele comerciale WooCommerce, cu controale distincte pentru colectarea datelor.
- * Version: 2.7.7
+ * Version: 2.7.8
  * Author: Dan Mutu
  * Author URI: https://adcelerum.ro
  * Text Domain: adc-marketing
@@ -26,7 +26,7 @@ if (!defined('ABSPATH')) {
 }
 
 // Define plugin constants
-define('ADC_MARKETING_VERSION', '2.7.7');
+define('ADC_MARKETING_VERSION', '2.7.8');
 define('ADC_MARKETING_FILE', __FILE__);
 define('ADC_MARKETING_DB_VERSION', '2');
 define('ADC_MARKETING_PLUGIN_DIR', plugin_dir_path(__FILE__));
@@ -42,7 +42,18 @@ ADC_Autoloader::register();
  */
 function adc_marketing_check_woocommerce(): bool
 {
-    return in_array('woocommerce/woocommerce.php', apply_filters('active_plugins', get_option('active_plugins')), true);
+    $active_plugins = apply_filters('active_plugins', get_option('active_plugins', array()));
+    $files = is_array($active_plugins) ? array_values(array_filter($active_plugins, 'is_string')) : array();
+
+    // Network-wide activation on multisite (same model as ADC_Conflict_Detector).
+    if (function_exists('is_multisite') && is_multisite()) {
+        $network = get_site_option('active_sitewide_plugins', array());
+        if (is_array($network)) {
+            $files = array_merge($files, array_values(array_filter(array_keys($network), 'is_string')));
+        }
+    }
+
+    return in_array('woocommerce/woocommerce.php', $files, true);
 }
 
 /**

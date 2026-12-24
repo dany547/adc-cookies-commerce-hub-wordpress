@@ -163,7 +163,6 @@ final class ADC_Admin_Shell implements ADC_Module_Interface
         add_action('admin_post_adc_hub_set_theme', array(self::class, 'handle_theme_save'));
         add_action('wp_ajax_adc_hub_set_theme', array(self::class, 'handle_theme_save'));
         add_action('admin_enqueue_scripts', array(self::class, 'enqueue_assets'));
-        add_action('in_footer', array(self::class, 'render_help_modal'), 99);
         // Plugins → Installed Plugins: "Setări" + "Pro Support" in the plugin row.
         add_filter('plugin_action_links_' . self::plugin_basename(), array(self::class, 'plugin_action_links'));
         add_filter('admin_footer_text', array(self::class, 'footer_text'));

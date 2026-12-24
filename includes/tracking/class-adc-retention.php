@@ -26,6 +26,12 @@ final class ADC_Retention implements ADC_Module_Interface
     public const CRON_HOOK = 'adc_outbox_cleanup';
 
     /**
+     * 15-minute sweep hook: reclaims stuck claims and reschedules
+     * orphaned pending rows (scheduling failed / action never ran).
+     */
+    public const SWEEP_HOOK = 'adc_outbox_sweep';
+
+    /**
      * Single-order erasure hook (Action Scheduler / WP-Cron).
      */
     public const ERASE_HOOK = 'adc_erase_attribution';
@@ -47,6 +53,8 @@ final class ADC_Retention implements ADC_Module_Interface
     public static function boot(): void
     {
         add_action(self::CRON_HOOK, array(self::class, 'run_cleanup'));
+        add_action(self::SWEEP_HOOK, array(self::class, 'handle_outbox_sweep'));
+        add_filter('cron_schedules', array(self::class, 'cron_schedules'));
         add_action(self::ERASE_HOOK, array(self::class, 'erase_attribution'), 10, 1);
 
         add_action('init', array(self::class, 'schedule_cron'));
@@ -64,6 +72,30 @@ final class ADC_Retention implements ADC_Module_Interface
         if (!wp_next_scheduled(self::CRON_HOOK)) {
             wp_schedule_event(time() + HOUR_IN_SECONDS, 'daily', self::CRON_HOOK);
         }
+
+        if (!wp_next_scheduled(self::SWEEP_HOOK)) {
+            wp_schedule_event(time() + 900, 'adc_fifteen_minutes', self::SWEEP_HOOK);
+        }
+    }
+
+    /**
+     * Register the 15-minute recurrence used by the outbox sweep.
+     *
+     * @param array $schedules Existing cron schedules.
+     * @return array
+     */
+    public static function cron_schedules(array $schedules = array()): array
+    {
+        if (!is_array($schedules)) {
+            $schedules = array();
+        }
+
+        $schedules['adc_fifteen_minutes'] = array(
+            'interval' => 900,
+            'display'  => 'La fiecare 15 minute',
+        );
+
+        return $schedules;
     }
 
     /**
@@ -76,12 +108,14 @@ final class ADC_Retention implements ADC_Module_Interface
         $sent_days = max(1, (int) ADC_Settings::get('events', 'outbox_sent_days', 14));
         $dead_days = max(1, (int) ADC_Settings::get('events', 'outbox_dead_days', 30));
 
-        $purged    = ADC_Outbox::purge($sent_days, $dead_days);
-        $recovered = self::reclaim_stale_claims();
+        $purged           = ADC_Outbox::purge($sent_days, $dead_days);
+        $recovered_ids    = self::reclaim_stale_claim_ids();
+        $recovered        = count($recovered_ids);
+        $swept            = self::sweep_overdue_pending($recovered_ids);
 
         $erased = self::erase_expired_attribution();
 
-        ADC_Logger::log('info', 'Retention cleanup finished.', array('outbox_purged' => $purged, 'outbox_recovered' => $recovered, 'attribution_erased' => $erased));
+        ADC_Logger::log('info', 'Retention cleanup finished.', array('outbox_purged' => $purged, 'outbox_recovered' => $recovered, 'outbox_swept' => $swept, 'attribution_erased' => $erased));
     }
 
     /**
@@ -93,6 +127,18 @@ final class ADC_Retention implements ADC_Module_Interface
      * @return int Recovered rows.
      */
     public static function reclaim_stale_claims(int $older_than = self::RECLAIM_AFTER_SECONDS): int
+    {
+        return count(self::reclaim_stale_claim_ids($older_than));
+    }
+
+    /**
+     * Recover stuck claims and return their ids (so a sweep in the same
+     * run can exclude rows that were just rescheduled here).
+     *
+     * @param int $older_than Seconds a claim may stay in flight.
+     * @return int[] Reclaimed row ids.
+     */
+    private static function reclaim_stale_claim_ids(int $older_than = self::RECLAIM_AFTER_SECONDS): array
     {
         $ids = ADC_Outbox::reclaim_stale($older_than);
 
@@ -113,7 +159,88 @@ final class ADC_Retention implements ADC_Module_Interface
             );
         }
 
-        return count($ids);
+        return $ids;
+    }
+
+    /**
+     * 15-minute sweep callback (`adc_outbox_sweep`): reclaim stuck
+     * claims, then reschedule orphaned pending rows excluding the
+     * just-reclaimed ids (already scheduled above).
+     */
+    public static function handle_outbox_sweep(): void
+    {
+        $reclaimed_ids = self::reclaim_stale_claim_ids();
+        $swept         = self::sweep_overdue_pending($reclaimed_ids);
+
+        if ($swept > 0) {
+            ADC_Logger::log('info', 'Rescheduled overdue pending outbox rows.', array('count' => $swept));
+        }
+    }
+
+    /**
+     * Reschedule pending rows whose scheduled time passed without a
+     * dispatch (failed scheduling or a lost scheduled action).
+     *
+     * A row that already has a pending scheduled action is left alone
+     * (otherwise a blocked queue would accumulate one action per sweep
+     * per row); `scheduled_at` is never moved here, so the purge
+     * condition on scheduled_at keeps working. Rows with a retry in
+     * the future are not overdue and are untouched.
+     *
+     * @param int[] $exclude_ids Row ids to skip (just reclaimed in this run).
+     * @return int Rescheduled rows.
+     */
+    public static function sweep_overdue_pending(array $exclude_ids = array()): int
+    {
+        $exclude = array_fill_keys(array_map('intval', $exclude_ids), true);
+        $now     = time();
+        $count   = 0;
+
+        foreach (ADC_Outbox::overdue_pending() as $id) {
+            if (isset($exclude[$id]) || self::has_pending_schedule($id)) {
+                continue;
+            }
+
+            if (ADC_Dispatcher::schedule_job($id, $now)) {
+                $count++;
+            }
+        }
+
+        return $count;
+    }
+
+    /**
+     * Whether an outbox row already has a pending dispatch action.
+     * Action Scheduler / WP-Cron APIs are unverified ([NV]): the
+     * schedule check is best-effort and a throwing lookup is treated
+     * as "nothing scheduled" so the row still gets a job.
+     *
+     * @param int $id Outbox row id.
+     * @return bool
+     */
+    private static function has_pending_schedule(int $id): bool
+    {
+        $args = array('job_id' => $id);
+
+        if (class_exists('ActionScheduler') && function_exists('as_next_scheduled_action')) {
+            try {
+                $next = as_next_scheduled_action(ADC_Dispatcher::JOB_HOOK, $args, ADC_Dispatcher::GROUP);
+            } catch (Throwable $e) {
+                return false;
+            }
+
+            return !empty($next);
+        }
+
+        if (function_exists('wp_next_scheduled')) {
+            try {
+                return !empty(wp_next_scheduled(ADC_Dispatcher::JOB_HOOK, $args));
+            } catch (Throwable $e) {
+                return false;
+            }
+        }
+
+        return false;
     }
 
     /**

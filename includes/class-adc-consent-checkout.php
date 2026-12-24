@@ -150,17 +150,25 @@ class ADC_Consent_Checkout
 
         $consent = $this->consent_from_post();
 
-        update_user_meta($user_id, '_adc_marketing_consent', $consent);
+        if ('yes' === $consent) {
+            ADC_Channel_Consent::save($user_id, 'yes', 'yes', 'checkout');
+            return;
+        }
+
+        // D1: an unchecked checkout box is not a withdrawal. Only initialise a
+        // brand-new user; any existing preference (main or channel meta) wins.
+        $has_preferences = '' !== (string) get_user_meta($user_id, '_adc_marketing_consent', true)
+            || '' !== (string) get_user_meta($user_id, '_adc_marketing_email_consent', true)
+            || '' !== (string) get_user_meta($user_id, '_adc_marketing_sms_consent', true);
+        if ($has_preferences) {
+            return;
+        }
+
+        // Virgin user, unchecked box: keep the historical main-only initialisation
+        // (no channel meta is created).
+        update_user_meta($user_id, '_adc_marketing_consent', 'no');
         update_user_meta($user_id, '_adc_marketing_consent_date', time());
         update_user_meta($user_id, '_adc_marketing_consent_source', 'checkout');
-
-        // If consent is yes, also set individual preferences to yes
-        if ('yes' === $consent) {
-            update_user_meta($user_id, '_adc_marketing_email_consent', 'yes');
-            update_user_meta($user_id, '_adc_marketing_sms_consent', 'yes');
-            update_user_meta($user_id, '_adc_marketing_email_consent_date', time());
-            update_user_meta($user_id, '_adc_marketing_sms_consent_date', time());
-        }
     }
 
     /**

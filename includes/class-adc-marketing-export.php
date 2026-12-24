@@ -95,7 +95,9 @@ class ADC_Marketing_Export
         $query_args = [
             'meta_key' => '_adc_marketing_consent',
             'meta_value' => $consent_status,
-            'number' => -1,
+            'orderby' => 'ID',
+            'order' => 'ASC',
+            'count_total' => false,
         ];
 
         // Consent date range (site timezone, inclusive), applied to _adc_marketing_consent_date.
@@ -125,8 +127,6 @@ class ADC_Marketing_Export
             $query_args['meta_query'] = array_merge(['relation' => 'AND'], $date_clauses);
         }
 
-        $users = get_users($query_args);
-
         // Set headers for CSV download
         header('Content-Type: text/csv; charset=utf-8');
         header('Content-Disposition: attachment;filename=' . $filename_prefix . '-' . wp_date('Y-m-d') . '.csv');
@@ -141,18 +141,43 @@ class ADC_Marketing_Export
         // CSV headers
         fputcsv($output, ['Email', 'Telefon', 'Nume', 'Prenume'], ';');
 
-        foreach ($users as $user) {
-            $phone = (string) get_user_meta($user->ID, 'billing_phone', true);
-            $first_name = (string) get_user_meta($user->ID, 'billing_first_name', true);
-            $last_name = (string) get_user_meta($user->ID, 'billing_last_name', true);
+        // Export in batches of 500 to keep memory flat on large stores.
+        $batch_size = 500;
+        $page = 1;
+        do {
+            $query_args['number'] = $batch_size;
+            $query_args['paged'] = $page;
 
-            fputcsv($output, [
-                $this->csv_cell($user->user_email),
-                $this->csv_cell($phone),
-                $this->csv_cell($last_name),
-                $this->csv_cell($first_name),
-            ], ';');
-        }
+            $users = get_users($query_args);
+            if (!is_array($users) || [] === $users) {
+                break;
+            }
+
+            foreach ($users as $user) {
+                $phone = (string) get_user_meta($user->ID, 'billing_phone', true);
+                $first_name = (string) get_user_meta($user->ID, 'billing_first_name', true);
+                $last_name = (string) get_user_meta($user->ID, 'billing_last_name', true);
+
+                fputcsv($output, [
+                    $this->csv_cell($user->user_email),
+                    $this->csv_cell($phone),
+                    $this->csv_cell($last_name),
+                    $this->csv_cell($first_name),
+                ], ';');
+
+                // Drop only this batch's user caches; never flush the whole site cache.
+                if (function_exists('wp_cache_delete')) {
+                    wp_cache_delete((int) $user->ID, 'user_meta');
+                    wp_cache_delete((int) $user->ID, 'users');
+                }
+            }
+
+            if (count($users) < $batch_size) {
+                break;
+            }
+
+            $page++;
+        } while (true);
 
         fclose($output);
         exit;

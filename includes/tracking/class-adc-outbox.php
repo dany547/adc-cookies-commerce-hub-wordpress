@@ -368,8 +368,40 @@ final class ADC_Outbox
     }
 
     /**
-     * Retention purge: sent rows older than $sent_days, terminal rows older
-     * than $dead_days. Pending rows are never purged.
+     * Pending rows overdue for their dispatch (orphaned jobs: scheduling
+     * failed or the scheduled action never ran). Oldest first, capped.
+     *
+     * @param int $older_than Seconds past scheduled_at before a row is overdue.
+     * @return int[] Row ids.
+     */
+    public static function overdue_pending(int $older_than = 900): array
+    {
+        global $wpdb;
+
+        $table  = self::table();
+        $cutoff = gmdate('Y-m-d H:i:s', time() - max(60, $older_than));
+
+        $ids = $wpdb->get_col(
+            $wpdb->prepare(
+                "SELECT id FROM {$table} WHERE status = 'pending' AND scheduled_at < %s ORDER BY id ASC LIMIT 200", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+                $cutoff
+            )
+        );
+
+        if (!is_array($ids)) {
+            return array();
+        }
+
+        return array_map('intval', $ids);
+    }
+
+    /**
+     * Retention purge: sent rows older than $sent_days (by created_at),
+     * terminal rows older than $dead_days (by created_at), and pending
+     * rows whose scheduled_at is older than the dead cutoff. Keying the
+     * pending branch on scheduled_at (not created_at) keeps a row that
+     * was manually reset_for_retry() (created_at kept, scheduled_at
+     * restamped to now) from being purged before it is sent.
      *
      * @param int $sent_days Days to keep sent rows.
      * @param int $dead_days Days to keep dead/skipped rows.
@@ -387,8 +419,10 @@ final class ADC_Outbox
             $wpdb->prepare(
                 "DELETE FROM {$table}
                  WHERE (status = 'sent' AND created_at < %s)
-                    OR (status IN ('dead','skipped','skipped_no_consent','skipped_disabled') AND created_at < %s)",
+                    OR (status IN ('dead','skipped','skipped_no_consent','skipped_disabled') AND created_at < %s)
+                    OR (status = 'pending' AND scheduled_at < %s)",
                 $sent_cut,
+                $dead_cut,
                 $dead_cut
             )
         );

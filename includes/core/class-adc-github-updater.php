@@ -334,11 +334,20 @@ final class ADC_Github_Updater implements ADC_Module_Interface
         }
 
         // Re-enforce compatibility at install time (WP only warns; we refuse).
+        // WC_VERSION may be undefined in non-WooCommerce loads: never fatal or refuse then.
+        $wc_incompatible = defined('WC_VERSION')
+            && !version_compare((string) WC_VERSION, $release['wc_requires'], '>=');
         if (
             !version_compare(PHP_VERSION, $release['requires_php'], '>=')
             || !version_compare(self::wp_version(), $release['requires'], '>=')
+            || $wc_incompatible
         ) {
-            return self::download_error('adc_updater_incompatible', 'Actualizare anulată: versiunea necesită PHP ' . $release['requires_php'] . ' și WordPress ' . $release['requires'] . ' sau mai nou.');
+            $message = 'Actualizare anulată: versiunea necesită PHP ' . $release['requires_php']
+                . ', WordPress ' . $release['requires'];
+            if ($wc_incompatible) {
+                $message .= ' și WooCommerce ' . $release['wc_requires'];
+            }
+            return self::download_error('adc_updater_incompatible', $message . ' sau mai nou.');
         }
 
         $response = wp_safe_remote_get($package, array(

@@ -1,7 +1,8 @@
 <?php
 /**
  * Offline lifecycle tests: scheduled-event cleanup on deactivation/uninstall and
- * outbox retention that must never delete pending rows. No database is touched.
+ * outbox retention (pending rows are purged only when scheduled_at is past the
+ * dead cutoff — never on created_at). No database is touched.
  */
 declare(strict_types=1);
 
@@ -149,7 +150,10 @@ ADC_Installer::deactivate();
 lifecycle_check(count($GLOBALS['lc_unscheduled']) === 1 && $GLOBALS['lc_unscheduled'][0]['hook'] === 'adc_feed_scheduled_refresh', 'deactivation cancels only feed refresh recurrences');
 lifecycle_check($GLOBALS['lc_flushes'] === 1, 'deactivation flushes rewrite rules once');
 
-// 7. Outbox purge never deletes pending rows: the SQL names only terminal statuses.
+// 7. Outbox purge: sent/terminal rows are deleted by created_at; pending rows
+//    are deleted only when scheduled_at is past the dead cutoff (not on
+//    created_at), so a manually retried row (fresh scheduled_at, old
+//    created_at) survives until it has actually been given up on.
 $wpdb = $GLOBALS['wpdb'];
 $wpdb->queries = array();
 $wpdb->prepared = array();
@@ -158,9 +162,11 @@ lifecycle_check($deleted === 0, 'purge returns the stubbed affected-row count');
 lifecycle_check(count($wpdb->queries) === 1, 'purge issues exactly one DELETE');
 $purge_sql = $wpdb->queries[0];
 lifecycle_check(str_starts_with($purge_sql, 'DELETE FROM wp_adc_event_outbox'), 'purge deletes only from the outbox table');
-lifecycle_check(!str_contains($purge_sql, 'pending'), 'purge SQL never mentions pending rows');
-lifecycle_check(str_contains($purge_sql, "status = 'sent'") && str_contains($purge_sql, "'dead','skipped','skipped_no_consent','skipped_disabled'"), 'purge keeps the documented sent and terminal-status rules');
-lifecycle_check(count($wpdb->prepared[0]) === 2, 'purge binds exactly the two retention cutoffs');
+lifecycle_check(str_contains($purge_sql, "status = 'pending'") && str_contains($purge_sql, 'scheduled_at <'), 'purge deletes pending rows by scheduled_at older than the dead cutoff');
+lifecycle_check(!str_contains($purge_sql, "status = 'pending' AND created_at"), 'pending rows must never be keyed on created_at');
+lifecycle_check(str_contains($purge_sql, "status = 'sent' AND created_at <") && str_contains($purge_sql, "'dead','skipped','skipped_no_consent','skipped_disabled') AND created_at <"), 'purge keeps the documented sent and terminal-status rules (by created_at)');
+lifecycle_check(count($wpdb->prepared[0]) === 3, 'purge binds exactly three cutoffs (sent_cut, dead_cut, dead_cut)');
+lifecycle_check($wpdb->prepared[0][1] === $wpdb->prepared[0][2] && $wpdb->prepared[0][0] !== $wpdb->prepared[0][1], 'the pending branch reuses the dead cutoff');
 
 // 8. Attribution sweep queries only orders still carrying _adc_attribution,
 //    oldest first, so every expired order is eventually reached.

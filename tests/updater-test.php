@@ -819,6 +819,24 @@ check(STATIC_UA === $req['args']['headers']['User-Agent'], 'gate: static UA on d
 check(!isset($req['args']['headers']['Cookie']), 'gate: no cookies on download');
 check(0 === count($GLOBALS['ADC_TEST']['deleted']), 'gate: success path performs no cleanup');
 
+// 38b. WooCommerce compatibility at install time.
+// Earlier cases ran without WC_VERSION defined (test 38 succeeded above): no fatal, no refusal.
+check(!defined('WC_VERSION'), 'gate: WC_VERSION absent during the success path (no fatal, no refusal)');
+define('WC_VERSION', '9.5.0');
+reset_state();
+$GLOBALS['ADC_TEST']['transients']['adc_updater_cache'] = seeded_cache('2.2.0');
+queue_download(fixture_zip('2.2.0'));
+$res = gate_download();
+check(is_string($res), 'gate: WC_VERSION >= wc_requires accepted');
+reset_state();
+$incompatible = seeded_cache('2.2.0');
+$incompatible['good']['release']['wc_requires'] = '9.6';
+$GLOBALS['ADC_TEST']['transients']['adc_updater_cache'] = $incompatible;
+$res = gate_download();
+check($res instanceof WP_Error && 'adc_updater_incompatible' === $res->get_error_code(), 'gate: min WooCommerce enforced at install');
+check(str_contains($res->get_error_message(), 'WooCommerce') && str_contains($res->get_error_message(), '9.6'), 'gate: WooCommerce requirement named in error');
+check(0 === http_calls(), 'gate: incompatible WooCommerce never downloaded');
+
 // 39. Static User-Agent scoping: no site URL / default WP UA on our URLs.
 check(STATIC_UA === ADC_Github_Updater::user_agent('WordPress/6.8; https://shop.example', API_URL), 'UA: static for metadata URL');
 check(STATIC_UA === ADC_Github_Updater::user_agent('WordPress/6.8; https://shop.example', zip_url_for('2.2.0')), 'UA: static for release asset URL');

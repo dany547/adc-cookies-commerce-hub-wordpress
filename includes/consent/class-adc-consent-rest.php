@@ -230,7 +230,7 @@ final class ADC_Consent_Rest
             ),
             'policy'      => array(
                 'required'          => false,
-                'validate_callback' => static fn (mixed $value): bool => is_numeric($value) && (int) $value >= 0 && (int) $value <= 100000,
+                'validate_callback' => static fn (mixed $value): bool => is_numeric($value) && (int) $value >= 0 && (int) $value <= ADC_Consent::policy_version(),
                 'sanitize_callback' => static fn (mixed $value): int => (int) $value,
             ),
             'action'      => array(

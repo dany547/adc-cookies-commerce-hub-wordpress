@@ -38,6 +38,7 @@ final class ADC_Installer implements ADC_Module_Interface
     private const CRON_HOOKS = [
         'adc_consent_cleanup',
         'adc_outbox_cleanup',
+        'adc_outbox_sweep',
         'adc_erase_attribution',
         'adc_dispatch_job',
         'adc_cookie_scan_weekly',
@@ -152,6 +153,7 @@ final class ADC_Installer implements ADC_Module_Interface
         if (class_exists('ADC_Feed_Scheduler')) {
             ADC_Feed_Scheduler::cancel_all_refreshes();
         }
+        wp_clear_scheduled_hook('adc_outbox_sweep');
         flush_rewrite_rules();
     }
 

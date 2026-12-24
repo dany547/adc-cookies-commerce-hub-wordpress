@@ -121,7 +121,7 @@ final class ADC_Tracking_Rest implements ADC_Module_Interface
         $event_id = (string) ($body['event_id'] ?? '');
         $name     = (string) ($body['name'] ?? '');
 
-        if (!ADC_Event_Id::is_valid($event_id)) {
+        if (!ADC_Event_Id::is_client_valid($event_id)) {
             return self::error('invalid_event_id', 400);
         }
 

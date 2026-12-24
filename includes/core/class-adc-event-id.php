@@ -50,4 +50,21 @@ final class ADC_Event_Id
     {
         return 1 === preg_match('/^[A-Za-z0-9_.\-]{8,64}$/', $id);
     }
+
+    /**
+     * Validate a client-supplied (browser-origin) event id.
+     *
+     * `.` is reserved for server-generated ids (`purchase.<id>`,
+     * `refund.<id>`, `sign_up.<id>` via for_order()), so a browser id
+     * containing `.` would collide with a server outbox row
+     * (UNIQUE event_id+platform) and be dropped as a duplicate.
+     * `\z` (not `$`) so a trailing newline is also rejected.
+     *
+     * @param string $id Candidate id.
+     * @return bool
+     */
+    public static function is_client_valid(string $id): bool
+    {
+        return 1 === preg_match('/^[A-Za-z0-9_-]{8,64}\z/', $id);
+    }
 }

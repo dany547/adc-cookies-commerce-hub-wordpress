@@ -154,22 +154,9 @@ class ADC_MyAccount_Marketing
         $email_consent = isset($_POST['adc_marketing_email_consent']) && 'yes' === $_POST['adc_marketing_email_consent'] ? 'yes' : 'no';
         $sms_consent = isset($_POST['adc_marketing_sms_consent']) && 'yes' === $_POST['adc_marketing_sms_consent'] ? 'yes' : 'no';
 
-        // Save individual preferences
-        update_user_meta($user_id, '_adc_marketing_email_consent', $email_consent);
-        update_user_meta($user_id, '_adc_marketing_sms_consent', $sms_consent);
-
-        // Update timestamps
-        if ('yes' === $email_consent) {
-            update_user_meta($user_id, '_adc_marketing_email_consent_date', time());
-        }
-        if ('yes' === $sms_consent) {
-            update_user_meta($user_id, '_adc_marketing_sms_consent_date', time());
-        }
-
-        // Update main consent: yes if at least one is checked, no if both unchecked
-        $main_consent = ('yes' === $email_consent || 'yes' === $sms_consent) ? 'yes' : 'no';
-        update_user_meta($user_id, '_adc_marketing_consent', $main_consent);
-        update_user_meta($user_id, '_adc_marketing_consent_date', time());
+        // Single writer shared with checkout: derives main consent from channels
+        // and refreshes timestamps only when a value actually changes.
+        ADC_Channel_Consent::save($user_id, $email_consent, $sms_consent, 'account');
 
         // Redirect to prevent resubmission
         wp_safe_redirect(wc_get_endpoint_url('marketing-consent', '', wc_get_page_permalink('myaccount')) . '?updated=1');
